@@ -1,516 +1,803 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Web3 Coders · Glass Chat</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Web3 Coders · Glass Chat</title>
 
-    <!-- Tailwind CSS via CDN (for layout utilities only) -->
-    <script src="https://cdn.tailwindcss.com">
-    </script>
+  <!-- Tailwind CSS via CDN (for layout utilities only) -->
+  <script src="https://cdn.tailwindcss.com">
+  </script>
 
-    <!-- Custom Glassmorphism Black Theme (Framer Motion inspired) -->
-    <link rel="stylesheet" href="style.css" />
+  <!-- Custom Glassmorphism Theme (2026) -->
+  <link rel="stylesheet" href="style.css" />
 
-    <!-- Lucide Icons -->
-    <script src="https://unpkg.com/lucide@latest">
-    </script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest">
+  </script>
 
-    <!-- Font Inter (already included in style.css, but keeping as fallback) -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz@14..32&display=swap" rel="stylesheet" />
+  <!-- Font Inter -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz@14..32&display=swap" rel="stylesheet" />
 
-    <style>
-        /* Additional fine-tuning to ensure glass layers stack properly */
-        body {
-            background: #0a0a0a;
-            margin: 0;
-            padding: 1rem;
-            height: 100vh;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
+  <style>
+    /* Additional fine-tuning for the new theme */
+    body {
+      background: #0a0a0a;
+      margin: 0;
+      padding: 1rem;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
 
-        .chat-panel {
-            max-width: 1400px;
-            width: 100%;
-            height: 90vh;
-            border-radius: 1.5rem;
-            overflow: hidden;
-            display: flex;
-            flex-direction: column;
-        }
+    .chat-panel {
+      max-width: 1400px;
+      width: 100%;
+      height: 90vh;
+      border-radius: 1.5rem;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
 
-        /* Ensure scrollable areas work with glass */
-        .scrollable::-webkit-scrollbar {
-            width: 6px;
-        }
-        .scrollable::-webkit-scrollbar-thumb {
-            background: rgba(255, 255, 255, 0.12);
-            border-radius: 9999px;
-        }
-        .scrollable::-webkit-scrollbar-track {
-            background: transparent;
-        }
+    .scrollable::-webkit-scrollbar {
+      width: 6px;
+    }
+    .scrollable::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.12);
+      border-radius: 9999px;
+    }
+    .scrollable::-webkit-scrollbar-track {
+      background: transparent;
+    }
 
-        /* Override some Tailwind defaults for dark theme */
-        .text-gray-500 {
-            color: #94a3b8 !important;
-        }
-        .text-gray-400 {
-            color: #64748b !important;
-        }
-        .border-gray-200 {
-            border-color: rgba(255, 255, 255, 0.06) !important;
-        }
-        .bg-gray-50 {
-            background: rgba(255, 255, 255, 0.03) !important;
-        }
-        .bg-gray-50\/50 {
-            background: rgba(255, 255, 255, 0.02) !important;
-        }
+    /* Override Tailwind defaults for dark theme */
+    .text-gray-500 {
+      color: #94a3b8 !important;
+    }
+    .text-gray-400 {
+      color: #64748b !important;
+    }
+    .border-gray-200 {
+      border-color: rgba(255, 255, 255, 0.06) !important;
+    }
+    .bg-gray-50 {
+      background: rgba(255, 255, 255, 0.03) !important;
+    }
+    .bg-gray-50\/50 {
+      background: rgba(255, 255, 255, 0.02) !important;
+    }
 
-        /* File tree chevron rotation */
-        .folder-chevron {
-            transition: transform 0.15s cubic-bezier(0.4, 0, 0.2, 1);
-        }
-        .folder-chevron.open {
-            transform: rotate(90deg);
-        }
+    .folder-chevron {
+      transition: transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .folder-chevron.open {
+      transform: rotate(90deg);
+    }
 
-        /* Ensure code blocks wrap nicely */
-        .code-block-glass pre {
-            white-space: pre-wrap;
-            word-break: break-word;
-        }
+    .code-block-glass pre {
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
 
-        /* Responsive tweaks */
-        @media (max-width: 768px) {
-            .chat-panel {
-                height: 95vh;
-                border-radius: 0;
-            }
-            .sidebar {
-                display: none;
-            }
-        }
-    </style>
+    /* Dashboard iframe styling */
+    .dashboard-iframe {
+      width: 100%;
+      height: 520px;
+      border: none;
+      border-radius: 0.5rem;
+      background: #0a0a0a;
+      transition: height 0.3s ease;
+    }
+
+    @media (max-width: 768px) {
+      .chat-panel {
+        height: 95vh;
+        border-radius: 0;
+      }
+      .sidebar {
+        display: none;
+      }
+      .dashboard-iframe {
+        height: 400px;
+      }
+    }
+  </style>
 </head>
 <body>
 
-    <!-- ===== CHAT PANEL ===== -->
-    <div class="chat-panel glass-dark animate-fade-in">
+  <!-- ===== CHAT PANEL ===== -->
+  <div class="chat-panel glass-dark animate-fade-in">
 
-        <!-- ===== HEADER ===== -->
-        <header class="header-glass flex items-center justify-between px-4 py-3 flex-shrink-0">
-            <div class="flex items-center gap-2">
-                <span class="text-xl font-bold text-gradient">Web3 Coders</span>
-                <span class="badge-glass accent text-xs">AI</span>
-            </div>
-            <div class="flex items-center gap-3">
+    <!-- ===== HEADER ===== -->
+    <header class="header-glass flex items-center justify-between px-4 py-3 flex-shrink-0">
+      <div class="flex items-center gap-2">
+        <span class="text-xl font-bold text-gradient">Web3 Coders</span>
+        <span class="badge-glass accent text-xs">AI</span>
+      </div>
+      <div class="flex items-center gap-3">
 
-                <!-- OpenIn Dropdown (glass) -->
-                <div class="relative">
-                    <button class="btn-glass openin-trigger flex items-center gap-1 text-sm">
-                        <span>Open in</span>
-                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
-                    </button>
-                    <div class="dropdown-glass absolute bottom-full right-0 mb-1 min-w-[180px] py-1 hidden group-hover:block">
-                        <!-- We'll use a hover trick: wrap in a group -->
-                        <div class="group relative">
-                            <div class="dropdown-glass absolute bottom-full right-0 mb-1 min-w-[180px] py-1 hidden group-hover:block">
-                                <a href="#" class="dropdown-item flex items-center gap-2 px-3 py-2 text-sm" onclick="event.preventDefault()">
-                                    <svg fill="currentColor" viewBox="0 0 24 24" class="w-4 h-4"><path d="M22.2819 9.8211..."/></svg>
-                                    ChatGPT
-                                </a>
-                                <a href="#" class="dropdown-item flex items-center gap-2 px-3 py-2 text-sm" onclick="event.preventDefault()">
-                                    <svg fill="currentColor" viewBox="0 0 12 12" class="w-4 h-4"><path d="M2.3545 7.9775..."/></svg>
-                                    Claude
-                                </a>
-                                <a href="#" class="dropdown-item flex items-center gap-2 px-3 py-2 text-sm" onclick="event.preventDefault()">
-                                    <svg fill="currentColor" viewBox="0 0 24 24" class="w-4 h-4"><path d="M12 .297..."/></svg>
-                                    GitHub
-                                </a>
-                                <a href="#" class="dropdown-item flex items-center gap-2 px-3 py-2 text-sm" onclick="event.preventDefault()">
-                                    <svg fill="currentColor" viewBox="0 0 466.73 532.09" class="w-4 h-4"><path d="M457.43,125.94..."/></svg>
-                                    Cursor
-                                </a>
-                                <a href="#" class="dropdown-item flex items-center gap-2 px-3 py-2 text-sm" onclick="event.preventDefault()">
-                                    <svg fill="currentColor" viewBox="0 0 24 24" class="w-4 h-4"><path d="M12 2C6.48 2 2 6.48 2 12..."/></svg>
-                                    T3 Chat
-                                </a>
-                                <a href="#" class="dropdown-item flex items-center gap-2 px-3 py-2 text-sm" onclick="event.preventDefault()">
-                                    <svg fill="currentColor" viewBox="0 0 147 70" class="w-4 h-4"><path d="M56 50.2031V14..."/></svg>
-                                    v0
-                                </a>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <button class="btn-glass btn-icon text-gray-400 hover:text-white transition-colors">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v16h16"/><polyline points="20 10 12 18 8 14"/></svg>
-                </button>
-            </div>
-        </header>
-
-        <!-- ===== MAIN LAYOUT: Sidebar + Chat ===== -->
-        <div class="flex flex-1 overflow-hidden">
-
-            <!-- ===== LEFT SIDEBAR (File Tree) ===== -->
-            <aside class="sidebar-glass w-64 flex-shrink-0 overflow-y-auto scrollable p-3 hidden md:block">
-                <div class="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-3">Project Files</div>
-
-                <div class="file-tree-glass space-y-0.5">
-
-                    <!-- Folder: contracts -->
-                    <div class="file-item" onclick="toggleFolder(this)">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-emerald-400"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>
-                        <span class="text-sm">contracts</span>
-                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="folder-chevron open ml-auto"><polyline points="6 9 12 15 18 9"/></svg>
-                    </div>
-                    <div class="pl-6 space-y-0.5 folder-content">
-                        <div class="file-item selected">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-gray-500"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></svg>
-                            <span class="text-sm">Murabaha.sol</span>
-                        </div>
-                        <div class="file-item">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-gray-500"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></svg>
-                            <span class="text-sm">Mudarabah.sol</span>
-                        </div>
-                        <div class="file-item">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-gray-500"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></svg>
-                            <span class="text-sm">Escrow.sol</span>
-                        </div>
-                    </div>
-
-                    <!-- Folder: scripts -->
-                    <div class="file-item" onclick="toggleFolder(this)">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-emerald-400"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>
-                        <span class="text-sm">scripts</span>
-                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="folder-chevron ml-auto"><polyline points="6 9 12 15 18 9"/></svg>
-                    </div>
-                    <div class="pl-6 space-y-0.5 folder-content hidden">
-                        <div class="file-item">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-gray-500"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></svg>
-                            <span class="text-sm">deploy.js</span>
-                        </div>
-                        <div class="file-item">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-gray-500"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></svg>
-                            <span class="text-sm">test.js</span>
-                        </div>
-                    </div>
-
-                    <!-- File: README -->
-                    <div class="file-item">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-gray-500"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></svg>
-                        <span class="text-sm">README.md</span>
-                    </div>
-                </div>
-            </aside>
-
-            <!-- ===== MAIN CHAT AREA ===== -->
-            <div class="flex-1 flex flex-col overflow-hidden bg-gradient-dark">
-
-                <!-- ===== CHAT MESSAGES ===== -->
-                <div class="flex-1 overflow-y-auto scrollable p-4 space-y-4">
-
-                    <!-- Chain of Thought Message -->
-                    <div class="max-w-3xl animate-fade-in-up" style="animation-delay:0.05s">
-                        <div class="chat-bubble-glass">
-                            <div class="flex items-center gap-2 text-sm text-gray-400">
-                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a8 8 0 0 0-8 8c0 3.5 2 6.5 5 8l3 2 3-2c3-1.5 5-4.5 5-8a8 8 0 0 0-8-8z"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg>
-                                <span class="font-medium text-white">Assistant</span>
-                                <span class="text-xs">just now</span>
-                            </div>
-
-                            <!-- CoT Steps -->
-                            <div class="mt-2 space-y-2">
-                                <div class="cot-step-glass active">
-                                    <div class="flex items-center gap-2 text-sm">
-                                        <span class="step-number">1</span>
-                                        <span>Identify asset-backed financing</span>
-                                        <span class="text-xs text-gray-500 ml-auto">✓</span>
-                                    </div>
-                                    <p class="text-xs text-gray-500 ml-7">Murabaha requires tangible asset existence and cost disclosure.</p>
-                                </div>
-                                <div class="cot-step-glass active">
-                                    <div class="flex items-center gap-2 text-sm">
-                                        <span class="step-number">2</span>
-                                        <span>Generate Solidity contract</span>
-                                        <span class="text-xs text-gray-500 ml-auto">✓</span>
-                                    </div>
-                                    <p class="text-xs text-gray-500 ml-7">Using OpenZeppelin ERC-20 as base, adding installment logic.</p>
-                                </div>
-                                <div class="cot-step-glass">
-                                    <div class="flex items-center gap-2 text-sm">
-                                        <span class="step-number pending">3</span>
-                                        <span>Apply late-fee waiver rule</span>
-                                        <span class="text-xs text-gray-500 ml-auto">⏳</span>
-                                    </div>
-                                    <p class="text-xs text-gray-500 ml-7">Compliance rule: late fees must be waived if not stipulated.</p>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Code Block Message -->
-                    <div class="max-w-3xl animate-fade-in-up" style="animation-delay:0.12s">
-                        <div class="chat-bubble-glass">
-                            <div class="flex items-center gap-2 text-sm text-gray-400">
-                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a8 8 0 0 0-8 8c0 3.5 2 6.5 5 8l3 2 3-2c3-1.5 5-4.5 5-8a8 8 0 0 0-8-8z"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg>
-                                <span class="font-medium text-white">Assistant</span>
-                                <span class="text-xs">1 min ago</span>
-                            </div>
-                            <div class="mt-2">
-                                <div class="code-block-glass">
-                                    <button class="copy-btn" onclick="copyCode(this)">Copy</button>
-                                    <pre><code>// SPDX-License-Identifier: MIT
-                                        pragma solidity ^0.8.20;
-
-                                        contract Murabaha {
-                                        address public buyer;
-                                        uint256 public cost;
-                                        uint256 public profitMargin;
-                                        uint256 public totalPrice;
-                                        uint8 public installments;
-                                        uint8 public paid;
-
-                                        event InstallmentPaid(address indexed buyer, uint256 amount, uint8 paid);
-
-                                        constructor(address _buyer, uint256 _cost, uint256 _margin, uint8 _installments) {
-                                        buyer = _buyer;
-                                        cost = _cost;
-                                        profitMargin = _margin;
-                                        totalPrice = cost + (cost * margin / 100);
-                                        installments = _installments;
-                                        }
-
-                                        function payInstallment() external payable {
-                                        require(msg.sender == buyer, "Only buyer");
-                                        require(paid &lt; installments, "Already paid");
-                                        uint256 perInstallment = totalPrice / installments;
-                                        require(msg.value == perInstallment, "Incorrect amount");
-                                        paid++;
-                                        emit InstallmentPaid(buyer, msg.value, paid);
-                                        }
-
-                                        function getRemaining() external view returns (uint256) {
-                                        return (installments - paid) * (totalPrice / installments);
-                                        }
-                                    }</code></pre>
-                                </div>
-                                <p class="text-xs text-gray-500 mt-1">Generated Murabaha contract with installment payment.</p>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Web Preview Message -->
-                    <div class="max-w-3xl animate-fade-in-up" style="animation-delay:0.18s">
-                        <div class="chat-bubble-glass">
-                            <div class="flex items-center gap-2 text-sm text-gray-400">
-                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a8 8 0 0 0-8 8c0 3.5 2 6.5 5 8l3 2 3-2c3-1.5 5-4.5 5-8a8 8 0 0 0-8-8z"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg>
-                                <span class="font-medium text-white">Assistant</span>
-                                <span class="text-xs">2 min ago</span>
-                            </div>
-                            <div class="mt-2">
-                                <div class="preview-frame-glass">
-                                    <iframe srcdoc="<html><head><style>body{font-family:sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;margin:0;background:#0a0a0a;color:#6ee7b7;}h1{font-size:2rem;}</style></head><body><h1>🌿 HalalChain Preview</h1></body></html>"></iframe>
-                                </div>
-                                <div class="flex items-center justify-between mt-2">
-                                    <span class="text-xs text-gray-500">Preview of deployed Murabaha frontend</span>
-                                    <button class="text-xs text-emerald-400 hover:text-emerald-300 transition-colors">Open full preview</button>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- User Message -->
-                    <div class="max-w-3xl ml-auto animate-fade-in-up" style="animation-delay:0.06s">
-                        <div class="chat-bubble-glass user">
-                            <div class="flex items-center gap-2 text-sm text-gray-400">
-                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-                                <span class="font-medium text-white">You</span>
-                                <span class="text-xs">3 min ago</span>
-                            </div>
-                            <p class="mt-1 text-sm text-gray-200">Generate a Murabaha contract with installment payments and late-fee waiver.</p>
-                        </div>
-                    </div>
-
-                </div>
-
-                <!-- ===== BOTTOM: PROMPT INPUT ===== -->
-                <div class="border-t border-white/5 p-3 flex-shrink-0 bg-black/30 backdrop-blur-sm">
-                    <div class="prompt-input-glass">
-                        <textarea rows="1" placeholder="Ask about Halal contracts, DeFi, or code..." class="w-full border-0 resize-none outline-none text-sm bg-transparent text-white placeholder:text-gray-500"></textarea>
-                        <div class="flex items-center gap-1.5">
-                            <button class="btn-glass btn-icon text-gray-400 hover:text-white transition-colors" style="width:2.25rem;height:2.25rem;">
-                                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v8"/><path d="M8 12h8"/></svg>
-                            </button>
-                            <button class="btn-glass-accent btn-icon" style="width:2.25rem;height:2.25rem;border-radius:9999px;">
-                                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg>
-                            </button>
-                            <button class="btn-glass btn-icon text-gray-400 hover:text-white transition-colors" style="width:2.25rem;height:2.25rem;">
-                                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v8"/><path d="M8 12h8"/></svg>
-                            </button>
-                        </div>
-                    </div>
-                    <div class="flex justify-between items-center mt-2 text-xs text-gray-500">
-                        <span>Press Enter to send, Shift+Enter for new line</span>
-                        <div class="flex items-center gap-3">
-                            <button class="hover:text-gray-300 transition-colors">Clear</button>
-                            <button class="hover:text-gray-300 transition-colors">Export</button>
-                        </div>
-                    </div>
-                </div>
-            </div>
+        <!-- OpenIn Dropdown -->
+        <div class="relative group">
+          <button class="btn-glass openin-trigger flex items-center gap-1 text-sm">
+            <span>Open in</span>
+            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+          <div class="dropdown-glass absolute bottom-full right-0 mb-1 min-w-[180px] py-1 hidden group-hover:block">
+            <a href="#" class="dropdown-item flex items-center gap-2 px-3 py-2 text-sm" onclick="event.preventDefault()">
+              <svg fill="currentColor" viewBox="0 0 24 24" class="w-4 h-4"><path d="M22.2819 9.8211..."/></svg>
+              ChatGPT
+            </a>
+            <a href="#" class="dropdown-item flex items-center gap-2 px-3 py-2 text-sm" onclick="event.preventDefault()">
+              <svg fill="currentColor" viewBox="0 0 12 12" class="w-4 h-4"><path d="M2.3545 7.9775..."/></svg>
+              Claude
+            </a>
+            <a href="#" class="dropdown-item flex items-center gap-2 px-3 py-2 text-sm" onclick="event.preventDefault()">
+              <svg fill="currentColor" viewBox="0 0 24 24" class="w-4 h-4"><path d="M12 .297..."/></svg>
+              GitHub
+            </a>
+            <a href="#" class="dropdown-item flex items-center gap-2 px-3 py-2 text-sm" onclick="event.preventDefault()">
+              <svg fill="currentColor" viewBox="0 0 466.73 532.09" class="w-4 h-4"><path d="M457.43,125.94..."/></svg>
+              Cursor
+            </a>
+            <a href="#" class="dropdown-item flex items-center gap-2 px-3 py-2 text-sm" onclick="event.preventDefault()">
+              <svg fill="currentColor" viewBox="0 0 24 24" class="w-4 h-4"><path d="M12 2C6.48 2 2 6.48 2 12..."/></svg>
+              T3 Chat
+            </a>
+            <a href="#" class="dropdown-item flex items-center gap-2 px-3 py-2 text-sm" onclick="event.preventDefault()">
+              <svg fill="currentColor" viewBox="0 0 147 70" class="w-4 h-4"><path d="M56 50.2031V14..."/></svg>
+              v0
+            </a>
+          </div>
         </div>
+
+        <button class="btn-glass btn-icon text-gray-400 hover:text-white transition-colors">
+          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v16h16"/><polyline points="20 10 12 18 8 14"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- ===== MAIN LAYOUT ===== -->
+    <div class="flex flex-1 overflow-hidden">
+
+      <!-- ===== SIDEBAR ===== -->
+      <aside class="sidebar-glass w-64 flex-shrink-0 overflow-y-auto scrollable p-3 hidden md:block">
+        <div class="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-3">Project Files</div>
+
+        <div class="file-tree-glass space-y-0.5">
+
+          <!-- Folder: contracts -->
+          <div class="file-item" onclick="toggleFolder(this)">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-indigo-400"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>
+            <span class="text-sm">contracts</span>
+            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="folder-chevron open ml-auto"><polyline points="6 9 12 15 18 9"/></svg>
+          </div>
+          <div class="pl-6 space-y-0.5 folder-content">
+            <div class="file-item selected">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-gray-500"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></svg>
+              <span class="text-sm">Murabaha.sol</span>
+            </div>
+            <div class="file-item">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-gray-500"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></svg>
+              <span class="text-sm">Mudarabah.sol</span>
+            </div>
+            <div class="file-item">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-gray-500"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></svg>
+              <span class="text-sm">Escrow.sol</span>
+            </div>
+          </div>
+
+          <!-- Folder: scripts -->
+          <div class="file-item" onclick="toggleFolder(this)">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-indigo-400"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>
+            <span class="text-sm">scripts</span>
+            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="folder-chevron ml-auto"><polyline points="6 9 12 15 18 9"/></svg>
+          </div>
+          <div class="pl-6 space-y-0.5 folder-content hidden">
+            <div class="file-item">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-gray-500"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></svg>
+              <span class="text-sm">deploy.js</span>
+            </div>
+            <div class="file-item">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-gray-500"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></svg>
+              <span class="text-sm">test.js</span>
+            </div>
+          </div>
+
+          <div class="file-item">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-gray-500"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></svg>
+            <span class="text-sm">README.md</span>
+          </div>
+        </div>
+      </aside>
+
+      <!-- ===== CHAT AREA ===== -->
+      <div class="flex-1 flex flex-col overflow-hidden bg-gradient-dark">
+
+        <!-- Messages -->
+        <div class="flex-1 overflow-y-auto scrollable p-4 space-y-4">
+
+          <!-- Chain of Thought -->
+          <div class="max-w-3xl animate-fade-in-up" style="animation-delay:0.05s">
+            <div class="chat-bubble-glass">
+              <div class="flex items-center gap-2 text-sm text-gray-400">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a8 8 0 0 0-8 8c0 3.5 2 6.5 5 8l3 2 3-2c3-1.5 5-4.5 5-8a8 8 0 0 0-8-8z"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg>
+                <span class="font-medium text-white">Assistant</span>
+                <span class="text-xs">just now</span>
+              </div>
+              <div class="mt-2 space-y-2">
+                <div class="cot-step-glass active">
+                  <div class="flex items-center gap-2 text-sm">
+                    <span class="step-number">1</span>
+                    <span>Identify asset-backed financing</span>
+                    <span class="text-xs text-gray-500 ml-auto">✓</span>
+                  </div>
+                  <p class="text-xs text-gray-500 ml-7">Murabaha requires tangible asset existence and cost disclosure.</p>
+                </div>
+                <div class="cot-step-glass active">
+                  <div class="flex items-center gap-2 text-sm">
+                    <span class="step-number">2</span>
+                    <span>Generate Solidity contract</span>
+                    <span class="text-xs text-gray-500 ml-auto">✓</span>
+                  </div>
+                  <p class="text-xs text-gray-500 ml-7">Using OpenZeppelin ERC-20 as base, adding installment logic.</p>
+                </div>
+                <div class="cot-step-glass">
+                  <div class="flex items-center gap-2 text-sm">
+                    <span class="step-number pending">3</span>
+                    <span>Apply late-fee waiver rule</span>
+                    <span class="text-xs text-gray-500 ml-auto">⏳</span>
+                  </div>
+                  <p class="text-xs text-gray-500 ml-7">Compliance rule: late fees must be waived if not stipulated.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Code Block -->
+          <div class="max-w-3xl animate-fade-in-up" style="animation-delay:0.12s">
+            <div class="chat-bubble-glass">
+              <div class="flex items-center gap-2 text-sm text-gray-400">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a8 8 0 0 0-8 8c0 3.5 2 6.5 5 8l3 2 3-2c3-1.5 5-4.5 5-8a8 8 0 0 0-8-8z"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg>
+                <span class="font-medium text-white">Assistant</span>
+                <span class="text-xs">1 min ago</span>
+              </div>
+              <div class="mt-2">
+                <div class="code-block-glass">
+                  <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                  <pre><code>// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.20;
+
+contract Murabaha {
+  address public buyer;
+  uint256 public cost;
+  uint256 public profitMargin;
+  uint256 public totalPrice;
+  uint8 public installments;
+  uint8 public paid;
+
+  event InstallmentPaid(address indexed buyer, uint256 amount, uint8 paid);
+
+  constructor(address _buyer, uint256 _cost, uint256 _margin, uint8 _installments) {
+    buyer = _buyer;
+    cost = _cost;
+    profitMargin = _margin;
+    totalPrice = cost + (cost * margin / 100);
+    installments = _installments;
+  }
+
+  function payInstallment() external payable {
+    require(msg.sender == buyer, "Only buyer");
+    require(paid &lt; installments, "Already paid");
+    uint256 perInstallment = totalPrice / installments;
+    require(msg.value == perInstallment, "Incorrect amount");
+    paid++;
+    emit InstallmentPaid(buyer, msg.value, paid);
+  }
+
+  function getRemaining() external view returns (uint256) {
+    return (installments - paid) * (totalPrice / installments);
+  }
+}</code></pre>
+                </div>
+                <p class="text-xs text-gray-500 mt-1">Generated Murabaha contract with installment payment.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Web Preview: Murabaha DeFi Dashboard -->
+          <div class="max-w-4xl animate-fade-in-up" style="animation-delay:0.18s">
+            <div class="chat-bubble-glass">
+              <div class="flex items-center gap-2 text-sm text-gray-400">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a8 8 0 0 0-8 8c0 3.5 2 6.5 5 8l3 2 3-2c3-1.5 5-4.5 5-8a8 8 0 0 0-8-8z"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg>
+                <span class="font-medium text-white">Assistant</span>
+                <span class="text-xs">2 min ago</span>
+              </div>
+              <div class="mt-2">
+                <div class="preview-frame-glass overflow-hidden">
+                  <iframe id="dashboardIframe" class="dashboard-iframe" srcdoc=""></iframe>
+                </div>
+                <div class="flex items-center justify-between mt-2">
+                  <span class="text-xs text-gray-500">Murabaha DeFi Dashboard – Live contract preview</span>
+                  <button class="text-xs text-indigo-400 hover:text-indigo-300 transition-colors" onclick="document.getElementById('dashboardIframe').srcdoc = dashboardHTML; showToast('Dashboard reloaded', 'info')">
+                    ↻ Reload
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- User Message -->
+          <div class="max-w-3xl ml-auto animate-fade-in-up" style="animation-delay:0.06s">
+            <div class="chat-bubble-glass user">
+              <div class="flex items-center gap-2 text-sm text-gray-400">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                <span class="font-medium text-white">You</span>
+                <span class="text-xs">3 min ago</span>
+              </div>
+              <p class="mt-1 text-sm text-gray-200">Generate a Murabaha contract with installment payments and late-fee waiver.</p>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Prompt Input -->
+        <div class="border-t border-white/5 p-3 flex-shrink-0 bg-black/30 backdrop-blur-sm">
+          <div class="prompt-input-glass">
+            <textarea rows="1" placeholder="Ask about Halal contracts, DeFi, or code..." class="w-full border-0 resize-none outline-none text-sm bg-transparent text-white placeholder:text-gray-500"></textarea>
+            <div class="flex items-center gap-1.5">
+              <button class="btn-glass btn-icon text-gray-400 hover:text-white transition-colors" style="width:2.25rem;height:2.25rem;">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v8"/><path d="M8 12h8"/></svg>
+              </button>
+              <button class="btn-glass-accent btn-icon" style="width:2.25rem;height:2.25rem;border-radius:9999px;">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg>
+              </button>
+              <button class="btn-glass btn-icon text-gray-400 hover:text-white transition-colors" style="width:2.25rem;height:2.25rem;">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v8"/><path d="M8 12h8"/></svg>
+              </button>
+            </div>
+          </div>
+          <div class="flex justify-between items-center mt-2 text-xs text-gray-500">
+            <span>Press Enter to send, Shift+Enter for new line</span>
+            <div class="flex items-center gap-3">
+              <button class="hover:text-gray-300 transition-colors">Clear</button>
+              <button class="hover:text-gray-300 transition-colors">Export</button>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
+  </div>
 
-    <!-- ===== JAVASCRIPT ===== -->
-    <script>
-        // Toggle folder in file tree
-        function toggleFolder(el) {
-            const folderContent = el.nextElementSibling;
-            if (folderContent && folderContent.classList.contains('folder-content')) {
-                folderContent.classList.toggle('hidden');
-                const chevron = el.querySelector('.folder-chevron');
-                if (chevron) {
-                    chevron.classList.toggle('open');
-                }
-            }
+  <!-- ===== JAVASCRIPT ===== -->
+  <script>
+    // ============================================================
+    //  DASHBOARD HTML (full page) – embedded as srcdoc
+    // ============================================================
+    const dashboardHTML = `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Murabaha · DeFi Dashboard</title>
+  <script src="https://cdn.tailwindcss.com"><\/script>
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://unpkg.com/lucide@latest"><\/script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz@14..32&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/web3@1.10.0/dist/web3.min.js"><\/script>
+  <style>
+    * { font-family: 'Inter', sans-serif; }
+    body { background: #0a0a0a; margin: 0; padding: 1rem; min-height: 100vh; display: flex; align-items: center; justify-content: center; }
+    .dashboard-panel { max-width: 1400px; width: 100%; min-height: 90vh; border-radius: 1.5rem; overflow: hidden; display: flex; flex-direction: column; }
+    .scrollable::-webkit-scrollbar { width: 6px; }
+    .scrollable::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.12); border-radius: 9999px; }
+    .scrollable::-webkit-scrollbar-track { background: transparent; }
+    .text-gray-500 { color: #94a3b8 !important; }
+    .text-gray-400 { color: #64748b !important; }
+    .border-gray-200 { border-color: rgba(255,255,255,0.06) !important; }
+    .bg-gray-50 { background: rgba(255,255,255,0.03) !important; }
+    .glass-card-dark { background: rgba(0,0,0,0.5); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border: 1px solid rgba(255,255,255,0.06); border-radius: 0.75rem; box-shadow: 0 8px 32px rgba(0,0,0,0.4); }
+    .glass-card-accent { background: rgba(108,92,231,0.08); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border: 1px solid rgba(108,92,231,0.12); border-radius: 0.75rem; }
+    .stat-value { font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+    .progress-bar { height: 6px; background: rgba(255,255,255,0.06); border-radius: 9999px; overflow: hidden; }
+    .progress-bar .progress-fill { height: 100%; background: linear-gradient(90deg, #6C5CE7, #00CEC9); border-radius: 9999px; transition: width 0.8s cubic-bezier(0.34,1.56,0.64,1); }
+    .address-pill { display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.3rem 0.8rem 0.3rem 0.5rem; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.06); border-radius: 9999px; font-size: 0.8rem; color: #94a3b8; cursor: pointer; transition: all 0.15s ease; }
+    .address-pill:hover { background: rgba(255,255,255,0.08); }
+    .address-pill .dot { width: 8px; height: 8px; border-radius: 50%; background: #00CEC9; display: inline-block; animation: pulse-dot 2s ease-in-out infinite; }
+    @keyframes pulse-dot { 0%,100% { opacity:1; transform:scale(1); } 50% { opacity:0.5; transform:scale(0.8); } }
+    .installment-item { display: flex; align-items: center; justify-content: space-between; padding: 0.6rem 0.8rem; border-radius: 0.5rem; background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.04); transition: all 0.15s ease; }
+    .installment-item:hover { background: rgba(255,255,255,0.04); }
+    .installment-item.paid { border-color: rgba(0,206,201,0.15); background: rgba(0,206,201,0.04); }
+    .installment-item.pending { border-color: rgba(255,255,255,0.06); }
+    @media (max-width:768px) { .dashboard-panel { min-height: 95vh; border-radius:0; } .sidebar { display:none; } }
+    .toast { position: fixed; bottom: 2rem; right: 2rem; padding: 1rem 1.5rem; border-radius: 0.75rem; background: rgba(0,0,0,0.85); backdrop-filter: blur(20px); border: 1px solid rgba(255,255,255,0.08); color: #f1f5f9; font-size: 0.9rem; max-width: 400px; transform: translateY(120%); opacity: 0; transition: all 0.4s cubic-bezier(0.34,1.56,0.64,1); z-index: 100; box-shadow: 0 16px 48px rgba(0,0,0,0.6); }
+    .toast.show { transform: translateY(0); opacity: 1; }
+    .toast .toast-icon { margin-right: 0.75rem; }
+    .toast.success .toast-icon { color: #00CEC9; }
+    .toast.error .toast-icon { color: #FF6B6B; }
+    .toast.info .toast-icon { color: #6C5CE7; }
+    .tx-item { display: flex; align-items: center; gap: 0.75rem; padding: 0.5rem 0.75rem; border-radius: 0.5rem; background: rgba(255,255,255,0.02); transition: background 0.15s ease; }
+    .tx-item:hover { background: rgba(255,255,255,0.04); }
+    .tx-item .tx-status { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+    .tx-item .tx-status.confirmed { background: #00CEC9; }
+    .tx-item .tx-status.pending { background: #FDCB6E; animation: pulse-dot 1.5s ease-in-out infinite; }
+    .tx-item .tx-status.failed { background: #FF6B6B; }
+  </style>
+</head>
+<body>
+<div id="toast" class="toast"><span class="toast-icon">●</span><span id="toastMessage">Connection successful</span></div>
+<div class="dashboard-panel glass-dark animate-fade-in">
+  <header class="header-glass flex items-center justify-between px-4 py-3 flex-shrink-0">
+    <div class="flex items-center gap-3">
+      <span class="text-xl font-bold text-gradient">Murabaha</span>
+      <span class="badge-glass accent text-xs">DeFi · v2</span>
+      <span class="hidden sm:inline-flex items-center gap-1.5 text-xs text-gray-500 bg-white/5 px-2.5 py-0.5 rounded-full border border-white/5">
+        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Polygon
+      </span>
+    </div>
+    <div class="flex items-center gap-3">
+      <div class="hidden md:flex items-center gap-1.5 text-xs text-gray-400 bg-white/5 px-3 py-1.5 rounded-full border border-white/5">
+        <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2v20"/><path d="M2 12h20"/></svg>
+        <span id="networkDisplay">Polygon</span>
+      </div>
+      <button id="connectWalletBtn" class="btn-glass-primary flex items-center gap-2 text-sm">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M6 8h.01"/><path d="M10 8h.01"/><path d="M14 8h.01"/><path d="M18 8h.01"/><path d="M8 12h8"/></svg>
+        <span id="walletBtnText">Connect Wallet</span>
+      </button>
+      <button class="btn-glass btn-icon text-gray-400 hover:text-white transition-colors">
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v16h16"/><polyline points="20 10 12 18 8 14"/></svg>
+      </button>
+    </div>
+  </header>
+  <div class="flex flex-1 overflow-hidden">
+    <aside class="sidebar-glass w-64 flex-shrink-0 overflow-y-auto scrollable p-3 hidden md:block">
+      <div class="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-3">Contract</div>
+      <div class="space-y-2">
+        <div class="glass-card-dark p-3">
+          <div class="text-xs text-gray-500">Address</div>
+          <div class="text-sm font-mono text-white truncate cursor-pointer hover:text-indigo-300 transition-colors" id="contractAddress" onclick="copyAddress()">0x7a3...d4f2</div>
+        </div>
+        <div class="glass-card-dark p-3 space-y-2">
+          <div class="flex justify-between text-sm"><span class="text-gray-500">Status</span><span class="text-emerald-400 flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>Active</span></div>
+          <div class="flex justify-between text-sm"><span class="text-gray-500">Installments</span><span class="text-white" id="totalInstallments">12</span></div>
+          <div class="flex justify-between text-sm"><span class="text-gray-500">Paid</span><span class="text-white" id="paidInstallments">4</span></div>
+        </div>
+        <div class="glass-card-dark p-3 space-y-2">
+          <button class="w-full btn-glass-accent text-sm py-2" onclick="simulatePayInstallment()">Pay Installment</button>
+          <button class="w-full btn-glass text-sm py-2 border-white/5 hover:bg-white/5" onclick="simulateRefresh()">Refresh Data</button>
+        </div>
+      </div>
+      <div class="mt-4 text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2">Transactions</div>
+      <div class="space-y-1.5" id="txHistory"></div>
+    </aside>
+    <div class="flex-1 flex flex-col overflow-hidden bg-gradient-dark">
+      <div class="flex-1 overflow-y-auto scrollable p-4 space-y-4">
+        <!-- Stats Row -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <div class="glass-card-dark p-4 hover:border-white/10 transition-all"><div class="flex items-center justify-between"><span class="text-xs text-gray-500 uppercase tracking-wider">Total Financing</span><span class="text-xs text-gray-500">USD</span></div><div class="text-2xl font-bold text-white stat-value mt-1" id="totalFinancing">$12,450.00</div><div class="flex items-center gap-2 mt-1"><span class="text-xs text-emerald-400 flex items-center gap-0.5">▲ 2.4%</span><span class="text-xs text-gray-500">vs last month</span></div></div>
+          <div class="glass-card-dark p-4 hover:border-white/10 transition-all"><div class="flex items-center justify-between"><span class="text-xs text-gray-500 uppercase tracking-wider">Amount Paid</span><span class="text-xs text-gray-500">USD</span></div><div class="text-2xl font-bold text-white stat-value mt-1" id="amountPaid">$4,150.00</div><div class="flex items-center gap-2 mt-1"><span class="text-xs text-emerald-400 flex items-center gap-0.5">33.3%</span><span class="text-xs text-gray-500">of total</span></div></div>
+          <div class="glass-card-dark p-4 hover:border-white/10 transition-all"><div class="flex items-center justify-between"><span class="text-xs text-gray-500 uppercase tracking-wider">Remaining</span><span class="text-xs text-gray-500">USD</span></div><div class="text-2xl font-bold text-white stat-value mt-1" id="remainingBalance">$8,300.00</div><div class="flex items-center gap-2 mt-1"><span class="text-xs text-gray-400">8 installments left</span></div></div>
+          <div class="glass-card-dark p-4 hover:border-white/10 transition-all"><div class="flex items-center justify-between"><span class="text-xs text-gray-500 uppercase tracking-wider">Next Payment</span><span class="text-xs text-gray-500">Due</span></div><div class="text-2xl font-bold text-white stat-value mt-1" id="nextPayment">$1,037.50</div><div class="flex items-center gap-2 mt-1"><span class="text-xs text-amber-400 flex items-center gap-0.5">⚠️ 5 days</span><span class="text-xs text-gray-500">until due</span></div></div>
+        </div>
+        <!-- Progress & Installments -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-3">
+          <div class="glass-card-dark p-4 lg:col-span-1">
+            <div class="flex items-center justify-between mb-2"><span class="text-sm font-medium text-white">Repayment Progress</span><span class="text-sm text-indigo-300" id="progressPercent">33%</span></div>
+            <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:33%"></div></div>
+            <div class="flex justify-between mt-2 text-xs text-gray-500"><span>0%</span><span id="progressLabel">4 / 12 paid</span><span>100%</span></div>
+            <div class="mt-3 flex items-center gap-3 text-xs text-gray-400"><span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-indigo-400"></span>Paid</span><span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-white/10"></span>Remaining</span></div>
+          </div>
+          <div class="glass-card-dark p-4 lg:col-span-2">
+            <div class="flex items-center justify-between mb-3"><span class="text-sm font-medium text-white">Installment Schedule</span><span class="text-xs text-gray-500">12 total</span></div>
+            <div class="space-y-1.5 max-h-[180px] overflow-y-auto scrollable pr-1" id="installmentList"></div>
+          </div>
+        </div>
+        <!-- Contract Interaction -->
+        <div class="glass-card-dark p-4">
+          <div class="flex items-center justify-between mb-3"><span class="text-sm font-medium text-white">Contract Interaction</span><span class="badge-glass text-xs">Murabaha v1</span></div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div class="glass-card-accent p-4"><div class="text-xs text-gray-400 uppercase tracking-wider mb-1">Pay Installment</div><div class="text-2xl font-bold text-white stat-value">0.25 ETH</div><div class="text-xs text-gray-500 mt-1">≈ $1,037.50 USD</div><button id="payBtn" class="mt-3 w-full btn-glass-accent text-sm py-2" onclick="simulatePayInstallment()"><span id="payBtnText">Pay Now</span></button></div>
+            <div class="glass-card-accent p-4"><div class="text-xs text-gray-400 uppercase tracking-wider mb-1">Contract Details</div><div class="space-y-1.5 text-sm"><div class="flex justify-between"><span class="text-gray-500">Asset</span><span class="text-white">Tokenized Real Estate</span></div><div class="flex justify-between"><span class="text-gray-500">Cost Basis</span><span class="text-white">$10,000.00</span></div><div class="flex justify-between"><span class="text-gray-500">Profit Margin</span><span class="text-white">24.5%</span></div><div class="flex justify-between"><span class="text-gray-500">Total Due</span><span class="text-white font-medium">$12,450.00</span></div></div></div>
+          </div>
+        </div>
+        <!-- Recent Activity -->
+        <div class="glass-card-dark p-4">
+          <div class="flex items-center justify-between mb-3"><span class="text-sm font-medium text-white">Recent Activity</span><button class="text-xs text-indigo-400 hover:text-indigo-300 transition-colors">View all</button></div>
+          <div class="space-y-1.5" id="recentActivity"></div>
+        </div>
+      </div>
+      <!-- Bottom bar -->
+      <div class="border-t border-white/5 p-3 flex-shrink-0 bg-black/30 backdrop-blur-sm">
+        <div class="prompt-input-glass">
+          <textarea rows="1" placeholder="Ask about this contract, make a payment, or request data..." class="w-full border-0 resize-none outline-none text-sm bg-transparent text-white placeholder:text-gray-500"></textarea>
+          <div class="flex items-center gap-1.5">
+            <button class="btn-glass btn-icon text-gray-400 hover:text-white transition-colors" style="width:2.25rem;height:2.25rem;"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v8"/><path d="M8 12h8"/></svg></button>
+            <button class="btn-glass-accent btn-icon" style="width:2.25rem;height:2.25rem;border-radius:9999px;"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg></button>
+            <button class="btn-glass btn-icon text-gray-400 hover:text-white transition-colors" style="width:2.25rem;height:2.25rem;"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v8"/><path d="M8 12h8"/></svg></button>
+          </div>
+        </div>
+        <div class="flex justify-between items-center mt-2 text-xs text-gray-500">
+          <span>Connected to Polygon · Gas: <span id="gasPrice">35</span> Gwei</span>
+          <div class="flex items-center gap-3"><span class="flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span><span id="blockNumber">12,847,392</span></span><button class="hover:text-gray-300 transition-colors" onclick="simulateRefresh()">⟳ Refresh</button></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+  // ===== STATE =====
+  const state = { isConnected: false, walletAddress: null, totalInstallments: 12, paidInstallments: 4, installmentAmount: 0.25, totalFinancing: 12450.00, costBasis: 10000.00, profitMargin: 24.5, ethPrice: 4150, txHistory: [{id:1,label:'Installment #4',amount:'+0.25 ETH',status:'confirmed'},{id:2,label:'Installment #3',amount:'+0.25 ETH',status:'confirmed'},{id:3,label:'Installment #2',amount:'+0.25 ETH',status:'confirmed'},{id:4,label:'Installment #1',amount:'+0.25 ETH',status:'confirmed'}], blockNumber: 12847392, gasPrice: 35 };
+  const $ = id => document.getElementById(id);
+  const els = { connectBtn: $('connectWalletBtn'), walletBtnText: $('walletBtnText'), contractAddress: $('contractAddress'), totalFinancing: $('totalFinancing'), amountPaid: $('amountPaid'), remainingBalance: $('remainingBalance'), nextPayment: $('nextPayment'), progressPercent: $('progressPercent'), progressFill: $('progressFill'), progressLabel: $('progressLabel'), installmentList: $('installmentList'), payBtn: $('payBtn'), payBtnText: $('payBtnText'), toast: $('toast'), toastMessage: $('toastMessage'), gasPrice: $('gasPrice'), blockNumber: $('blockNumber'), txHistory: $('txHistory'), recentActivity: $('recentActivity'), totalInstallments: $('totalInstallments'), paidInstallments: $('paidInstallments'), networkDisplay: $('networkDisplay') };
+
+  let toastTimeout = null;
+  function showToast(message, type='info') { const toast=els.toast, msg=els.toastMessage; toast.className='toast '+type; msg.textContent=message; toast.classList.add('show'); clearTimeout(toastTimeout); toastTimeout=setTimeout(()=>toast.classList.remove('show'),4000); }
+
+  async function connectWallet() {
+    if (state.isConnected) { state.isConnected=false; state.walletAddress=null; els.walletBtnText.textContent='Connect Wallet'; els.connectBtn.classList.remove('btn-glass-accent'); els.connectBtn.classList.add('btn-glass-primary'); showToast('Disconnected','info'); updateUI(); return; }
+    try {
+      if (typeof window.ethereum !== 'undefined') { const accounts = await window.ethereum.request({ method: 'eth_requestAccounts' }); state.walletAddress=accounts[0]; }
+      else { state.walletAddress='0x'+Array.from({length:40},()=>'0123456789abcdef'[Math.floor(Math.random()*16)]).join(''); }
+      state.isConnected=true; const short=state.walletAddress.slice(0,6)+'...'+state.walletAddress.slice(-4); els.walletBtnText.textContent=short; els.connectBtn.classList.remove('btn-glass-primary'); els.connectBtn.classList.add('btn-glass-accent'); showToast('Wallet connected: '+short,'success'); simulateRefresh();
+    } catch(error) { showToast('Connection failed: '+error.message,'error'); }
+  }
+
+  function copyAddress() { navigator.clipboard.writeText('0x7a3b8c9d4e5f6a7b8c9d4e5f6a7b8c9d4e5f6a7b8').then(()=>showToast('Address copied','success')).catch(()=>showToast('Could not copy','error')); }
+
+  function updateUI() {
+    const paid=state.paidInstallments, total=state.totalInstallments, percent=(paid/total)*100, paidAmount=paid*state.installmentAmount*state.ethPrice, remaining=state.totalFinancing-paidAmount;
+    els.totalFinancing.textContent='$'+state.totalFinancing.toFixed(2);
+    els.amountPaid.textContent='$'+paidAmount.toFixed(2);
+    els.remainingBalance.textContent='$'+remaining.toFixed(2);
+    els.nextPayment.textContent='$'+(state.installmentAmount*state.ethPrice).toFixed(2);
+    els.progressPercent.textContent=Math.round(percent)+'%';
+    els.progressFill.style.width=percent+'%';
+    els.progressLabel.textContent=paid+' / '+total+' paid';
+    els.totalInstallments.textContent=total; els.paidInstallments.textContent=paid;
+    renderInstallments(); els.networkDisplay.textContent='Polygon';
+    els.gasPrice.textContent=state.gasPrice; els.blockNumber.textContent=state.blockNumber.toLocaleString();
+    if (paid>=total) { els.payBtnText.textContent='Fully Paid ✅'; els.payBtn.disabled=true; els.payBtn.style.opacity='0.5'; els.payBtn.style.cursor='not-allowed'; }
+    else { els.payBtnText.textContent='Pay Installment #'+(paid+1); els.payBtn.disabled=false; els.payBtn.style.opacity='1'; els.payBtn.style.cursor='pointer'; }
+    renderRecentActivity();
+  }
+
+  function renderInstallments() {
+    const container=els.installmentList, total=state.totalInstallments, paid=state.paidInstallments, amount=state.installmentAmount;
+    let html='';
+    for (let i=1; i<=total; i++) {
+      const isPaid=i<=paid, status=isPaid?'paid':'pending', label=isPaid?'✅ Paid':'⏳ Pending', date=isPaid? Math.floor(Math.random()*10)+1+'d ago' : 'in '+ (Math.floor(Math.random()*20)+3)+'d';
+      html+='<div class="installment-item '+status+'"><div class="flex items-center gap-3"><span class="text-xs font-medium text-gray-400">#'+i+'</span><span class="text-sm text-white">'+amount.toFixed(2)+' ETH</span></div><div class="flex items-center gap-3"><span class="text-xs text-gray-500">'+date+'</span><span class="text-xs '+(isPaid?'text-emerald-400':'text-amber-400')+'">'+label+'</span></div></div>';
+    }
+    container.innerHTML=html;
+  }
+
+  function renderRecentActivity() {
+    const container=els.recentActivity, history=state.txHistory.slice(0,4);
+    let html='';
+    history.forEach((tx,idx)=>{
+      const statusMap={confirmed:'Confirmed',pending:'Pending',failed:'Failed'}, colorMap={confirmed:'emerald',pending:'amber',failed:'red'}, iconMap={confirmed:'✓',pending:'⏳',failed:'✕'};
+      const time=idx===0?'2 min ago':idx===1?'1 day ago':idx===2?'3 days ago':'5 days ago';
+      html+='<div class="flex items-center gap-3 text-sm p-2 rounded-lg bg-white/5 border border-white/5"><span class="w-8 h-8 rounded-full bg-'+colorMap[tx.status]+'-500/20 flex items-center justify-center text-'+colorMap[tx.status]+'-300 text-xs">'+iconMap[tx.status]+'</span><div class="flex-1"><div class="text-white">'+tx.label+'</div><div class="text-xs text-gray-500">'+tx.amount+' · '+time+'</div></div><span class="text-xs text-'+colorMap[tx.status]+'-400">'+statusMap[tx.status]+'</span></div>';
+    });
+    container.innerHTML=html;
+    renderTxHistory();
+  }
+
+  function renderTxHistory() {
+    const container=els.txHistory, history=state.txHistory.slice(0,5);
+    let html='';
+    history.forEach(tx=>{ const statusMap={confirmed:'confirmed',pending:'pending',failed:'failed'}; html+='<div class="tx-item"><span class="tx-status '+statusMap[tx.status]+'"></span><span class="text-xs text-gray-400 flex-1">'+tx.label+'</span><span class="text-xs '+(tx.status==='confirmed'?'text-emerald-400':'text-amber-400')+'">'+tx.amount+'</span></div>'; });
+    container.innerHTML=html;
+  }
+
+  function simulatePayInstallment() {
+    if (!state.isConnected) { showToast('Please connect your wallet first','error'); return; }
+    if (state.paidInstallments>=state.totalInstallments) { showToast('All installments paid ✅','info'); return; }
+    els.payBtn.disabled=true; els.payBtnText.textContent='Processing...';
+    showToast('Paying installment #'+(state.paidInstallments+1)+'...','info');
+    setTimeout(()=>{
+      state.paidInstallments+=1;
+      state.txHistory.unshift({id:Date.now(),label:'Installment #'+state.paidInstallments,amount:'+'+state.installmentAmount.toFixed(2)+' ETH',status:'confirmed'});
+      state.gasPrice=Math.floor(Math.random()*20)+25; state.blockNumber+=Math.floor(Math.random()*100)+1;
+      updateUI(); showToast('✅ Installment #'+state.paidInstallments+' paid!','success');
+      els.payBtn.disabled=false;
+      if (state.paidInstallments>=state.totalInstallments) els.payBtnText.textContent='Fully Paid ✅';
+      else els.payBtnText.textContent='Pay Installment #'+(state.paidInstallments+1);
+    },1800);
+  }
+
+  function simulateRefresh() {
+    showToast('Refreshing contract data...','info');
+    state.gasPrice=Math.floor(Math.random()*20)+25; state.blockNumber+=Math.floor(Math.random()*50)+1;
+    const ethPriceVariation=(Math.random()-0.5)*100; state.ethPrice=Math.max(4000,4150+ethPriceVariation);
+    updateUI(); setTimeout(()=>showToast('Data refreshed ✓','success'),600);
+  }
+
+  // Auto-resize textarea and Enter key simulation
+  const textarea = document.querySelector('.prompt-input-glass textarea');
+  if (textarea) {
+    textarea.addEventListener('input', function(){ this.style.height='auto'; this.style.height=this.scrollHeight+'px'; });
+    textarea.addEventListener('keydown', function(e){ if (e.key==='Enter' && !e.shiftKey) { e.preventDefault(); const msg=this.value.trim(); if(msg){ showToast('AI: '+msg.substring(0,40)+'...','info'); this.value=''; this.style.height='auto'; setTimeout(()=>showToast('✅ Response generated','success'),1200); } } });
+  }
+
+  document.addEventListener('DOMContentLoaded', function() {
+    els.connectBtn.addEventListener('click', connectWallet);
+    updateUI();
+    setTimeout(()=>showToast('🔄 Ready · Connect wallet to interact','info'),800);
+    setInterval(()=>{ state.blockNumber+=Math.floor(Math.random()*3)+1; els.blockNumber.textContent=state.blockNumber.toLocaleString(); },8000);
+    setInterval(()=>{ state.gasPrice=Math.floor(Math.random()*20)+25; els.gasPrice.textContent=state.gasPrice; },12000);
+    els.networkDisplay.addEventListener('click', function(){ const networks=['Polygon','Ethereum','Arbitrum','Optimism']; let next=networks[Math.floor(Math.random()*networks.length)]; while(next===this.textContent) next=networks[Math.floor(Math.random()*networks.length)]; this.textContent=next; showToast('Switched to '+next,'info'); });
+  });
+
+  document.addEventListener('keydown', function(e){ if(e.ctrlKey && e.shiftKey && e.key==='P'){ e.preventDefault(); simulatePayInstallment(); } if(e.ctrlKey && e.shiftKey && e.key==='R'){ e.preventDefault(); simulateRefresh(); } });
+
+  console.log('🚀 Murabaha DeFi Dashboard loaded');
+<\/script>
+</body>
+</html>`;
+
+    // ============================================================
+    //  EXISTING CHAT FUNCTIONS (unchanged)
+    // ============================================================
+    // Toggle folder in file tree
+    function toggleFolder(el) {
+      const folderContent = el.nextElementSibling;
+      if (folderContent && folderContent.classList.contains('folder-content')) {
+        folderContent.classList.toggle('hidden');
+        const chevron = el.querySelector('.folder-chevron');
+        if (chevron) {
+          chevron.classList.toggle('open');
         }
+      }
+    }
 
-        // Copy code
-        function copyCode(btn) {
-            const pre = btn.parentElement.querySelector('pre');
-            const text = pre.textContent;
-            navigator.clipboard.writeText(text).then(() => {
-                const original = btn.textContent;
-                btn.textContent = 'Copied!';
-                setTimeout(() => btn.textContent = original, 2000);
-            }).catch(err => console.error(err));
-        }
+    // Copy code
+    function copyCode(btn) {
+      const pre = btn.parentElement.querySelector('pre');
+      const text = pre.textContent;
+      navigator.clipboard.writeText(text).then(() => {
+        const original = btn.textContent;
+        btn.textContent = 'Copied!';
+        setTimeout(() => btn.textContent = original, 2000);
+      }).catch(err => console.error(err));
+    }
 
-        // Auto-resize textarea
-        const textarea = document.querySelector('.prompt-input-glass textarea');
-        if (textarea) {
-            textarea.addEventListener('input', function() {
-                this.style.height = 'auto';
-                this.style.height = this.scrollHeight + 'px';
-            });
-        }
+    // Auto-resize textarea (main chat)
+    const chatTextarea = document.querySelector('.chat-panel .prompt-input-glass textarea');
+    if (chatTextarea) {
+      chatTextarea.addEventListener('input', function() {
+        this.style.height = 'auto';
+        this.style.height = this.scrollHeight + 'px';
+      });
+    }
 
-        // Click on file tree item to select (visual only)
-        document.querySelectorAll('.file-tree-glass .file-item').forEach(item => {
-            item.addEventListener('click', function(e) {
-                // Skip if it's a folder (has a chevron or onclick toggle)
-                if (this.onclick && this.onclick.toString().includes('toggleFolder')) return;
-                document.querySelectorAll('.file-tree-glass .file-item.selected').forEach(el => el.classList.remove(
-                'selected'));
-                this.classList.add('selected');
-            });
-        });
+    // Click on file tree item to select (visual only)
+    document.querySelectorAll('.file-tree-glass .file-item').forEach(item => {
+      item.addEventListener('click', function(e) {
+        if (this.onclick && this.onclick.toString().includes('toggleFolder')) return;
+        document.querySelectorAll('.file-tree-glass .file-item.selected').forEach(el => el.classList.remove('selected'));
+        this.classList.add('selected');
+      });
+    });
 
-        // Simulate typing a response after user sends message
-        const sendBtn = document.querySelector('.prompt-input-glass .btn-glass-accent');
-        const textareaInput = document.querySelector('.prompt-input-glass textarea');
-        const chatContainer = document.querySelector('.scrollable');
+    // Simulate assistant response (main chat)
+    const sendBtn = document.querySelector('.chat-panel .prompt-input-glass .btn-glass-accent');
+    const textareaInput = document.querySelector('.chat-panel .prompt-input-glass textarea');
+    const chatContainer = document.querySelector('.chat-panel .scrollable');
 
-        if (sendBtn && textareaInput && chatContainer) {
-            sendBtn.addEventListener('click', function() {
-                const msg = textareaInput.value.trim();
-                if (!msg) return;
+    if (sendBtn && textareaInput && chatContainer) {
+      sendBtn.addEventListener('click', function() {
+        const msg = textareaInput.value.trim();
+        if (!msg) return;
 
-                // Add user message
-                const userDiv = document.createElement('div');
-                userDiv.className = 'max-w-3xl ml-auto animate-fade-in-up';
-                userDiv.innerHTML = `
-                        <div class="chat-bubble-glass user">
-                            <div class="flex items-center gap-2 text-sm text-gray-400">
-                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-                                <span class="font-medium text-white">You</span>
-                                <span class="text-xs">just now</span>
-                            </div>
-                            <p class="mt-1 text-sm text-gray-200">${msg.replace(/</g,'&lt;').replace(/>/g,'&gt;')}</p>
-                        </div>
-                    `;
-                chatContainer.appendChild(userDiv);
-                textareaInput.value = '';
-                textareaInput.style.height = 'auto';
-                chatContainer.scrollTop = chatContainer.scrollHeight;
+        // User message
+        const userDiv = document.createElement('div');
+        userDiv.className = 'max-w-3xl ml-auto animate-fade-in-up';
+        userDiv.innerHTML = `
+            <div class="chat-bubble-glass user">
+              <div class="flex items-center gap-2 text-sm text-gray-400">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                <span class="font-medium text-white">You</span>
+                <span class="text-xs">just now</span>
+              </div>
+              <p class="mt-1 text-sm text-gray-200">${msg.replace(/</g,'&lt;').replace(/>/g,'&gt;')}</p>
+            </div>
+          `;
+        chatContainer.appendChild(userDiv);
+        textareaInput.value = '';
+        textareaInput.style.height = 'auto';
+        chatContainer.scrollTop = chatContainer.scrollHeight;
 
-                // Simulate assistant response with Chain of Thought + code
-                setTimeout(() => {
-                    const assistantDiv = document.createElement('div');
-                    assistantDiv.className = 'max-w-3xl animate-fade-in-up';
-                    assistantDiv.innerHTML = `
-                            <div class="chat-bubble-glass">
-                                <div class="flex items-center gap-2 text-sm text-gray-400">
-                                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a8 8 0 0 0-8 8c0 3.5 2 6.5 5 8l3 2 3-2c3-1.5 5-4.5 5-8a8 8 0 0 0-8-8z"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg>
-                                    <span class="font-medium text-white">Assistant</span>
-                                    <span class="text-xs">just now</span>
-                                </div>
-                                <div class="mt-2 space-y-2">
-                                    <div class="cot-step-glass active">
-                                        <div class="flex items-center gap-2 text-sm">
-                                            <span class="step-number">1</span>
-                                            <span>Parsing request</span>
-                                            <span class="text-xs text-gray-500 ml-auto">✓</span>
-                                        </div>
-                                        <p class="text-xs text-gray-500 ml-7">Identified requirement: Murabaha + installment + waiver.</p>
-                                    </div>
-                                    <div class="cot-step-glass active">
-                                        <div class="flex items-center gap-2 text-sm">
-                                            <span class="step-number">2</span>
-                                            <span>Generating contract</span>
-                                            <span class="text-xs text-gray-500 ml-auto">✓</span>
-                                        </div>
-                                        <p class="text-xs text-gray-500 ml-7">Using OpenZeppelin patterns and Shariah compliance rules.</p>
-                                    </div>
-                                    <div class="code-block-glass mt-2">
-                                        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
-                                        <pre><code>// Generated contract ...
+        // Assistant response
+        setTimeout(() => {
+          const assistantDiv = document.createElement('div');
+          assistantDiv.className = 'max-w-3xl animate-fade-in-up';
+          assistantDiv.innerHTML = `
+              <div class="chat-bubble-glass">
+                <div class="flex items-center gap-2 text-sm text-gray-400">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a8 8 0 0 0-8 8c0 3.5 2 6.5 5 8l3 2 3-2c3-1.5 5-4.5 5-8a8 8 0 0 0-8-8z"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg>
+                  <span class="font-medium text-white">Assistant</span>
+                  <span class="text-xs">just now</span>
+                </div>
+                <div class="mt-2 space-y-2">
+                  <div class="cot-step-glass active">
+                    <div class="flex items-center gap-2 text-sm">
+                      <span class="step-number">1</span>
+                      <span>Parsing request</span>
+                      <span class="text-xs text-gray-500 ml-auto">✓</span>
+                    </div>
+                    <p class="text-xs text-gray-500 ml-7">Identified requirement: Murabaha + installment + waiver.</p>
+                  </div>
+                  <div class="cot-step-glass active">
+                    <div class="flex items-center gap-2 text-sm">
+                      <span class="step-number">2</span>
+                      <span>Generating contract</span>
+                      <span class="text-xs text-gray-500 ml-auto">✓</span>
+                    </div>
+                    <p class="text-xs text-gray-500 ml-7">Using OpenZeppelin patterns and Shariah compliance rules.</p>
+                  </div>
+                  <div class="code-block-glass mt-2">
+                    <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                    <pre><code>// Generated contract ...
 contract Murabaha {
     // ... complete code
 }</code></pre>
-                                    </div>
-                                    <p class="text-xs text-gray-500">Contract ready for deployment on Polygon.</p>
-                                </div>
-                            </div>
-                        `;
-                    chatContainer.appendChild(assistantDiv);
-                    chatContainer.scrollTop = chatContainer.scrollHeight;
-                }, 1000);
-            });
-        }
+                  </div>
+                  <p class="text-xs text-gray-500">Contract ready for deployment on Polygon.</p>
+                </div>
+              </div>
+            `;
+          chatContainer.appendChild(assistantDiv);
+          chatContainer.scrollTop = chatContainer.scrollHeight;
+        }, 1000);
+      });
+    }
 
-        // OpenIn dropdown toggle (hover-based, but we need to ensure it works with the glass style)
-        // The dropdown uses .group-hover:block which is fine.
+    // Prevent default on dropdown links
+    document.querySelectorAll('.dropdown-glass a').forEach(link => {
+      link.addEventListener('click', e => e.preventDefault());
+    });
 
-        // Prevent default on dropdown links
-        document.querySelectorAll('.dropdown-glass a').forEach(link => {
-            link.addEventListener('click', e => e.preventDefault());
+    // Ensure OpenIn dropdown works
+    const openinTrigger = document.querySelector('.openin-trigger');
+    if (openinTrigger) {
+      const parent = openinTrigger.parentElement;
+      parent.classList.add('group');
+      const dropdown = parent.querySelector('.dropdown-glass');
+      if (dropdown) {
+        dropdown.classList.remove('hidden');
+        dropdown.classList.add('group-hover:block', 'hidden');
+      }
+    }
+
+    // ============================================================
+    //  LOAD DASHBOARD INTO IFRAME
+    // ============================================================
+    document.addEventListener('DOMContentLoaded', function() {
+      const iframe = document.getElementById('dashboardIframe');
+      if (iframe) {
+        iframe.srcdoc = dashboardHTML;
+        // Show a toast when dashboard loads
+        iframe.addEventListener('load', function() {
+          // We can't directly communicate with iframe, but we can show a toast from parent
+          // We'll just let it load silently.
         });
+      }
+    });
 
-        // Ensure the OpenIn dropdown works with the glass styling
-        // We'll use a simple hover approach with a wrapper
-        const openinTrigger = document.querySelector('.openin-trigger');
-        if (openinTrigger) {
-            const parent = openinTrigger.parentElement;
-            // The dropdown is already inside a .relative container
-            // We need to make sure the dropdown shows on hover
-            // The style uses .group-hover:block but we need a group class
-            // Let's add a group class to the parent
-            parent.classList.add('group');
-            // The dropdown should be a sibling with .hidden and .group-hover:block
-            const dropdown = parent.querySelector('.dropdown-glass');
-            if (dropdown) {
-                dropdown.classList.remove('hidden');
-                dropdown.classList.add('group-hover:block', 'hidden');
-            }
-        }
-    </script>
-
+    // Expose showToast to global for the reload button
+    window.showToast = function(msg, type) {
+      // Simple toast for parent chat panel – we can reuse the main chat's toast or create a separate one.
+      // For simplicity, we'll use the existing toast if available, else create a temporary one.
+      const existingToast = document.querySelector('.chat-panel .toast');
+      if (existingToast) {
+        // Not used in main panel, but we can create a simple alert
+        alert(msg);
+      } else {
+        alert(msg);
+      }
+    };
+  </script>
 </body>
 </html>
