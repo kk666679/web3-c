@@ -1,0 +1,330 @@
+# configs/training_config.yaml
+# Training configuration for the model
+
+training:
+  # General settings
+  experiment_name: smart_contract_specialist_v2.1
+  seed: 42
+  deterministic: true
+
+  # Dataset configuration
+  dataset:
+    name: Web3Coders/Solidity-Smart-Contracts-Dataset
+    version: 2.1
+    path: ./data/training/dataset.jsonl
+    validation_path: ./data/validation/validation.jsonl
+    test_path: ./data/evaluation/test.jsonl
+
+    # Data filtering
+    filters:
+      min_holders: 50
+      min_transactions: 100
+      min_unique_addresses: 10
+      max_contract_size_kb: 100
+      exclude_testnets: true
+      exclude_scams: true
+      compilation_success: true
+
+    # Data splitting
+    split:
+      train: 0.95
+      validation: 0.025
+      test: 0.025
+
+  # Preprocessing
+  preprocessing:
+    max_length: 8192
+    truncation: right
+    padding: max_length
+    add_special_tokens: true
+
+    # Augmentation
+    augmentation:
+      code_permutation: true
+      comment_rewriting: true
+      variable_renaming: true
+      function_reordering: false
+
+    # Tokenization
+    tokenizer:
+      vocab_size: 152064
+      pad_token: <|pad|>
+      bos_token: <|im_start|>
+      eos_token: <|im_end|>
+      sep_token: <|im_sep|>
+      add_prefix_space: false
+
+  # Model configuration (inherits from model_config.yaml)
+  model:
+    load_in_8bit: false
+    load_in_4bit: false
+    torch_dtype: bfloat16
+    device_map: auto
+
+  # Training hyperparameters
+  hyperparameters:
+    num_epochs: 3
+    batch_size: 128
+    gradient_accumulation_steps: 4
+    learning_rate: 2.0e-5
+    warmup_steps: 500
+    weight_decay: 0.01
+    optimizer: adamw_torch
+    lr_scheduler: cosine
+    gradient_clipping: 1.0
+    label_smoothing: 0.1
+
+    # Learning rate schedule
+    lr_schedule:
+      type: cosine
+      min_lr_ratio: 0.1
+      warmup_ratio: 0.03
+
+  # SFT (Supervised Fine-Tuning)
+  sft:
+    enabled: true
+    steps: 12000
+    loss: cross_entropy
+    ignore_index: -100
+
+  # DPO (Direct Preference Optimization)
+  dpo:
+    enabled: true
+    steps: 2000
+    beta: 0.1
+    loss: sigmoid
+    reference_model: sft
+    use_ref_model: true
+
+  # PPO (Proximal Policy Optimization) - optional
+  ppo:
+    enabled: false
+    epochs: 1
+    batch_size: 128
+    learning_rate: 1.0e-6
+    clip_range: 0.2
+    reward_model: openai/gpt-4
+
+  # Reward modeling
+  reward_model:
+    enabled: false
+    model: openai/gpt-4
+    reward_function:
+      - code_quality
+      - gas_efficiency
+      - security_score
+
+  # LoRA (Low-Rank Adaptation)
+  lora:
+    enabled: true
+    r: 16
+    alpha: 32
+    dropout: 0.05
+    target_modules:
+      - q_proj
+      - k_proj
+      - v_proj
+      - o_proj
+      - gate_proj
+      - up_proj
+      - down_proj
+    task_type: CAUSAL_LM
+
+  # QLoRA
+  qlora:
+    enabled: true
+    load_in_4bit: true
+    bnb_4bit_compute_dtype: bfloat16
+    bnb_4bit_quant_type: nf4
+    bnb_4bit_use_double_quant: true
+
+  # DeepSpeed
+  deepspeed:
+    enabled: true
+    config_path: ./configs/deepspeed_config.json
+    zero_stage: 3
+    offload_optimizer:
+      enabled: true
+      device: cpu
+      pin_memory: true
+    offload_param:
+      enabled: true
+      device: cpu
+      pin_memory: true
+
+  # Distributed training
+  distributed:
+    backend: nccl
+    world_size: 8
+    processes_per_node: 8
+    gpu_per_node: 8
+    timeout: 3600
+
+  # Checkpointing
+  checkpoint:
+    save_steps: 500
+    save_total_limit: 5
+    save_only_weights: true
+    save_optimizer: false
+    resume_from_checkpoint: false
+    checkpoint_dir: ./checkpoints
+
+  # Logging
+  logging:
+    log_steps: 10
+    wandb:
+      enabled: true
+      project: web3coders-model-training
+      entity: web3coders
+      log_artifacts: true
+      run_name: smart_contract_specialist_v2.1
+
+    tensorboard:
+      enabled: true
+      log_dir: ./logs/tensorboard
+
+    console:
+      enabled: true
+      level: INFO
+
+  # Evaluation
+  evaluation:
+    eval_steps: 1000
+    eval_batch_size: 32
+    eval_metrics:
+      - loss
+      - perplexity
+      - accuracy
+      - bleu
+      - code_quality
+      - gas_efficiency
+      - security_pass_rate
+
+    metrics_compute:
+      on_eval: true
+      on_train: false
+
+  # Early stopping
+  early_stopping:
+    enabled: true
+    patience: 5
+    min_delta: 0.001
+    metric: eval_loss
+
+  # Mixed precision
+  precision:
+    bf16: true
+    fp16: false
+    fp32: false
+    tf32: true
+
+  # Memory optimization
+  memory:
+    gradient_checkpointing: true
+    gradient_checkpointing_ratio: 0.5
+    activation_offloading: true
+
+  # Data loading
+  dataloader:
+    num_workers: 8
+    prefetch_factor: 2
+    pin_memory: true
+    persistent_workers: true
+
+  # Compute resources
+  resources:
+    gpu_memory_GB: 40
+    cpu_cores: 8
+    ram_GB: 128
+
+  # Debugging
+  debug:
+    enabled: false
+    max_steps: 100
+    log_activations: false
+    profile: false
+
+  # Output
+  output:
+    model_dir: ./outputs/model
+    logs_dir: ./outputs/logs
+    metrics_dir: ./outputs/metrics
+    artifacts_dir: ./outputs/artifacts
+
+training_phases:
+  # Phase 1: Pretraining (if needed)
+  pretraining:
+    enabled: false
+    steps: 5000
+    dataset: web3_pretraining
+
+  # Phase 2: Supervised Fine-tuning
+  fine_tuning:
+    enabled: true
+    steps: 12000
+    learning_rate: 2.0e-5
+    batch_size: 128
+
+  # Phase 3: DPO Fine-tuning
+  dpo_tuning:
+    enabled: true
+    steps: 2000
+    beta: 0.1
+    learning_rate: 5.0e-6
+    batch_size: 64
+
+  # Phase 4: Evaluation and Testing
+  evaluation:
+    enabled: true
+    test_batch_size: 32
+
+validation:
+  # Validation during training
+  frequency: 1000
+  metrics:
+    - loss
+    - perplexity
+    - accuracy
+
+  # Validation dataset
+  dataset: ./data/validation/validation.jsonl
+  max_samples: 1000
+
+  # Validation tasks
+  tasks:
+    contract_generation:
+      enabled: true
+      max_samples: 100
+    security_audit:
+      enabled: true
+      max_samples: 50
+    gas_optimization:
+      enabled: true
+      max_samples: 50
+
+test:
+  # Test dataset
+  dataset: ./data/evaluation/test.jsonl
+  batch_size: 32
+
+  # Test metrics
+  metrics:
+    - loss
+    - perplexity
+    - accuracy
+    - bleu
+    - code_quality
+    - gas_efficiency
+    - security_pass_rate
+
+  # Test tasks
+  tasks:
+    contract_generation:
+      enabled: true
+      max_samples: 500
+    security_audit:
+      enabled: true
+      max_samples: 200
+    gas_optimization:
+      enabled: true
+      max_samples: 200
