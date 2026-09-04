@@ -3,19 +3,26 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Web3 Coders Chat Panel</title>
-    <!-- Tailwind CSS via CDN -->
-    <script src="https://cdn.tailwindcss.com"></script>
+    <title>Web3 Coders · Glass Chat</title>
+
+    <!-- Tailwind CSS via CDN (for layout utilities only) -->
+    <script src="https://cdn.tailwindcss.com">
+    </script>
+
+    <!-- Custom Glassmorphism Black Theme (Framer Motion inspired) -->
+    <link rel="stylesheet" href="style.css" />
+
     <!-- Lucide Icons -->
-    <script src="https://unpkg.com/lucide@latest"></script>
-    <!-- Font Inter -->
+    <script src="https://unpkg.com/lucide@latest">
+    </script>
+
+    <!-- Font Inter (already included in style.css, but keeping as fallback) -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:opsz@14..32&display=swap" rel="stylesheet" />
+
     <style>
-        * {
-            font-family: 'Inter', sans-serif;
-        }
+        /* Additional fine-tuning to ensure glass layers stack properly */
         body {
-            background: #f1f5f9;
+            background: #0a0a0a;
             margin: 0;
             padding: 1rem;
             height: 100vh;
@@ -23,156 +30,61 @@
             align-items: center;
             justify-content: center;
         }
+
         .chat-panel {
             max-width: 1400px;
             width: 100%;
             height: 90vh;
-            background: white;
             border-radius: 1.5rem;
-            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.08);
+            overflow: hidden;
             display: flex;
             flex-direction: column;
-            overflow: hidden;
         }
-        /* Scrollbar */
+
+        /* Ensure scrollable areas work with glass */
         .scrollable::-webkit-scrollbar {
             width: 6px;
         }
         .scrollable::-webkit-scrollbar-thumb {
-            background: #cbd5e1;
-            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.12);
+            border-radius: 9999px;
         }
         .scrollable::-webkit-scrollbar-track {
             background: transparent;
         }
-        /* Code block styling */
-        .code-block {
-            background: #0f172a;
-            color: #e2e8f0;
-            border-radius: 0.5rem;
-            padding: 1rem;
-            overflow-x: auto;
-            font-size: 0.85rem;
-            font-family: 'JetBrains Mono', monospace;
-            position: relative;
+
+        /* Override some Tailwind defaults for dark theme */
+        .text-gray-500 {
+            color: #94a3b8 !important;
         }
-        .code-block .copy-btn {
-            position: absolute;
-            top: 0.5rem;
-            right: 0.5rem;
-            background: #1e293b;
-            border: none;
-            color: #94a3b8;
-            padding: 0.25rem 0.5rem;
-            border-radius: 0.25rem;
-            cursor: pointer;
-            font-size: 0.75rem;
+        .text-gray-400 {
+            color: #64748b !important;
         }
-        .code-block .copy-btn:hover {
-            background: #334155;
-            color: white;
+        .border-gray-200 {
+            border-color: rgba(255, 255, 255, 0.06) !important;
         }
-        /* File tree */
-        .file-tree-item {
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-            padding: 0.25rem 0.5rem;
-            border-radius: 0.25rem;
-            cursor: pointer;
-            transition: background 0.1s;
+        .bg-gray-50 {
+            background: rgba(255, 255, 255, 0.03) !important;
         }
-        .file-tree-item:hover {
-            background: #f1f5f9;
+        .bg-gray-50\/50 {
+            background: rgba(255, 255, 255, 0.02) !important;
         }
-        .file-tree-item.selected {
-            background: #e2e8f0;
+
+        /* File tree chevron rotation */
+        .folder-chevron {
+            transition: transform 0.15s cubic-bezier(0.4, 0, 0.2, 1);
         }
-        /* Chain of thought */
-        .cot-step {
-            border-left: 2px solid #e2e8f0;
-            padding-left: 0.75rem;
-            margin-left: 0.5rem;
+        .folder-chevron.open {
+            transform: rotate(90deg);
         }
-        .cot-step.active {
-            border-left-color: #0b5e3b;
+
+        /* Ensure code blocks wrap nicely */
+        .code-block-glass pre {
+            white-space: pre-wrap;
+            word-break: break-word;
         }
-        /* Prompt input */
-        .prompt-input {
-            border: 1px solid #e2e8f0;
-            border-radius: 0.75rem;
-            padding: 0.5rem;
-            display: flex;
-            align-items: flex-end;
-            gap: 0.5rem;
-            background: white;
-        }
-        .prompt-input textarea {
-            flex: 1;
-            border: none;
-            resize: none;
-            outline: none;
-            font-size: 0.9rem;
-            min-height: 2.5rem;
-            max-height: 8rem;
-        }
-        /* OpenIn dropdown */
-        .openin-trigger {
-            border: 1px solid #e2e8f0;
-            border-radius: 0.5rem;
-            padding: 0.25rem 0.75rem;
-            display: flex;
-            align-items: center;
-            gap: 0.25rem;
-            background: white;
-            cursor: pointer;
-            font-size: 0.85rem;
-        }
-        .openin-dropdown {
-            position: relative;
-            display: inline-block;
-        }
-        .openin-dropdown-content {
-            display: none;
-            position: absolute;
-            bottom: 100%;
-            right: 0;
-            background: white;
-            border: 1px solid #e2e8f0;
-            border-radius: 0.5rem;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
-            min-width: 180px;
-            z-index: 10;
-            padding: 0.25rem 0;
-        }
-        .openin-dropdown:hover .openin-dropdown-content {
-            display: block;
-        }
-        .openin-dropdown-content a {
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-            padding: 0.4rem 0.8rem;
-            color: #1e293b;
-            text-decoration: none;
-            font-size: 0.85rem;
-        }
-        .openin-dropdown-content a:hover {
-            background: #f1f5f9;
-        }
-        .openin-dropdown-content a svg {
-            width: 16px;
-            height: 16px;
-        }
-        /* WebPreview iframe */
-        .web-preview iframe {
-            width: 100%;
-            height: 200px;
-            border: 1px solid #e2e8f0;
-            border-radius: 0.5rem;
-            background: white;
-        }
-        /* Responsive */
+
+        /* Responsive tweaks */
         @media (max-width: 768px) {
             .chat-panel {
                 height: 95vh;
@@ -185,138 +97,156 @@
     </style>
 </head>
 <body>
-    <div class="chat-panel">
 
-        <!-- Header -->
-        <div class="flex items-center justify-between px-4 py-3 border-b border-gray-200">
+    <!-- ===== CHAT PANEL ===== -->
+    <div class="chat-panel glass-dark animate-fade-in">
+
+        <!-- ===== HEADER ===== -->
+        <header class="header-glass flex items-center justify-between px-4 py-3 flex-shrink-0">
             <div class="flex items-center gap-2">
-                <span class="text-xl font-bold text-emerald-700">Web3 Coders</span>
-                <span class="text-xs bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-full">AI</span>
+                <span class="text-xl font-bold text-gradient">Web3 Coders</span>
+                <span class="badge-glass accent text-xs">AI</span>
             </div>
             <div class="flex items-center gap-3">
-                <!-- OpenIn Dropdown -->
-                <div class="openin-dropdown">
-                    <button class="openin-trigger">
+
+                <!-- OpenIn Dropdown (glass) -->
+                <div class="relative">
+                    <button class="btn-glass openin-trigger flex items-center gap-1 text-sm">
                         <span>Open in</span>
-                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
                     </button>
-                    <div class="openin-dropdown-content">
-                        <a href="#" target="_blank">
-                            <svg fill="currentColor" viewBox="0 0 24 24"><path d="M22.2819 9.8211..."/></svg>
-                            ChatGPT
-                        </a>
-                        <a href="#" target="_blank">
-                            <svg fill="currentColor" viewBox="0 0 12 12"><path d="M2.3545 7.9775..."/></svg>
-                            Claude
-                        </a>
-                        <a href="#" target="_blank">
-                            <svg fill="currentColor" viewBox="0 0 24 24"><path d="M12 .297..."/></svg>
-                            GitHub
-                        </a>
-                        <a href="#" target="_blank">
-                            <svg fill="currentColor" viewBox="0 0 466.73 532.09"><path d="M457.43,125.94..."/></svg>
-                            Cursor
-                        </a>
-                        <a href="#" target="_blank">
-                            <svg fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12..."/></svg>
-                            T3 Chat
-                        </a>
-                        <a href="#" target="_blank">
-                            <svg fill="currentColor" viewBox="0 0 147 70"><path d="M56 50.2031V14..."/></svg>
-                            v0
-                        </a>
+                    <div class="dropdown-glass absolute bottom-full right-0 mb-1 min-w-[180px] py-1 hidden group-hover:block">
+                        <!-- We'll use a hover trick: wrap in a group -->
+                        <div class="group relative">
+                            <div class="dropdown-glass absolute bottom-full right-0 mb-1 min-w-[180px] py-1 hidden group-hover:block">
+                                <a href="#" class="dropdown-item flex items-center gap-2 px-3 py-2 text-sm" onclick="event.preventDefault()">
+                                    <svg fill="currentColor" viewBox="0 0 24 24" class="w-4 h-4"><path d="M22.2819 9.8211..."/></svg>
+                                    ChatGPT
+                                </a>
+                                <a href="#" class="dropdown-item flex items-center gap-2 px-3 py-2 text-sm" onclick="event.preventDefault()">
+                                    <svg fill="currentColor" viewBox="0 0 12 12" class="w-4 h-4"><path d="M2.3545 7.9775..."/></svg>
+                                    Claude
+                                </a>
+                                <a href="#" class="dropdown-item flex items-center gap-2 px-3 py-2 text-sm" onclick="event.preventDefault()">
+                                    <svg fill="currentColor" viewBox="0 0 24 24" class="w-4 h-4"><path d="M12 .297..."/></svg>
+                                    GitHub
+                                </a>
+                                <a href="#" class="dropdown-item flex items-center gap-2 px-3 py-2 text-sm" onclick="event.preventDefault()">
+                                    <svg fill="currentColor" viewBox="0 0 466.73 532.09" class="w-4 h-4"><path d="M457.43,125.94..."/></svg>
+                                    Cursor
+                                </a>
+                                <a href="#" class="dropdown-item flex items-center gap-2 px-3 py-2 text-sm" onclick="event.preventDefault()">
+                                    <svg fill="currentColor" viewBox="0 0 24 24" class="w-4 h-4"><path d="M12 2C6.48 2 2 6.48 2 12..."/></svg>
+                                    T3 Chat
+                                </a>
+                                <a href="#" class="dropdown-item flex items-center gap-2 px-3 py-2 text-sm" onclick="event.preventDefault()">
+                                    <svg fill="currentColor" viewBox="0 0 147 70" class="w-4 h-4"><path d="M56 50.2031V14..."/></svg>
+                                    v0
+                                </a>
+                            </div>
+                        </div>
                     </div>
                 </div>
-                <button class="text-gray-500 hover:text-gray-700">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v16h16"/><polyline points="20 10 12 18 8 14"/></svg>
+
+                <button class="btn-glass btn-icon text-gray-400 hover:text-white transition-colors">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v16h16"/><polyline points="20 10 12 18 8 14"/></svg>
                 </button>
             </div>
-        </div>
+        </header>
 
-        <!-- Main Layout: Sidebar + Chat -->
+        <!-- ===== MAIN LAYOUT: Sidebar + Chat ===== -->
         <div class="flex flex-1 overflow-hidden">
-            <!-- Left Sidebar: FileTree -->
-            <div class="sidebar w-64 border-r border-gray-200 bg-gray-50/50 p-3 overflow-y-auto scrollable">
-                <div class="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">Project Files</div>
-                <div class="space-y-1">
-                    <!-- Folder -->
-                    <div class="file-tree-item" onclick="toggleFolder(this)">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-blue-500"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>
-                        <span>contracts</span>
-                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ml-auto transition-transform rotate-90"><polyline points="6 9 12 15 18 9"/></svg>
+
+            <!-- ===== LEFT SIDEBAR (File Tree) ===== -->
+            <aside class="sidebar-glass w-64 flex-shrink-0 overflow-y-auto scrollable p-3 hidden md:block">
+                <div class="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-3">Project Files</div>
+
+                <div class="file-tree-glass space-y-0.5">
+
+                    <!-- Folder: contracts -->
+                    <div class="file-item" onclick="toggleFolder(this)">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-emerald-400"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>
+                        <span class="text-sm">contracts</span>
+                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="folder-chevron open ml-auto"><polyline points="6 9 12 15 18 9"/></svg>
                     </div>
-                    <div class="pl-6 space-y-1 hidden folder-content">
-                        <div class="file-tree-item selected">
+                    <div class="pl-6 space-y-0.5 folder-content">
+                        <div class="file-item selected">
                             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-gray-500"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></svg>
-                            <span>Murabaha.sol</span>
+                            <span class="text-sm">Murabaha.sol</span>
                         </div>
-                        <div class="file-tree-item">
+                        <div class="file-item">
                             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-gray-500"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></svg>
-                            <span>Mudarabah.sol</span>
+                            <span class="text-sm">Mudarabah.sol</span>
                         </div>
-                        <div class="file-tree-item">
+                        <div class="file-item">
                             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-gray-500"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></svg>
-                            <span>Escrow.sol</span>
-                        </div>
-                    </div>
-                    <!-- More folders -->
-                    <div class="file-tree-item" onclick="toggleFolder(this)">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-blue-500"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>
-                        <span>scripts</span>
-                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ml-auto transition-transform"><polyline points="6 9 12 15 18 9"/></svg>
-                    </div>
-                    <div class="pl-6 space-y-1 hidden folder-content">
-                        <div class="file-tree-item">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-gray-500"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></svg>
-                            <span>deploy.js</span>
-                        </div>
-                        <div class="file-tree-item">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-gray-500"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></svg>
-                            <span>test.js</span>
+                            <span class="text-sm">Escrow.sol</span>
                         </div>
                     </div>
-                    <div class="file-tree-item">
+
+                    <!-- Folder: scripts -->
+                    <div class="file-item" onclick="toggleFolder(this)">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-emerald-400"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>
+                        <span class="text-sm">scripts</span>
+                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="folder-chevron ml-auto"><polyline points="6 9 12 15 18 9"/></svg>
+                    </div>
+                    <div class="pl-6 space-y-0.5 folder-content hidden">
+                        <div class="file-item">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-gray-500"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></svg>
+                            <span class="text-sm">deploy.js</span>
+                        </div>
+                        <div class="file-item">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-gray-500"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></svg>
+                            <span class="text-sm">test.js</span>
+                        </div>
+                    </div>
+
+                    <!-- File: README -->
+                    <div class="file-item">
                         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-gray-500"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></svg>
-                        <span>README.md</span>
+                        <span class="text-sm">README.md</span>
                     </div>
                 </div>
-            </div>
+            </aside>
 
-            <!-- Main Chat Area -->
-            <div class="flex-1 flex flex-col overflow-hidden">
-                <!-- Chat Messages -->
+            <!-- ===== MAIN CHAT AREA ===== -->
+            <div class="flex-1 flex flex-col overflow-hidden bg-gradient-dark">
+
+                <!-- ===== CHAT MESSAGES ===== -->
                 <div class="flex-1 overflow-y-auto scrollable p-4 space-y-4">
-                    <!-- Message: Chain of Thought -->
-                    <div class="max-w-3xl">
-                        <div class="bg-gray-50 rounded-lg p-3">
-                            <div class="flex items-center gap-2 text-sm text-gray-500">
+
+                    <!-- Chain of Thought Message -->
+                    <div class="max-w-3xl animate-fade-in-up" style="animation-delay:0.05s">
+                        <div class="chat-bubble-glass">
+                            <div class="flex items-center gap-2 text-sm text-gray-400">
                                 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a8 8 0 0 0-8 8c0 3.5 2 6.5 5 8l3 2 3-2c3-1.5 5-4.5 5-8a8 8 0 0 0-8-8z"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg>
-                                <span class="font-medium">Assistant</span>
+                                <span class="font-medium text-white">Assistant</span>
                                 <span class="text-xs">just now</span>
                             </div>
-                            <!-- Chain of Thought -->
+
+                            <!-- CoT Steps -->
                             <div class="mt-2 space-y-2">
-                                <div class="cot-step active">
+                                <div class="cot-step-glass active">
                                     <div class="flex items-center gap-2 text-sm">
-                                        <span class="bg-emerald-100 text-emerald-700 rounded-full w-5 h-5 flex items-center justify-center text-xs">1</span>
+                                        <span class="step-number">1</span>
                                         <span>Identify asset-backed financing</span>
-                                        <span class="text-xs text-gray-400 ml-auto">✓</span>
+                                        <span class="text-xs text-gray-500 ml-auto">✓</span>
                                     </div>
                                     <p class="text-xs text-gray-500 ml-7">Murabaha requires tangible asset existence and cost disclosure.</p>
                                 </div>
-                                <div class="cot-step active">
+                                <div class="cot-step-glass active">
                                     <div class="flex items-center gap-2 text-sm">
-                                        <span class="bg-emerald-100 text-emerald-700 rounded-full w-5 h-5 flex items-center justify-center text-xs">2</span>
+                                        <span class="step-number">2</span>
                                         <span>Generate Solidity contract</span>
-                                        <span class="text-xs text-gray-400 ml-auto">✓</span>
+                                        <span class="text-xs text-gray-500 ml-auto">✓</span>
                                     </div>
                                     <p class="text-xs text-gray-500 ml-7">Using OpenZeppelin ERC-20 as base, adding installment logic.</p>
                                 </div>
-                                <div class="cot-step">
+                                <div class="cot-step-glass">
                                     <div class="flex items-center gap-2 text-sm">
-                                        <span class="bg-gray-200 text-gray-600 rounded-full w-5 h-5 flex items-center justify-center text-xs">3</span>
+                                        <span class="step-number pending">3</span>
                                         <span>Apply late-fee waiver rule</span>
-                                        <span class="text-xs text-gray-400 ml-auto">⏳</span>
+                                        <span class="text-xs text-gray-500 ml-auto">⏳</span>
                                     </div>
                                     <p class="text-xs text-gray-500 ml-7">Compliance rule: late fees must be waived if not stipulated.</p>
                                 </div>
@@ -324,109 +254,112 @@
                         </div>
                     </div>
 
-                    <!-- Message: Code Block -->
-                    <div class="max-w-3xl">
-                        <div class="bg-gray-50 rounded-lg p-3">
-                            <div class="flex items-center gap-2 text-sm text-gray-500">
+                    <!-- Code Block Message -->
+                    <div class="max-w-3xl animate-fade-in-up" style="animation-delay:0.12s">
+                        <div class="chat-bubble-glass">
+                            <div class="flex items-center gap-2 text-sm text-gray-400">
                                 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a8 8 0 0 0-8 8c0 3.5 2 6.5 5 8l3 2 3-2c3-1.5 5-4.5 5-8a8 8 0 0 0-8-8z"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg>
-                                <span class="font-medium">Assistant</span>
+                                <span class="font-medium text-white">Assistant</span>
                                 <span class="text-xs">1 min ago</span>
                             </div>
                             <div class="mt-2">
-                                <div class="code-block">
+                                <div class="code-block-glass">
                                     <button class="copy-btn" onclick="copyCode(this)">Copy</button>
                                     <pre><code>// SPDX-License-Identifier: MIT
-pragma solidity ^0.8.20;
+                                        pragma solidity ^0.8.20;
 
-contract Murabaha {
-    address public buyer;
-    uint256 public cost;
-    uint256 public profitMargin;
-    uint256 public totalPrice;
-    uint8 public installments;
-    uint8 public paid;
+                                        contract Murabaha {
+                                        address public buyer;
+                                        uint256 public cost;
+                                        uint256 public profitMargin;
+                                        uint256 public totalPrice;
+                                        uint8 public installments;
+                                        uint8 public paid;
 
-    event InstallmentPaid(address indexed buyer, uint256 amount, uint8 paid);
+                                        event InstallmentPaid(address indexed buyer, uint256 amount, uint8 paid);
 
-    constructor(address _buyer, uint256 _cost, uint256 _margin, uint8 _installments) {
-        buyer = _buyer;
-        cost = _cost;
-        profitMargin = _margin;
-        totalPrice = cost + (cost * margin / 100);
-        installments = _installments;
-    }
+                                        constructor(address _buyer, uint256 _cost, uint256 _margin, uint8 _installments) {
+                                        buyer = _buyer;
+                                        cost = _cost;
+                                        profitMargin = _margin;
+                                        totalPrice = cost + (cost * margin / 100);
+                                        installments = _installments;
+                                        }
 
-    function payInstallment() external payable {
-        require(msg.sender == buyer, "Only buyer");
-        require(paid < installments, "Already paid");
-        uint256 perInstallment = totalPrice / installments;
-        require(msg.value == perInstallment, "Incorrect amount");
-        paid++;
-        emit InstallmentPaid(buyer, msg.value, paid);
-    }
+                                        function payInstallment() external payable {
+                                        require(msg.sender == buyer, "Only buyer");
+                                        require(paid &lt; installments, "Already paid");
+                                        uint256 perInstallment = totalPrice / installments;
+                                        require(msg.value == perInstallment, "Incorrect amount");
+                                        paid++;
+                                        emit InstallmentPaid(buyer, msg.value, paid);
+                                        }
 
-    function getRemaining() external view returns (uint256) {
-        return (installments - paid) * (totalPrice / installments);
-    }
-}</code></pre>
+                                        function getRemaining() external view returns (uint256) {
+                                        return (installments - paid) * (totalPrice / installments);
+                                        }
+                                    }</code></pre>
                                 </div>
                                 <p class="text-xs text-gray-500 mt-1">Generated Murabaha contract with installment payment.</p>
                             </div>
                         </div>
                     </div>
 
-                    <!-- Message: WebPreview -->
-                    <div class="max-w-3xl">
-                        <div class="bg-gray-50 rounded-lg p-3">
-                            <div class="flex items-center gap-2 text-sm text-gray-500">
+                    <!-- Web Preview Message -->
+                    <div class="max-w-3xl animate-fade-in-up" style="animation-delay:0.18s">
+                        <div class="chat-bubble-glass">
+                            <div class="flex items-center gap-2 text-sm text-gray-400">
                                 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a8 8 0 0 0-8 8c0 3.5 2 6.5 5 8l3 2 3-2c3-1.5 5-4.5 5-8a8 8 0 0 0-8-8z"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg>
-                                <span class="font-medium">Assistant</span>
+                                <span class="font-medium text-white">Assistant</span>
                                 <span class="text-xs">2 min ago</span>
                             </div>
-                            <div class="mt-2 web-preview">
-                                <iframe srcdoc="<html><head><style>body{font-family:sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;margin:0;background:#f0fdf4;color:#065f46;}h1{font-size:2rem;}</style></head><body><h1>🌿 HalalChain Preview</h1></body></html>"></iframe>
-                                <div class="flex items-center justify-between mt-1">
+                            <div class="mt-2">
+                                <div class="preview-frame-glass">
+                                    <iframe srcdoc="<html><head><style>body{font-family:sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;margin:0;background:#0a0a0a;color:#6ee7b7;}h1{font-size:2rem;}</style></head><body><h1>🌿 HalalChain Preview</h1></body></html>"></iframe>
+                                </div>
+                                <div class="flex items-center justify-between mt-2">
                                     <span class="text-xs text-gray-500">Preview of deployed Murabaha frontend</span>
-                                    <button class="text-xs text-emerald-600 hover:underline">Open full preview</button>
+                                    <button class="text-xs text-emerald-400 hover:text-emerald-300 transition-colors">Open full preview</button>
                                 </div>
                             </div>
                         </div>
                     </div>
 
-                    <!-- Message: User prompt -->
-                    <div class="max-w-3xl ml-auto">
-                        <div class="bg-emerald-50 rounded-lg p-3">
-                            <div class="flex items-center gap-2 text-sm text-gray-500">
+                    <!-- User Message -->
+                    <div class="max-w-3xl ml-auto animate-fade-in-up" style="animation-delay:0.06s">
+                        <div class="chat-bubble-glass user">
+                            <div class="flex items-center gap-2 text-sm text-gray-400">
                                 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-                                <span class="font-medium">You</span>
+                                <span class="font-medium text-white">You</span>
                                 <span class="text-xs">3 min ago</span>
                             </div>
-                            <p class="mt-1 text-sm">Generate a Murabaha contract with installment payments and late-fee waiver.</p>
+                            <p class="mt-1 text-sm text-gray-200">Generate a Murabaha contract with installment payments and late-fee waiver.</p>
                         </div>
                     </div>
+
                 </div>
 
-                <!-- Bottom: Prompt Input -->
-                <div class="border-t border-gray-200 p-3 bg-white">
-                    <div class="prompt-input">
-                        <textarea rows="1" placeholder="Ask about Halal contracts, DeFi, or code..." class="w-full border-0 resize-none outline-none text-sm"></textarea>
-                        <div class="flex items-center gap-2">
-                            <button class="text-gray-400 hover:text-gray-600 p-1">
-                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v8"/><path d="M8 12h8"/></svg>
+                <!-- ===== BOTTOM: PROMPT INPUT ===== -->
+                <div class="border-t border-white/5 p-3 flex-shrink-0 bg-black/30 backdrop-blur-sm">
+                    <div class="prompt-input-glass">
+                        <textarea rows="1" placeholder="Ask about Halal contracts, DeFi, or code..." class="w-full border-0 resize-none outline-none text-sm bg-transparent text-white placeholder:text-gray-500"></textarea>
+                        <div class="flex items-center gap-1.5">
+                            <button class="btn-glass btn-icon text-gray-400 hover:text-white transition-colors" style="width:2.25rem;height:2.25rem;">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v8"/><path d="M8 12h8"/></svg>
                             </button>
-                            <button class="bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg p-2 transition">
-                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg>
+                            <button class="btn-glass-accent btn-icon" style="width:2.25rem;height:2.25rem;border-radius:9999px;">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg>
                             </button>
-                            <button class="text-gray-400 hover:text-gray-600 p-1">
-                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v8"/><path d="M8 12h8"/></svg>
+                            <button class="btn-glass btn-icon text-gray-400 hover:text-white transition-colors" style="width:2.25rem;height:2.25rem;">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v8"/><path d="M8 12h8"/></svg>
                             </button>
                         </div>
                     </div>
-                    <div class="flex justify-between items-center mt-2 text-xs text-gray-400">
+                    <div class="flex justify-between items-center mt-2 text-xs text-gray-500">
                         <span>Press Enter to send, Shift+Enter for new line</span>
                         <div class="flex items-center gap-3">
-                            <button class="hover:text-gray-600">Clear</button>
-                            <button class="hover:text-gray-600">Export</button>
+                            <button class="hover:text-gray-300 transition-colors">Clear</button>
+                            <button class="hover:text-gray-300 transition-colors">Export</button>
                         </div>
                     </div>
                 </div>
@@ -434,15 +367,16 @@ contract Murabaha {
         </div>
     </div>
 
+    <!-- ===== JAVASCRIPT ===== -->
     <script>
         // Toggle folder in file tree
         function toggleFolder(el) {
             const folderContent = el.nextElementSibling;
             if (folderContent && folderContent.classList.contains('folder-content')) {
                 folderContent.classList.toggle('hidden');
-                const chevron = el.querySelector('svg:last-child');
+                const chevron = el.querySelector('.folder-chevron');
                 if (chevron) {
-                    chevron.classList.toggle('rotate-90');
+                    chevron.classList.toggle('open');
                 }
             }
         }
@@ -459,96 +393,124 @@ contract Murabaha {
         }
 
         // Auto-resize textarea
-        const textarea = document.querySelector('.prompt-input textarea');
-        textarea.addEventListener('input', function () {
-            this.style.height = 'auto';
-            this.style.height = this.scrollHeight + 'px';
-        });
+        const textarea = document.querySelector('.prompt-input-glass textarea');
+        if (textarea) {
+            textarea.addEventListener('input', function() {
+                this.style.height = 'auto';
+                this.style.height = this.scrollHeight + 'px';
+            });
+        }
 
         // Click on file tree item to select (visual only)
-        document.querySelectorAll('.file-tree-item').forEach(item => {
-            item.addEventListener('click', function (e) {
-                if (!this.classList.contains('folder-content')) {
-                    document.querySelectorAll('.file-tree-item.selected').forEach(el => el.classList.remove('selected'));
-                    this.classList.add('selected');
-                }
+        document.querySelectorAll('.file-tree-glass .file-item').forEach(item => {
+            item.addEventListener('click', function(e) {
+                // Skip if it's a folder (has a chevron or onclick toggle)
+                if (this.onclick && this.onclick.toString().includes('toggleFolder')) return;
+                document.querySelectorAll('.file-tree-glass .file-item.selected').forEach(el => el.classList.remove(
+                'selected'));
+                this.classList.add('selected');
             });
         });
 
         // Simulate typing a response after user sends message
-        const sendBtn = document.querySelector('.prompt-input button.bg-emerald-600');
-        const textareaInput = document.querySelector('.prompt-input textarea');
+        const sendBtn = document.querySelector('.prompt-input-glass .btn-glass-accent');
+        const textareaInput = document.querySelector('.prompt-input-glass textarea');
         const chatContainer = document.querySelector('.scrollable');
 
-        sendBtn.addEventListener('click', function() {
-            const msg = textareaInput.value.trim();
-            if (!msg) return;
-            // Add user message
-            const userDiv = document.createElement('div');
-            userDiv.className = 'max-w-3xl ml-auto';
-            userDiv.innerHTML = `
-                <div class="bg-emerald-50 rounded-lg p-3">
-                    <div class="flex items-center gap-2 text-sm text-gray-500">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-                        <span class="font-medium">You</span>
-                        <span class="text-xs">just now</span>
-                    </div>
-                    <p class="mt-1 text-sm">${msg.replace(/</g,'&lt;').replace(/>/g,'&gt;')}</p>
-                </div>
-            `;
-            chatContainer.appendChild(userDiv);
-            textareaInput.value = '';
-            textareaInput.style.height = 'auto';
-            chatContainer.scrollTop = chatContainer.scrollHeight;
+        if (sendBtn && textareaInput && chatContainer) {
+            sendBtn.addEventListener('click', function() {
+                const msg = textareaInput.value.trim();
+                if (!msg) return;
 
-            // Simulate assistant response with Chain of Thought + code
-            setTimeout(() => {
-                const assistantDiv = document.createElement('div');
-                assistantDiv.className = 'max-w-3xl';
-                assistantDiv.innerHTML = `
-                    <div class="bg-gray-50 rounded-lg p-3">
-                        <div class="flex items-center gap-2 text-sm text-gray-500">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a8 8 0 0 0-8 8c0 3.5 2 6.5 5 8l3 2 3-2c3-1.5 5-4.5 5-8a8 8 0 0 0-8-8z"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg>
-                            <span class="font-medium">Assistant</span>
-                            <span class="text-xs">just now</span>
+                // Add user message
+                const userDiv = document.createElement('div');
+                userDiv.className = 'max-w-3xl ml-auto animate-fade-in-up';
+                userDiv.innerHTML = `
+                        <div class="chat-bubble-glass user">
+                            <div class="flex items-center gap-2 text-sm text-gray-400">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                                <span class="font-medium text-white">You</span>
+                                <span class="text-xs">just now</span>
+                            </div>
+                            <p class="mt-1 text-sm text-gray-200">${msg.replace(/</g,'&lt;').replace(/>/g,'&gt;')}</p>
                         </div>
-                        <div class="mt-2 space-y-2">
-                            <div class="cot-step active">
-                                <div class="flex items-center gap-2 text-sm">
-                                    <span class="bg-emerald-100 text-emerald-700 rounded-full w-5 h-5 flex items-center justify-center text-xs">1</span>
-                                    <span>Parsing request</span>
-                                    <span class="text-xs text-gray-400 ml-auto">✓</span>
+                    `;
+                chatContainer.appendChild(userDiv);
+                textareaInput.value = '';
+                textareaInput.style.height = 'auto';
+                chatContainer.scrollTop = chatContainer.scrollHeight;
+
+                // Simulate assistant response with Chain of Thought + code
+                setTimeout(() => {
+                    const assistantDiv = document.createElement('div');
+                    assistantDiv.className = 'max-w-3xl animate-fade-in-up';
+                    assistantDiv.innerHTML = `
+                            <div class="chat-bubble-glass">
+                                <div class="flex items-center gap-2 text-sm text-gray-400">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a8 8 0 0 0-8 8c0 3.5 2 6.5 5 8l3 2 3-2c3-1.5 5-4.5 5-8a8 8 0 0 0-8-8z"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg>
+                                    <span class="font-medium text-white">Assistant</span>
+                                    <span class="text-xs">just now</span>
                                 </div>
-                                <p class="text-xs text-gray-500 ml-7">Identified requirement: Murabaha + installment + waiver.</p>
-                            </div>
-                            <div class="cot-step active">
-                                <div class="flex items-center gap-2 text-sm">
-                                    <span class="bg-emerald-100 text-emerald-700 rounded-full w-5 h-5 flex items-center justify-center text-xs">2</span>
-                                    <span>Generating contract</span>
-                                    <span class="text-xs text-gray-400 ml-auto">✓</span>
-                                </div>
-                                <p class="text-xs text-gray-500 ml-7">Using OpenZeppelin patterns and Shariah compliance rules.</p>
-                            </div>
-                            <div class="code-block mt-2">
-                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
-                                <pre><code>// Generated contract ...
+                                <div class="mt-2 space-y-2">
+                                    <div class="cot-step-glass active">
+                                        <div class="flex items-center gap-2 text-sm">
+                                            <span class="step-number">1</span>
+                                            <span>Parsing request</span>
+                                            <span class="text-xs text-gray-500 ml-auto">✓</span>
+                                        </div>
+                                        <p class="text-xs text-gray-500 ml-7">Identified requirement: Murabaha + installment + waiver.</p>
+                                    </div>
+                                    <div class="cot-step-glass active">
+                                        <div class="flex items-center gap-2 text-sm">
+                                            <span class="step-number">2</span>
+                                            <span>Generating contract</span>
+                                            <span class="text-xs text-gray-500 ml-auto">✓</span>
+                                        </div>
+                                        <p class="text-xs text-gray-500 ml-7">Using OpenZeppelin patterns and Shariah compliance rules.</p>
+                                    </div>
+                                    <div class="code-block-glass mt-2">
+                                        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                        <pre><code>// Generated contract ...
 contract Murabaha {
     // ... complete code
 }</code></pre>
+                                    </div>
+                                    <p class="text-xs text-gray-500">Contract ready for deployment on Polygon.</p>
+                                </div>
                             </div>
-                            <p class="text-xs text-gray-500">Contract ready for deployment on Polygon.</p>
-                        </div>
-                    </div>
-                `;
-                chatContainer.appendChild(assistantDiv);
-                chatContainer.scrollTop = chatContainer.scrollHeight;
-            }, 1000);
-        });
+                        `;
+                    chatContainer.appendChild(assistantDiv);
+                    chatContainer.scrollTop = chatContainer.scrollHeight;
+                }, 1000);
+            });
+        }
 
-        // OpenIn dropdown items - just prevent default for demo
-        document.querySelectorAll('.openin-dropdown-content a').forEach(link => {
+        // OpenIn dropdown toggle (hover-based, but we need to ensure it works with the glass style)
+        // The dropdown uses .group-hover:block which is fine.
+
+        // Prevent default on dropdown links
+        document.querySelectorAll('.dropdown-glass a').forEach(link => {
             link.addEventListener('click', e => e.preventDefault());
         });
+
+        // Ensure the OpenIn dropdown works with the glass styling
+        // We'll use a simple hover approach with a wrapper
+        const openinTrigger = document.querySelector('.openin-trigger');
+        if (openinTrigger) {
+            const parent = openinTrigger.parentElement;
+            // The dropdown is already inside a .relative container
+            // We need to make sure the dropdown shows on hover
+            // The style uses .group-hover:block but we need a group class
+            // Let's add a group class to the parent
+            parent.classList.add('group');
+            // The dropdown should be a sibling with .hidden and .group-hover:block
+            const dropdown = parent.querySelector('.dropdown-glass');
+            if (dropdown) {
+                dropdown.classList.remove('hidden');
+                dropdown.classList.add('group-hover:block', 'hidden');
+            }
+        }
     </script>
+
 </body>
 </html>
