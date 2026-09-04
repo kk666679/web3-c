@@ -1,0 +1,291 @@
+# configs/inference_config.yaml
+# Inference configuration for deployment
+
+inference:
+  # General settings
+  model_name: Web3Coders/smart-contract-specialist
+  model_version: 2.1.0
+  device: cuda
+  torch_dtype: bfloat16
+  trust_remote_code: true
+
+  # Pipeline settings
+  pipeline:
+    task: text-generation
+    device_map: auto
+    max_memory:
+      - 0: 40GiB
+      - 1: 40GiB
+      - 2: 40GiB
+      - 3: 40GiB
+    low_cpu_mem_usage: true
+
+  # Generation parameters
+  generation:
+    # Default generation config
+    default:
+      max_new_tokens: 1024
+      temperature: 0.2
+      top_p: 0.95
+      top_k: 50
+      repetition_penalty: 1.1
+      do_sample: true
+      num_beams: 1
+      early_stopping: false
+      no_repeat_ngram_size: 3
+      length_penalty: 1.0
+      pad_token_id: 151643  # <|endoftext|>
+      eos_token_id: 151645  # <|im_end|>
+
+    # Contract generation
+    contract_generation:
+      max_new_tokens: 2048
+      temperature: 0.2
+      top_p: 0.95
+      repetition_penalty: 1.05
+
+    # Security audit
+    security_audit:
+      max_new_tokens: 4096
+      temperature: 0.1
+      top_p: 0.9
+      repetition_penalty: 1.1
+
+    # Gas optimization
+    gas_optimization:
+      max_new_tokens: 1536
+      temperature: 0.15
+      top_p: 0.9
+      repetition_penalty: 1.05
+
+    # Code review
+    code_review:
+      max_new_tokens: 3072
+      temperature: 0.1
+      top_p: 0.9
+      repetition_penalty: 1.1
+
+    # Documentation generation
+    documentation:
+      max_new_tokens: 2048
+      temperature: 0.3
+      top_p: 0.95
+      repetition_penalty: 1.05
+
+  # Batch inference
+  batching:
+    enabled: true
+    batch_size: 4
+    max_batch_size: 8
+    max_waiting_time: 5.0
+    priority_queuing: true
+
+  # Prompt templates
+  prompts:
+    system_prompt: |
+      You are an expert Solidity developer and security auditor with deep knowledge of blockchain technology, smart contract development, and Web3 best practices. Generate production-ready, gas-optimized, and secure code following industry standards.
+    templates:
+      contract_generation: |
+        <|im_start|>system
+        {system_prompt}<|im_end|>
+        <|im_start|>user
+        Generate a secure and gas-optimized {contract_type} contract with the following requirements:
+        {requirements}
+        Use OpenZeppelin libraries where appropriate and include NatSpec documentation.<|im_end|>
+        <|im_start|>assistant
+      security_audit: |
+        <|im_start|>system
+        You are a smart contract security expert. Perform a comprehensive audit.<|im_end|>
+        <|im_start|>user
+        Audit the following contract for security vulnerabilities:
+        {contract_code}
+
+        Focus on:
+        - Reentrancy vulnerabilities
+        - Access control issues
+        - Integer handling
+        - Front-running risks
+        - Gas optimization opportunities
+        - ERC standard compliance
+
+        Provide severity ratings and actionable remediation steps.<|im_end|>
+        <|im_start|>assistant
+
+      gas_optimization: |
+        <|im_start|>system
+        You are a gas optimization specialist. Optimize the given code.<|im_end|>
+        <|im_start|>user
+        Optimize this smart contract for gas efficiency while maintaining security:
+        {contract_code}
+
+        Consider:
+        - Storage vs memory
+        - Packing variables
+        - Using unchecked blocks
+        - Batch operations
+        - Event optimization
+
+        Provide the optimized code and explain the savings.<|im_end|>
+        <|im_start|>assistant
+
+      code_review: |
+        <|im_start|>system
+        You are a senior code reviewer specializing in Solidity.<|im_end|>
+        <|im_start|>user
+        Review the following contract for best practices and code quality:
+        {contract_code}
+
+        Check for:
+        - Code organization
+        - Naming conventions
+        - Error handling
+        - Documentation quality
+        - Design patterns
+        - Testability
+
+        Provide improvement suggestions.<|im_end|>
+        <|im_start|>assistant
+
+      documentation: |
+        <|im_start|>system
+        You are a technical writer specializing in blockchain documentation.<|im_end|>
+        <|im_start|>user
+        Generate comprehensive documentation for this contract:
+        {contract_code}
+
+        Include:
+        - Overview and purpose
+        - Installation and deployment
+        - API reference
+        - Usage examples
+        - Security considerations
+        - Gas costs
+        - License information<|im_end|>
+        <|im_start|>assistant
+
+  # Output formatting
+  output:
+    formats:
+      solidity: sol
+      rust: rs
+      vyper: vy
+      typescript: ts
+      javascript: js
+      markdown: md
+
+    include_metadata: true
+    add_timestamps: true
+    syntax_highlighting: true
+
+  # Post-processing
+  post_processing:
+    trim_whitespace: true
+    remove_duplicates: true
+    fix_indentation: true
+    validate_solidity: true
+    validate_rust: false
+
+  # Caching
+  caching:
+    enabled: true
+    cache_dir: ./cache
+    max_cache_size_GB: 50
+    ttl_hours: 24
+
+  # Monitoring
+  monitoring:
+    enabled: true
+    metrics:
+      - latency
+      - throughput
+      - memory_usage
+      - gpu_utilization
+      - token_count
+      - request_count
+      - error_rate
+      - cache_hit_rate
+
+    log_level: INFO
+    log_file: ./logs/inference.log
+
+  # API server
+  api:
+    enabled: true
+    host: 0.0.0.0
+    port: 8080
+    workers: 4
+    timeout: 300
+    max_request_size: 100mb
+    cors_enabled: true
+    cors_origins:
+      - "*"
+
+    # API endpoints
+    endpoints:
+      - /v1/generate
+      - /v1/audit
+      - /v1/optimize
+      - /v1/review
+      - /v1/document
+      - /health
+      - /metrics
+
+  # Authentication
+  auth:
+    enabled: false
+    type: api_key
+    header: X-API-Key
+    api_keys:
+      - key: dev_key_1234
+        user: developer
+        rate_limit: 1000
+
+  # Rate limiting
+  rate_limit:
+    enabled: true
+    max_requests: 100
+    window_seconds: 60
+    burst_requests: 20
+
+  # Performance optimization
+  performance:
+    use_flash_attention: true
+    use_memory_efficient_attention: true
+    use_vllm: false
+    use_tgi: false
+
+    tensor_parallel_size: 2
+    pipeline_parallel_size: 1
+    gpu_memory_utilization: 0.95
+
+    prefetch_buffer_size: 16
+    max_model_len: 8192
+
+  # Quantization
+  quantization:
+    enabled: false
+    type: gptq  # gptq, awq, gguf
+    bits: 4
+    groupsize: 128
+    desc_act: true
+
+  # Fallback strategies
+  fallback:
+    enabled: true
+    cpu_offload: true
+    reduce_batch_size: true
+    max_retries: 3
+    timeout_seconds: 60
+
+  # Security
+  security:
+    enable_sanitization: true
+    block_malicious_inputs: true
+    validate_input_length: true
+    max_input_length: 4096
+    block_system_prompt_override: true
+
+  # Evaluation mode
+  eval_mode: false
+  eval_dataset: ./data/evaluation/scg.jsonl
+  eval_samples: 100
