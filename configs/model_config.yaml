@@ -1,0 +1,451 @@
+# configs/model_config.yaml
+# Model configuration parameters
+
+model:
+  # Model identification
+  name: Web3Coders/smart-contract-specialist
+  version: 2.1.0
+  base_model: Qwen/Qwen3-Coder-480B-A35B-Instruct
+  architecture: transformer-decoder
+
+  # Architecture parameters
+  architecture_config:
+    hidden_size: 4096
+    num_attention_heads: 32
+    num_key_value_heads: 8
+    num_hidden_layers: 32
+    intermediate_size: 14336
+    vocab_size: 152064
+    max_position_embeddings: 8192
+    rope_theta: 1000000.0
+    rope_scaling:
+      type: yarn
+      factor: 3.0
+      original_max_position_embeddings: 4096
+
+  # Activation functions
+  activation_function: silu
+  normalization: rms_norm
+  attention_type: grouped_query_attention
+
+  # Dropout rates
+  dropout: 0.0
+  attention_dropout: 0.0
+  embedding_dropout: 0.0
+
+  # Positional embeddings
+  position_embedding_type: rope
+  rotary_base: 1000000
+  rotary_pct: 1.0
+
+  # Feed-forward network
+  ffn_dim_multiplier: 1.5
+  multiple_of: 256
+
+  # Special tokens
+  pad_token: <|pad|>
+  bos_token: <|im_start|>
+  eos_token: <|im_end|>
+  unk_token: <|unk|>
+  sep_token: <|sep|>
+
+  # Tokenizer
+  tokenizer_class: Qwen2Tokenizer
+  tokenizer_file: tokenizer.json
+  added_tokens_decoder:
+    151643: <|endoftext|>
+    151644: <|im_start|>
+    151645: <|im_end|>
+    151646: <|im_sep|>
+
+  # Chat template
+  chat_template: |
+    {% for message in messages %}
+      {% if message['role'] == 'system' %}
+        <|im_start|>system
+        {{ message['content'] }}<|im_end|>
+      {% elif message['role'] == 'user' %}
+        <|im_start|>user
+        {{ message['content'] }}<|im_end|>
+      {% elif message['role'] == 'assistant' %}
+        <|im_start|>assistant
+        {{ message['content'] }}<|im_end|>
+      {% endif %}
+    {% endfor %}
+    {% if add_generation_prompt %}
+      <|im_start|>assistant
+    {% endif %}
+training:
+  # Dataset
+  dataset: Web3Coders/Solidity-Smart-Contracts-Dataset
+  dataset_version: 2.1
+  train_split: 0.95
+  validation_split: 0.05
+
+  # Training parameters
+  num_epochs: 3
+  batch_size: 128
+  gradient_accumulation_steps: 4
+  learning_rate: 2.0e-5
+  warmup_steps: 500
+  weight_decay: 0.01
+  optimizer: adamw_torch
+  lr_scheduler: cosine
+
+  # SFT parameters
+  sft_steps: 12000
+  sft_loss: cross_entropy
+  sft_label_smoothing: 0.1
+
+  # DPO parameters
+  dpo_enabled: true
+  dpo_steps: 2000
+  dpo_beta: 0.1
+  dpo_loss: sigmoid
+  dpo_reference: sft
+
+  # Precision
+  bf16: true
+  fp16: false
+  fp32: false
+  tf32: true
+
+  # Distributed training
+  distributed:
+    backend: nccl
+    world_size: 8
+    processes_per_node: 8
+    gpu_per_node: 8
+
+  # DeepSpeed
+  deepspeed_config:
+    zero_optimization:
+      stage: 3
+      offload_optimizer:
+        device: cpu
+        pin_memory: true
+      offload_param:
+        device: cpu
+        pin_memory: true
+    gradient_accumulation_steps: 4
+    gradient_clipping: 1.0
+    steps_per_print: 10
+    wall_clock_breakdown: false
+    train_batch_size: 128
+    train_micro_batch_size_per_gpu: 4
+
+  # Checkpointing
+  checkpoint:
+    save_steps: 500
+    save_total_limit: 5
+    save_only_weights: true
+    resume_from_checkpoint: false
+
+  # Logging
+  logging:
+    steps: 10
+    wandb:
+      project: web3coders-model
+      entity: web3coders
+      log_artifacts: true
+
+  # Evaluation
+  evaluation:
+    steps: 1000
+    metrics:
+      - loss
+      - perplexity
+      - accuracy
+      - bleu
+      - code_quality
+
+inference:
+  # Default generation parameters
+  default:
+    max_new_tokens: 1024
+    temperature: 0.2
+    top_p: 0.95
+    top_k: 50
+    repetition_penalty: 1.1
+    do_sample: true
+    num_beams: 1
+    early_stopping: false
+    no_repeat_ngram_size: 3
+    length_penalty: 1.0
+
+  # Batch generation
+  batch_size: 4
+  max_batch_size: 8
+  max_waiting_tokens: 8192
+
+  # Sampling strategies
+  strategies:
+    greedy:
+      do_sample: false
+      num_beams: 1
+    beam_search:
+      do_sample: false
+      num_beams: 4
+      early_stopping: true
+    contrastive:
+      do_sample: true
+      top_k: 4
+      typical_p: 0.9
+    nucleus:
+      do_sample: true
+      top_p: 0.95
+      temperature: 0.2
+
+  # Hardware acceleration
+  accelerate:
+    device_map: auto
+    offload_folder: ./offload
+    max_memory:
+      - 0: 40GiB
+      - 1: 40GiB
+      - 2: 40GiB
+      - 3: 40GiB
+      - 4: 40GiB
+      - 5: 40GiB
+      - 6: 40GiB
+      - 7: 40GiB
+
+  # Flash Attention
+  flash_attention: true
+  memory_efficient_attention: true
+
+quantization:
+  # GPTQ
+  gptq:
+    bits: [4, 8]
+    groupsize: 128
+    desc_act: true
+    damp_percent: 0.01
+    sym: false
+    true_sequential: true
+
+  # AWQ
+  awq:
+    bits: [4]
+    groupsize: 128
+    zero_point: true
+    version: gemm
+
+  # GGUF
+  gguf:
+    formats:
+      - q4_0
+      - q4_1
+      - q5_0
+      - q5_1
+      - q8_0
+
+  # MLX
+  mlx:
+    bits: 4
+    group_size: 64
+
+  # Quantization dataset
+  calibration_dataset: ./data/calibration.jsonl
+  calibration_steps: 100
+
+deployment:
+  # API
+  api:
+    host: 0.0.0.0
+    port: 8080
+    workers: 4
+    timeout: 300
+    max_request_size: 100mb
+    cors_enabled: true
+    cors_origins:
+      - "*"
+
+  # Metrics
+  metrics:
+    port: 9090
+    path: /metrics
+    prometheus: true
+
+  # Health checks
+  health_check:
+    enabled: true
+    path: /health
+    interval: 30
+    timeout: 5
+
+  # Rate limiting
+  rate_limit:
+    enabled: true
+    max_requests: 100
+    window_seconds: 60
+
+  # Authentication
+  auth:
+    enabled: false
+    type: api_key
+    header: X-API-Key
+
+  # Logging
+  logging:
+    level: INFO
+    format: json
+    file: logs/api.log
+
+evaluation:
+  # Benchmarks
+  benchmarks:
+    - code_quality
+    - gas_efficiency
+    - security_pass
+    - eip_compliance
+    - natspec_completeness
+    - compilation_success
+    - test_coverage
+    - semantic_correctness
+    - vulnerability_detection
+    - false_positive_rate
+    - response_relevance
+    - code_readability
+
+  # Benchmark details
+  code_quality:
+    dimensions:
+      - modularity
+      - naming_conventions
+      - comment_quality
+      - error_handling
+      - design_patterns
+
+  gas_efficiency:
+    transaction_types:
+      - erc20_transfer
+      - erc721_mint
+      - erc1155_batch
+      - defi_swap
+      - staking_deposit
+      - vault_deposit
+      - merkle_proof
+      - multi_sig
+      - governance
+      - batch_operations
+
+  security:
+    categories:
+      - reentrancy
+      - integer_overflow
+      - access_control
+      - front_running
+      - flash_loan
+      - oracle_manipulation
+      - denial_of_service
+      - business_logic
+      - unchecked_returns
+      - cross_function_reentrancy
+
+security:
+  # Vulnerability detection patterns
+  patterns:
+    reentrancy: true
+    access_control: true
+    arithmetic_errors: true
+    unchecked_calls: true
+    denial_of_service: true
+    front_running: true
+    oracle_manipulation: true
+    delegatecall: true
+    selfdestruct: true
+    signature_replay: true
+    timestamp_dependency: true
+    gas_griefing: true
+
+  # Severity levels
+  severity_levels:
+    critical:
+      - reentrancy
+      - access_control
+      - delegatecall_vulnerability
+    high:
+      - front_running
+      - oracle_manipulation
+      - signature_replay
+    medium:
+      - denial_of_service
+      - integer_overflow
+      - timestamp_dependency
+    low:
+      - gas_griefing
+      - unchecked_calls
+      - selfdestruct
+
+  # Integration tools
+  tools:
+    slither:
+      enabled: true
+      version: 0.10.3
+    mythril:
+      enabled: true
+      version: 0.24.0
+    foundry:
+      enabled: true
+      version: 1.0.0
+
+  # Compliance checks
+  compliance:
+    - erc20
+    - erc721
+    - erc1155
+    - erc4626
+    - erc4337
+    - erc165
+    - erc1967
+    - erc1822
+
+resources:
+  # CPU
+  cpu:
+    threads: 8
+    affinity: true
+
+  # GPU
+  gpu:
+    devices:
+      - 0
+      - 1
+      - 2
+      - 3
+    memory_GB: 40
+    memory_fraction: 0.95
+
+  # Memory
+  memory:
+    ram_GB: 64
+    swap: false
+
+  # Storage
+  storage:
+    model_GB: 70
+    dataset_GB: 25
+    cache_GB: 50
+    logs_GB: 10
+
+metrics:
+  # Logging
+  logging:
+    enabled: true
+    level: INFO
+
+  # Prometheus
+  prometheus:
+    enabled: true
+    port: 9090
+
+  # Custom metrics
+  custom:
+    - generation_latency
+    - token_per_second
+    - memory_usage
+    - gpu_utilization
+    - request_success_rate
+    - average_gas_savings
+    - vulnerability_detection_score
