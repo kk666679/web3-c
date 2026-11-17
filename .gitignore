@@ -1,13 +1,15 @@
-# Local AI/IDE tooling — never commit
+# Local AI/IDE tooling
 .autoclaw/
 .clinerules/
-.kilocodemodes
+.kilocodemodes/
+.kilo/
 
 # Python
 __pycache__/
-*.pyc
+*.py[cod]
 .venv/
 .env
+.env.*
 
 # OS
 .DS_Store

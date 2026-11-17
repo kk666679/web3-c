@@ -16,8 +16,9 @@
   <script src="https://unpkg.com/lucide@latest">
   </script>
 
-  <!-- Markdown + syntax highlighting -->
+  <!-- Markdown + syntax highlighting + HTML sanitization -->
   <script src="https://cdn.jsdelivr.net/npm/marked@12/marked.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/dompurify@3/dist/purify.min.js"></script>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/styles/atom-one-dark.min.css">
   <script src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/highlight.min.js"></script>
   <script src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/languages/solidity.min.js"></script>
@@ -44,7 +45,7 @@
     .markdown ul, .markdown ol { padding-left: 1.25rem; margin: 0.4rem 0; }
     .markdown h1, .markdown h2, .markdown h3 { margin: 0.75rem 0 0.4rem; color: #fff; font-weight: 600; }
     .markdown a { color: #A29BFE; }
-    .streaming::after { content: '▊'; animation: blink 1s steps(2) infinite; color: #A29BFE; margin-left: 2px; }
+    .streaming::after { content: '|'; animation: blink 1s steps(2) infinite; color: #A29BFE; margin-left: 2px; }
     @keyframes blink { 50% { opacity: 0; } }
 
     .chat-panel {

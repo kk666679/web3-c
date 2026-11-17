@@ -11,11 +11,11 @@ const ASSISTANT_ICON = '<svg xmlns="http://www.w3.org/2000/svg" width="16" heigh
 const USER_ICON = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>';
 
 const escapeHtml = (value) => value.replace(/[&<>"']/g, (char) => ({
-  '&': '&amp;',
-  '<': '&lt;',
-  '>': '&gt;',
-  '"': '&quot;',
-  "'": '&#39;'
+  '&': '&',
+  '<': '<',
+  '>': '>',
+  '"': '"',
+  "'": "\&apos;",
 }[char]));
 
 marked.setOptions({
@@ -33,6 +33,18 @@ marked.setOptions({
   }
 });
 
+const sanitizeHtml = (dirty) => {
+  if (typeof DOMPurify !== 'undefined') {
+    return DOMPurify.sanitize(dirty, {
+      ALLOWED_TAGS: ['p', 'br', 'strong', 'em', 'code', 'pre', 'ul', 'ol', 'li', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'blockquote', 'a', 'span', 'div'],
+      ALLOWED_ATTR: ['href', 'class', 'target', 'rel'],
+      ADD_TAGS: [],
+      ADD_ATTR: []
+    });
+  }
+  return dirty;
+};
+
 function scrollToBottom() {
   chatEl.scrollTop = chatEl.scrollHeight;
 }
@@ -44,7 +56,8 @@ function ensureWelcomeHidden() {
 }
 
 function renderMarkdown(text) {
-  return marked.parse(text || '');
+  const html = marked.parse(text || '');
+  return sanitizeHtml(html);
 }
 
 function createMessage(role, content) {
@@ -151,7 +164,11 @@ async function sendRequest(prompt) {
             appendAssistantDelta(currentAssistantBody, parsed.delta);
           }
         } catch (error) {
-          console.warn('Skipping non-JSON SSE payload:', payload);
+          if (error instanceof SyntaxError) {
+            console.warn('Skipping non-JSON SSE payload:', payload);
+          } else {
+            throw error;
+          }
         }
       }
     }

@@ -6,8 +6,6 @@ colorTo: yellow
 sdk: docker
 app_port: 7860
 pinned: false
-models:
-  - Xenova/detr-resnet-50
 license: mit
 short_description: Web3Coders Smart Contract Specialist
 ---
@@ -24,5 +22,5 @@ Features:
 Quick start:
 
 1. Set a Hugging Face token in your Space secrets as `HF_TOKEN`
-2. Run `pip install -r requirements.txt`
+2. Run `pip install -r requirements/base.txt`
 3. Start with `uvicorn app:app --host 0.0.0.0 --port 7860`

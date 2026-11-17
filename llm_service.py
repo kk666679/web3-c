@@ -21,15 +21,92 @@ def _demo_reply(messages: list[dict]) -> str:
     lower_prompt = prompt_text.lower()
 
     if "murabaha" in lower_prompt:
-        return "Plan: structure a Murabaha sale contract with disclosed asset cost + profit margin, escrowed delivery, and late-fee waiver to charity.\n\n```solidity\n// SPDX-License-Identifier: MIT\npragma solidity ^0.8.20;\n\nimport "@openzeppelin/contracts/access/Ownable.sol";\n\ncontract SimpleMurabaha is Ownable {\n    uint256 public price;\n    uint256 public downPayment;\n    uint256 public installmentCount;\n    uint256 public paidInstallments;\n\n    error InvalidAmount();\n    error PaymentNotDue();\n\n    constructor(uint256 _price, uint256 _downPayment, uint256 _installmentCount) Ownable(msg.sender) {\n        price = _price;\n        downPayment = _downPayment;\n        installmentCount = _installmentCount;\n    }\n\n    function payInstallment() external payable onlyOwner {\n        if (msg.value == 0) revert InvalidAmount();\n        paidInstallments++;\n    }\n}\n```\n\nSecurity notes: validate asset title, cash flow schedule, and clear profit disclosure."
+        return (
+            "Plan: structure a Murabaha sale contract with disclosed asset cost + profit margin, "
+            "escrowed delivery, and late-fee waiver to charity.\n\n"
+            "```solidity\n"
+            "// SPDX-License-Identifier: MIT\n"
+            "pragma solidity ^0.8.20;\n\n"
+            'import "@openzeppelin/contracts/access/Ownable.sol";\n\n'
+            "contract SimpleMurabaha is Ownable {\n"
+            "    uint256 public price;\n"
+            "    uint256 public downPayment;\n"
+            "    uint256 public installmentCount;\n"
+            "    uint256 public paidInstallments;\n\n"
+            "    error InvalidAmount();\n"
+            "    error PaymentNotDue();\n\n"
+            "    constructor(uint256 _price, uint256 _downPayment, uint256 _installmentCount) "
+            "Ownable(msg.sender) {\n"
+            "        price = _price;\n"
+            "        downPayment = _downPayment;\n"
+            "        installmentCount = _installmentCount;\n"
+            "    }\n\n"
+            "    function payInstallment() external payable onlyOwner {\n"
+            "        if (msg.value == 0) revert InvalidAmount();\n"
+            "        paidInstallments++;\n"
+            "    }\n"
+            "}\n"
+            "```\n\n"
+            "Security notes: validate asset title, cash flow schedule, and clear profit disclosure."
+        )
 
     if "mudarabah" in lower_prompt:
-        return "Plan: define capital contribution, profit ratio, and loss allocation rules.\n\n```solidity\n// SPDX-License-Identifier: MIT\npragma solidity ^0.8.20;\n\ncontract MudarabahPool {\n    address public manager;\n    uint256 public poolBalance;\n    uint256 public profitRatioBps = 8000;\n\n    constructor() { manager = msg.sender; }\n\n    function deposit() external payable { poolBalance += msg.value; }\n}\n```\n\nSecurity notes: lock manager actions behind governance and keep profit sharing fixed upfront."
+        return (
+            "Plan: define capital contribution, profit ratio, and loss allocation rules.\n\n"
+            "```solidity\n"
+            "// SPDX-License-Identifier: MIT\n"
+            "pragma solidity ^0.8.20;\n\n"
+            "contract MudarabahPool {\n"
+            "    address public manager;\n"
+            "    uint256 public poolBalance;\n"
+            "    uint256 public profitRatioBps = 8000;\n\n"
+            "    constructor() { manager = msg.sender; }\n\n"
+            "    function deposit() external payable { poolBalance += msg.value; }\n"
+            "}\n"
+            "```\n\n"
+            "Security notes: lock manager actions behind governance and keep profit sharing fixed upfront."
+        )
 
     if "reentrancy" in lower_prompt or "withdraw" in lower_prompt:
-        return "Plan: fix the withdraw pattern by updating state before external calls and by using a pull-over-push pattern.\n\n```solidity\n// SPDX-License-Identifier: MIT\npragma solidity ^0.8.20;\n\ncontract SafeVault {\n    mapping(address => uint256) public balances;\n\n    function withdraw() external {\n        uint256 amount = balances[msg.sender];\n        require(amount > 0, \"Nothing to withdraw\");\n        balances[msg.sender] = 0;\n        (bool success, ) = payable(msg.sender).call{value: amount}(\"\");\n        require(success, \"Transfer failed\");\n    }\n}\n```\n\nSecurity notes: this is a classic reentrancy risk; always update state before sending ETH."
+        return (
+            "Plan: fix the withdraw pattern by updating state before external calls "
+            "and by using a pull-over-push pattern.\n\n"
+            "```solidity\n"
+            "// SPDX-License-Identifier: MIT\n"
+            "pragma solidity ^0.8.20;\n\n"
+            "contract SafeVault {\n"
+            "    mapping(address => uint256) public balances;\n\n"
+            '    function withdraw() external {\n'
+            "        uint256 amount = balances[msg.sender];\n"
+            '        require(amount > 0, "Nothing to withdraw");\n'
+            "        balances[msg.sender] = 0;\n"
+            '        (bool success, ) = payable(msg.sender).call{value: amount}("");\n'
+            '        require(success, "Transfer failed");\n'
+            "    }\n"
+            "}\n"
+            "```\n\n"
+            "Security notes: this is a classic reentrancy risk; always update state before sending ETH."
+        )
 
-    return "Plan: keep the contract compliant by defining the asset, risk-sharing, and security assumptions before implementing logic.\n\n```solidity\n// SPDX-License-Identifier: MIT\npragma solidity ^0.8.20;\n\ncontract Web3CodersDemo {\n    uint256 public value;\n    event ValueUpdated(uint256 oldValue, uint256 newValue);\n\n    function setValue(uint256 newValue) external {\n        uint256 oldValue = value;\n        value = newValue;\n        emit ValueUpdated(oldValue, newValue);\n    }\n}\n```\n\nThe Hugging Face quota is currently exhausted, so the app is running in graceful fallback mode until the service is available again."
+    return (
+        "Plan: keep the contract compliant by defining the asset, risk-sharing, "
+        "and security assumptions before implementing logic.\n\n"
+        "```solidity\n"
+        "// SPDX-License-Identifier: MIT\n"
+        "pragma solidity ^0.8.20;\n\n"
+        "contract Web3CodersDemo {\n"
+        "    uint256 public value;\n"
+        "    event ValueUpdated(uint256 oldValue, uint256 newValue);\n\n"
+        "    function setValue(uint256 newValue) external {\n"
+        "        uint256 oldValue = value;\n"
+        "        value = newValue;\n"
+        "        emit ValueUpdated(oldValue, newValue);\n"
+        "    }\n"
+        "}\n"
+        "```\n\n"
+        "The Hugging Face quota is currently exhausted, so the app is running in "
+        "graceful fallback mode until the service is available again."
+    )
 
 
 async def stream_chat(messages: list[dict], system_prompt: str) -> AsyncGenerator[str, None]:
