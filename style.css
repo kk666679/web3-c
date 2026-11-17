@@ -1,48 +1,79 @@
-:root {
-  /* Glass Base */
-  --glass-bg: rgba(255, 255, 255, 0.04);
-  --glass-border: rgba(255, 255, 255, 0.08);
-  --glass-shadow: rgba(0, 0, 0, 0.6);
-  --glass-highlight: rgba(255, 255, 255, 0.05);
-  --glass-blur: 24px;
+/* ==========================================================================
+   Web3Coders · Glass Theme (2026)
+   --------------------------------------------------------------------------
+   Drop-in replacement for the original stylesheet.
 
-  /* Accent – Cool Blue‑Violet → Cyan */
-  --accent-start: #6C5CE7;
-  --accent-mid: #A29BFE;
-  --accent-end: #00CEC9;
-  --accent-gradient: linear-gradient(135deg, var(--accent-start), var(--accent-mid), var(--accent-end));
-  --accent-glow: rgba(108, 92, 231, 0.15);
-  --accent-soft: rgba(108, 92, 231, 0.08);
+   Changes vs. previous version:
+   - color-scheme: dark on :root
+   - :focus-visible states on all interactive controls
+   - :disabled states on buttons and prompt chips
+   - Firefox scrollbar support (scrollbar-width / scrollbar-color)
+   - @supports fallback when backdrop-filter is unsupported
+   - prefers-reduced-motion block that neutralizes all motion
+   - consolidated .markdown, .streaming, .scrollable, .chat-panel,
+     .dashboard-iframe (previously inline in the HTML)
+   - .btn-glass-accent now has cursor / padding / transition (was missing,
+     which made .btn-glass-accent buttons render as unstyled clickable divs)
+   - .stagger-children extended to 20 children
+   - removed the redundant --ease-bounce alias (was identical to spring;
+     kept below as a backwards-compatible alias)
+   ========================================================================== */
+
+/* ==========================================================================
+   1. DESIGN TOKENS
+   ========================================================================== */
+:root {
+  color-scheme: dark;
+
+  /* Glass Base */
+  --glass-bg:          rgba(255, 255, 255, 0.04);
+  --glass-border:      rgba(255, 255, 255, 0.08);
+  --glass-shadow:      rgba(0, 0, 0, 0.6);
+  --glass-highlight:   rgba(255, 255, 255, 0.05);
+  --glass-blur:        24px;
+
+  /* Accent — Cool Blue-Violet → Cyan */
+  --accent-start:      #6C5CE7;
+  --accent-mid:        #A29BFE;
+  --accent-end:        #00CEC9;
+  --accent-gradient:   linear-gradient(135deg, var(--accent-start), var(--accent-mid), var(--accent-end));
+  --accent-glow:       rgba(108, 92, 231, 0.15);
+  --accent-soft:       rgba(108, 92, 231, 0.08);
 
   /* Text */
-  --text-primary: #f1f5f9;
-  --text-secondary: #94a3b8;
-  --text-muted: #64748b;
+  --text-primary:      #f1f5f9;
+  --text-secondary:    #94a3b8;
+  --text-muted:        #64748b;
 
   /* Backgrounds */
-  --bg-base: #0a0a0a;
-  --bg-surface: #111111;
-  --bg-elevated: #1a1a1a;
+  --bg-base:           #0a0a0a;
+  --bg-surface:        #111111;
+  --bg-elevated:       #1a1a1a;
 
   /* Radii */
-  --radius-sm: 0.5rem;
-  --radius-md: 0.75rem;
-  --radius-lg: 1rem;
-  --radius-xl: 1.5rem;
-  --radius-full: 9999px;
+  --radius-sm:         0.5rem;
+  --radius-md:         0.75rem;
+  --radius-lg:         1rem;
+  --radius-xl:         1.5rem;
+  --radius-full:       9999px;
 
-  /* Easing (spring-like) */
-  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
-  --ease-smooth: cubic-bezier(0.4, 0, 0.2, 1);
-  --ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+  /* Easing */
+  --ease-spring:       cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-smooth:       cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-bounce:       var(--ease-spring); /* backward-compat alias */
 
   /* Durations */
-  --duration-fast: 150ms;
-  --duration-base: 300ms;
-  --duration-slow: 500ms;
+  --duration-fast:     150ms;
+  --duration-base:     300ms;
+  --duration-slow:     500ms;
+
+  /* Focus ring */
+  --focus-ring:        0 0 0 2px var(--bg-base), 0 0 0 4px rgba(162, 155, 254, 0.7);
 }
 
-/* ---------- Reset & Base ---------- */
+/* ==========================================================================
+   2. RESET & BASE
+   ========================================================================== */
 *,
 *::before,
 *::after {
@@ -55,6 +86,7 @@ html {
   font-size: 16px;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  -webkit-tap-highlight-color: transparent;
 }
 
 body {
@@ -66,7 +98,28 @@ body {
   overflow-x: hidden;
 }
 
-/* ---------- Scrollbar ---------- */
+img,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+/* ==========================================================================
+   3. SCROLLBARS (WebKit + Firefox)
+   ========================================================================== */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.12) transparent;
+}
+
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -83,7 +136,17 @@ body {
   background: rgba(255, 255, 255, 0.2);
 }
 
-/* ---------- Glassmorphism Base ---------- */
+/* Legacy alias kept for the chat panel */
+.scrollable::-webkit-scrollbar { width: 6px; }
+.scrollable::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.12);
+  border-radius: 9999px;
+}
+.scrollable::-webkit-scrollbar-track { background: transparent; }
+
+/* ==========================================================================
+   4. GLASS BASE & VARIANTS
+   ========================================================================== */
 .glass {
   background: var(--glass-bg);
   backdrop-filter: blur(var(--glass-blur));
@@ -93,7 +156,6 @@ body {
   border-radius: var(--radius-lg);
 }
 
-/* Glass Variants */
 .glass-light {
   background: rgba(255, 255, 255, 0.06);
   backdrop-filter: blur(16px);
@@ -125,7 +187,10 @@ body {
   border: 1px solid rgba(255, 255, 255, 0.06);
   border-radius: var(--radius-md);
   box-shadow: 0 2px 16px rgba(0, 0, 0, 0.3);
-  transition: all var(--duration-base) var(--ease-smooth);
+  transition: background var(--duration-base) var(--ease-smooth),
+              border-color var(--duration-base) var(--ease-smooth),
+              box-shadow var(--duration-base) var(--ease-smooth),
+              transform var(--duration-base) var(--ease-smooth);
 }
 
 .glass-card:hover {
@@ -135,7 +200,32 @@ body {
   transform: translateY(-2px);
 }
 
-/* ---------- Background Gradients (Animated Mesh) ---------- */
+/* Fallback when backdrop-filter is unsupported */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass,
+  .glass-light,
+  .glass-dark,
+  .glass-accent,
+  .glass-card,
+  .chat-bubble-glass,
+  .sidebar-glass,
+  .header-glass,
+  .dropdown-glass,
+  .prompt-input-glass,
+  .code-block-glass,
+  .preview-frame-glass,
+  .btn-glass {
+    background: rgba(12, 12, 12, 0.94);
+  }
+  .glass-accent,
+  .chat-bubble-glass.user {
+    background: rgba(108, 92, 231, 0.14);
+  }
+}
+
+/* ==========================================================================
+   5. BACKGROUND GRADIENTS
+   ========================================================================== */
 .bg-gradient-dark {
   background:
     radial-gradient(ellipse at 20% 50%, rgba(108, 92, 231, 0.08) 0%, transparent 60%),
@@ -156,17 +246,10 @@ body {
     var(--bg-base);
 }
 
-/* Animated gradient mesh (2026 trend) */
 @keyframes gradientShift {
-  0% {
-    background-position: 0% 50%;
-  }
-  50% {
-    background-position: 100% 50%;
-  }
-  100% {
-    background-position: 0% 50%;
-  }
+  0%   { background-position:   0% 50%; }
+  50%  { background-position: 100% 50%; }
+  100% { background-position:   0% 50%; }
 }
 
 .animate-gradient-mesh {
@@ -175,7 +258,9 @@ body {
   animation: gradientShift 12s ease-in-out infinite;
 }
 
-/* ---------- Glow Effects ---------- */
+/* ==========================================================================
+   6. GLOW EFFECTS
+   ========================================================================== */
 .glow-accent {
   box-shadow:
     0 0 40px var(--accent-glow),
@@ -193,23 +278,33 @@ body {
     inset 0 0 60px rgba(108, 92, 231, 0.03);
 }
 
-/* ---------- Text Styles ---------- */
+/* ==========================================================================
+   7. TEXT STYLES
+   ========================================================================== */
 .text-gradient {
   background: var(--accent-gradient);
   -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
   background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
 }
 
 .text-gradient-white {
   background: linear-gradient(135deg, #f1f5f9, #94a3b8);
   -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
   background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
 }
 
-/* ---------- Buttons ---------- */
-.btn-glass {
+/* ==========================================================================
+   8. BUTTONS
+   Shared base for all three variants so .btn-glass-accent used alone
+   (e.g. class="btn-glass-accent btn-icon") is still fully styled.
+   ========================================================================== */
+.btn-glass,
+.btn-glass-primary,
+.btn-glass-accent {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -217,6 +312,7 @@ body {
   padding: 0.6rem 1.4rem;
   font-size: 0.875rem;
   font-weight: 500;
+  line-height: 1.2;
   color: var(--text-primary);
   background: var(--glass-bg);
   backdrop-filter: blur(12px);
@@ -224,70 +320,106 @@ body {
   border: 1px solid var(--glass-border);
   border-radius: var(--radius-full);
   cursor: pointer;
-  transition: all var(--duration-base) var(--ease-spring);
   user-select: none;
   position: relative;
   overflow: hidden;
+  transition: background var(--duration-base) var(--ease-spring),
+              border-color var(--duration-base) var(--ease-spring),
+              box-shadow var(--duration-base) var(--ease-spring),
+              transform var(--duration-base) var(--ease-spring);
 }
 
-.btn-glass::before {
+/* Shared hover highlight overlay */
+.btn-glass::before,
+.btn-glass-primary::before {
   content: '';
   position: absolute;
   inset: 0;
   background: var(--glass-highlight);
   opacity: 0;
   transition: opacity var(--duration-fast) var(--ease-smooth);
+  pointer-events: none;
 }
 
-.btn-glass:hover {
+.btn-glass:hover,
+.btn-glass-primary:hover {
   background: rgba(255, 255, 255, 0.08);
   border-color: rgba(255, 255, 255, 0.15);
   transform: translateY(-2px);
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
 }
-.btn-glass:hover::before {
+.btn-glass:hover::before,
+.btn-glass-primary:hover::before {
   opacity: 1;
 }
-.btn-glass:active {
+
+.btn-glass:active,
+.btn-glass-primary:active,
+.btn-glass-accent:active {
   transform: scale(0.95);
 }
 
+/* Primary (accent-tinted) */
 .btn-glass-primary {
   background: var(--accent-soft);
   border-color: rgba(108, 92, 231, 0.2);
   color: var(--accent-mid);
 }
-
 .btn-glass-primary:hover {
   background: rgba(108, 92, 231, 0.18);
   border-color: rgba(108, 92, 231, 0.3);
   box-shadow: 0 8px 32px var(--accent-glow);
 }
 
+/* Accent (gradient) — note: full base styles now inherited above */
 .btn-glass-accent {
   background: var(--accent-gradient);
   border: none;
   color: #0a0a0a;
   font-weight: 600;
 }
-
 .btn-glass-accent:hover {
   transform: translateY(-2px) scale(1.02);
   box-shadow: 0 12px 40px var(--accent-glow);
 }
 
-.btn-glass-accent:active {
-  transform: scale(0.95);
+/* Disabled state (shared) */
+.btn-glass:disabled,
+.btn-glass-primary:disabled,
+.btn-glass-accent:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+.btn-glass:disabled::before,
+.btn-glass-primary:disabled::before {
+  display: none;
 }
 
+/* Focus ring */
+.btn-glass:focus-visible,
+.btn-glass-primary:focus-visible,
+.btn-glass-accent:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+/* Icon button modifier */
 .btn-icon {
   width: 2.5rem;
   height: 2.5rem;
   padding: 0;
   border-radius: var(--radius-full);
 }
+.btn-icon.sm {
+  width: 2rem;
+  height: 2rem;
+}
 
-/* ---------- Inputs ---------- */
+/* ==========================================================================
+   9. INPUTS
+   ========================================================================== */
 .input-glass {
   width: 100%;
   padding: 0.75rem 1rem;
@@ -300,11 +432,17 @@ body {
   border: 1px solid var(--glass-border);
   border-radius: var(--radius-md);
   outline: none;
-  transition: all var(--duration-fast) var(--ease-smooth);
+  transition: border-color var(--duration-fast) var(--ease-smooth),
+              background var(--duration-fast) var(--ease-smooth),
+              box-shadow var(--duration-fast) var(--ease-smooth);
 }
 
 .input-glass::placeholder {
   color: var(--text-muted);
+}
+
+.input-glass:hover {
+  border-color: rgba(255, 255, 255, 0.12);
 }
 
 .input-glass:focus {
@@ -313,11 +451,9 @@ body {
   box-shadow: 0 0 0 4px rgba(108, 92, 231, 0.04);
 }
 
-.input-glass:hover {
-  border-color: rgba(255, 255, 255, 0.12);
-}
-
-/* ---------- Code Blocks ---------- */
+/* ==========================================================================
+   10. CODE BLOCKS
+   ========================================================================== */
 .code-block-glass {
   background: rgba(0, 0, 0, 0.6);
   backdrop-filter: blur(8px);
@@ -325,12 +461,27 @@ body {
   border: 1px solid rgba(255, 255, 255, 0.06);
   border-radius: var(--radius-md);
   padding: 1.25rem;
-  font-family: 'JetBrains Mono', 'Fira Code', monospace;
+  font-family: 'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 0.85rem;
   line-height: 1.6;
   color: #e2e8f0;
   overflow-x: auto;
   position: relative;
+}
+
+.code-block-glass pre {
+  margin: 0;
+  font: inherit;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.code-block-glass code {
+  font: inherit;
+  background: none;
+  padding: 0;
+  border: 0;
+  color: inherit;
 }
 
 .code-block-glass .copy-btn {
@@ -340,123 +491,188 @@ body {
   padding: 0.2rem 0.6rem;
   font-size: 0.7rem;
   font-weight: 500;
+  font-family: inherit;
   color: var(--text-muted);
   background: rgba(255, 255, 255, 0.06);
   border: 1px solid rgba(255, 255, 255, 0.06);
   border-radius: var(--radius-sm);
   cursor: pointer;
-  transition: all var(--duration-fast) var(--ease-smooth);
+  transition: background var(--duration-fast) var(--ease-smooth),
+              color var(--duration-fast) var(--ease-smooth),
+              border-color var(--duration-fast) var(--ease-smooth);
 }
 .code-block-glass .copy-btn:hover {
   background: rgba(255, 255, 255, 0.1);
   color: var(--text-primary);
+  border-color: rgba(255, 255, 255, 0.12);
+}
+.code-block-glass .copy-btn:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
 }
 
-/* ---------- Animations (Framer Motion inspired) ---------- */
+/* ==========================================================================
+   11. MARKDOWN (consolidated from the HTML's inline <style>)
+   ========================================================================== */
+.markdown p {
+  margin: 0.4rem 0;
+}
+.markdown p:first-child { margin-top: 0; }
+.markdown p:last-child  { margin-bottom: 0; }
 
+.markdown strong { color: #fff; font-weight: 600; }
+.markdown em     { color: #e2e8f0; }
+
+.markdown a {
+  color: var(--accent-mid);
+  text-decoration: underline;
+  text-decoration-color: rgba(162, 155, 254, 0.4);
+  text-underline-offset: 2px;
+}
+.markdown a:hover {
+  text-decoration-color: var(--accent-mid);
+}
+
+.markdown pre {
+  margin: 0.5rem 0;
+  padding: 1rem;
+  border-radius: 0.5rem;
+  background: rgba(0, 0, 0, 0.6);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  overflow-x: auto;
+}
+.markdown pre code {
+  display: block;
+  padding: 0;
+  background: none;
+  border: 0;
+  font-size: 0.82rem;
+  line-height: 1.6;
+}
+
+.markdown code:not(pre code) {
+  background: rgba(255, 255, 255, 0.08);
+  padding: 0.1rem 0.35rem;
+  border-radius: 0.25rem;
+  font-size: 0.85em;
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.markdown ul,
+.markdown ol {
+  padding-left: 1.25rem;
+  margin: 0.4rem 0;
+}
+.markdown li { margin: 0.15rem 0; }
+
+.markdown h1,
+.markdown h2,
+.markdown h3,
+.markdown h4,
+.markdown h5,
+.markdown h6 {
+  margin: 0.75rem 0 0.4rem;
+  color: #fff;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.markdown h1 { font-size: 1.25rem; }
+.markdown h2 { font-size: 1.1rem; }
+.markdown h3 { font-size: 1rem; }
+.markdown h4,
+.markdown h5,
+.markdown h6 { font-size: 0.95rem; }
+
+.markdown blockquote {
+  margin: 0.5rem 0;
+  padding: 0.4rem 0.85rem;
+  border-left: 2px solid rgba(162, 155, 254, 0.5);
+  background: rgba(108, 92, 231, 0.05);
+  border-radius: 0 0.35rem 0.35rem 0;
+  color: #c9d1d9;
+}
+
+.markdown hr {
+  border: 0;
+  height: 1px;
+  margin: 0.75rem 0;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.markdown table {
+  border-collapse: collapse;
+  margin: 0.5rem 0;
+  font-size: 0.85rem;
+}
+.markdown th,
+.markdown td {
+  padding: 0.35rem 0.6rem;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+.markdown th { background: rgba(255, 255, 255, 0.03); font-weight: 600; }
+
+/* ==========================================================================
+   12. ANIMATIONS
+   ========================================================================== */
 @keyframes fadeIn {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
+  from { opacity: 0; }
+  to   { opacity: 1; }
 }
 .animate-fade-in {
-  animation: fadeIn var(--duration-base) var(--ease-smooth) forwards;
+  animation: fadeIn var(--duration-base) var(--ease-smooth) both;
 }
 
 @keyframes fadeInUp {
-  from {
-    opacity: 0;
-    transform: translateY(16px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: translateY(0); }
 }
 .animate-fade-in-up {
-  animation: fadeInUp var(--duration-slow) var(--ease-spring) forwards;
+  animation: fadeInUp var(--duration-slow) var(--ease-spring) both;
 }
 
 @keyframes fadeInDown {
-  from {
-    opacity: 0;
-    transform: translateY(-16px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+  from { opacity: 0; transform: translateY(-16px); }
+  to   { opacity: 1; transform: translateY(0); }
 }
 .animate-fade-in-down {
-  animation: fadeInDown var(--duration-slow) var(--ease-spring) forwards;
+  animation: fadeInDown var(--duration-slow) var(--ease-spring) both;
 }
 
 @keyframes slideIn {
-  from {
-    opacity: 0;
-    transform: translateX(-20px);
-  }
-  to {
-    opacity: 1;
-    transform: translateX(0);
-  }
+  from { opacity: 0; transform: translateX(-20px); }
+  to   { opacity: 1; transform: translateX(0); }
 }
 .animate-slide-in {
-  animation: slideIn var(--duration-slow) var(--ease-spring) forwards;
+  animation: slideIn var(--duration-slow) var(--ease-spring) both;
 }
 
 @keyframes slideInRight {
-  from {
-    opacity: 0;
-    transform: translateX(20px);
-  }
-  to {
-    opacity: 1;
-    transform: translateX(0);
-  }
+  from { opacity: 0; transform: translateX(20px); }
+  to   { opacity: 1; transform: translateX(0); }
 }
 .animate-slide-in-right {
-  animation: slideInRight var(--duration-slow) var(--ease-spring) forwards;
+  animation: slideInRight var(--duration-slow) var(--ease-spring) both;
 }
 
 @keyframes scaleIn {
-  from {
-    opacity: 0;
-    transform: scale(0.92);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1);
-  }
+  from { opacity: 0; transform: scale(0.92); }
+  to   { opacity: 1; transform: scale(1); }
 }
 .animate-scale-in {
-  animation: scaleIn var(--duration-base) var(--ease-spring) forwards;
+  animation: scaleIn var(--duration-base) var(--ease-spring) both;
 }
 
 @keyframes pulseGlow {
-  0%,
-  100% {
-    box-shadow: 0 0 20px var(--accent-glow);
-  }
-  50% {
-    box-shadow: 0 0 40px rgba(108, 92, 231, 0.2);
-  }
+  0%, 100% { box-shadow: 0 0 20px var(--accent-glow); }
+  50%      { box-shadow: 0 0 40px rgba(108, 92, 231, 0.2); }
 }
 .animate-pulse-glow {
   animation: pulseGlow 2.5s ease-in-out infinite;
 }
 
-/* Shimmer (light streak) */
 @keyframes shimmer {
-  0% {
-    background-position: -200% center;
-  }
-  100% {
-    background-position: 200% center;
-  }
+  0%   { background-position: -200% center; }
+  100% { background-position:  200% center; }
 }
 .animate-shimmer {
   background: linear-gradient(
@@ -472,83 +688,74 @@ body {
 }
 
 @keyframes float {
-  0%,
-  100% {
-    transform: translateY(0px);
-  }
-  50% {
-    transform: translateY(-6px);
-  }
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-6px); }
 }
 .animate-float {
   animation: float 3s ease-in-out infinite;
 }
 
 @keyframes floatSlow {
-  0%,
-  100% {
-    transform: translateY(0px);
-  }
-  50% {
-    transform: translateY(-10px);
-  }
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-10px); }
 }
 .animate-float-slow {
   animation: floatSlow 5s ease-in-out infinite;
 }
 
 @keyframes spinSlow {
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(360deg);
-  }
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
 }
 .animate-spin-slow {
   animation: spinSlow 4s linear infinite;
 }
 
-/* ---------- Stagger Children ---------- */
-.stagger-children>* {
+/* Streaming cursor (used by the chat renderer) */
+@keyframes blink {
+  50% { opacity: 0; }
+}
+.streaming::after {
+  content: '|';
+  margin-left: 2px;
+  color: var(--accent-mid);
+  animation: blink 1s steps(2) infinite;
+}
+
+/* ==========================================================================
+   13. STAGGER CHILDREN (extended to 20)
+   ========================================================================== */
+.stagger-children > * {
   opacity: 0;
   animation: fadeInUp var(--duration-slow) var(--ease-spring) forwards;
 }
-.stagger-children>*:nth-child(1) {
-  animation-delay: 0.05s;
-}
-.stagger-children>*:nth-child(2) {
-  animation-delay: 0.10s;
-}
-.stagger-children>*:nth-child(3) {
-  animation-delay: 0.15s;
-}
-.stagger-children>*:nth-child(4) {
-  animation-delay: 0.20s;
-}
-.stagger-children>*:nth-child(5) {
-  animation-delay: 0.25s;
-}
-.stagger-children>*:nth-child(6) {
-  animation-delay: 0.30s;
-}
-.stagger-children>*:nth-child(7) {
-  animation-delay: 0.35s;
-}
-.stagger-children>*:nth-child(8) {
-  animation-delay: 0.40s;
-}
-.stagger-children>*:nth-child(9) {
-  animation-delay: 0.45s;
-}
-.stagger-children>*:nth-child(10) {
-  animation-delay: 0.50s;
-}
+.stagger-children > *:nth-child(1)  { animation-delay: 0.05s; }
+.stagger-children > *:nth-child(2)  { animation-delay: 0.10s; }
+.stagger-children > *:nth-child(3)  { animation-delay: 0.15s; }
+.stagger-children > *:nth-child(4)  { animation-delay: 0.20s; }
+.stagger-children > *:nth-child(5)  { animation-delay: 0.25s; }
+.stagger-children > *:nth-child(6)  { animation-delay: 0.30s; }
+.stagger-children > *:nth-child(7)  { animation-delay: 0.35s; }
+.stagger-children > *:nth-child(8)  { animation-delay: 0.40s; }
+.stagger-children > *:nth-child(9)  { animation-delay: 0.45s; }
+.stagger-children > *:nth-child(10) { animation-delay: 0.50s; }
+.stagger-children > *:nth-child(11) { animation-delay: 0.55s; }
+.stagger-children > *:nth-child(12) { animation-delay: 0.60s; }
+.stagger-children > *:nth-child(13) { animation-delay: 0.65s; }
+.stagger-children > *:nth-child(14) { animation-delay: 0.70s; }
+.stagger-children > *:nth-child(15) { animation-delay: 0.75s; }
+.stagger-children > *:nth-child(16) { animation-delay: 0.80s; }
+.stagger-children > *:nth-child(17) { animation-delay: 0.85s; }
+.stagger-children > *:nth-child(18) { animation-delay: 0.90s; }
+.stagger-children > *:nth-child(19) { animation-delay: 0.95s; }
+.stagger-children > *:nth-child(20) { animation-delay: 1.00s; }
 
-/* ---------- Utility Animation Classes ---------- */
+/* ==========================================================================
+   14. UTILITY ANIMATIONS
+   ========================================================================== */
 .hover-lift {
   transition: transform var(--duration-base) var(--ease-spring),
-    box-shadow var(--duration-base) var(--ease-smooth);
+              box-shadow var(--duration-base) var(--ease-smooth);
 }
 .hover-lift:hover {
   transform: translateY(-4px);
@@ -565,16 +772,14 @@ body {
 .hover-scale {
   transition: transform var(--duration-fast) var(--ease-spring);
 }
-.hover-scale:hover {
-  transform: scale(1.04);
-}
-.hover-scale:active {
-  transform: scale(0.96);
-}
+.hover-scale:hover  { transform: scale(1.04); }
+.hover-scale:active { transform: scale(0.96); }
 
-/* ---------- Glass Components ---------- */
+/* ==========================================================================
+   15. GLASS COMPONENTS
+   ========================================================================== */
 
-/* Chat Bubble */
+/* ---- Chat bubble ---- */
 .chat-bubble-glass {
   background: rgba(255, 255, 255, 0.04);
   backdrop-filter: blur(12px);
@@ -582,14 +787,15 @@ body {
   border: 1px solid rgba(255, 255, 255, 0.06);
   border-radius: var(--radius-lg);
   padding: 1rem;
-  transition: all var(--duration-base) var(--ease-smooth);
+  transition: background var(--duration-base) var(--ease-smooth),
+              border-color var(--duration-base) var(--ease-smooth);
 }
 .chat-bubble-glass.user {
   background: var(--accent-soft);
   border-color: rgba(108, 92, 231, 0.12);
 }
 
-/* Sidebar Glass */
+/* ---- Sidebar ---- */
 .sidebar-glass {
   background: rgba(0, 0, 0, 0.4);
   backdrop-filter: blur(20px);
@@ -597,7 +803,7 @@ body {
   border-right: 1px solid rgba(255, 255, 255, 0.04);
 }
 
-/* Header Glass */
+/* ---- Header ---- */
 .header-glass {
   background: rgba(0, 0, 0, 0.5);
   backdrop-filter: blur(20px);
@@ -605,7 +811,7 @@ body {
   border-bottom: 1px solid rgba(255, 255, 255, 0.04);
 }
 
-/* Dropdown Glass */
+/* ---- Dropdown ---- */
 .dropdown-glass {
   background: rgba(20, 20, 20, 0.85);
   backdrop-filter: blur(24px);
@@ -615,18 +821,26 @@ body {
   box-shadow: 0 16px 64px rgba(0, 0, 0, 0.6);
 }
 .dropdown-glass .dropdown-item {
+  display: flex;
+  align-items: center;
   padding: 0.5rem 1rem;
   color: var(--text-secondary);
-  transition: all var(--duration-fast) var(--ease-smooth);
-  cursor: pointer;
   border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: background var(--duration-fast) var(--ease-smooth),
+              color var(--duration-fast) var(--ease-smooth);
 }
 .dropdown-glass .dropdown-item:hover {
   background: rgba(255, 255, 255, 0.06);
   color: var(--text-primary);
 }
+.dropdown-glass .dropdown-item:focus-visible {
+  outline: none;
+  background: rgba(255, 255, 255, 0.06);
+  box-shadow: var(--focus-ring);
+}
 
-/* Chain of Thought */
+/* ---- Chain of Thought ---- */
 .cot-step-glass {
   border-left: 2px solid rgba(255, 255, 255, 0.06);
   padding-left: 0.75rem;
@@ -658,7 +872,7 @@ body {
   color: var(--text-muted);
 }
 
-/* File Tree */
+/* ---- File tree ---- */
 .file-tree-glass .file-item {
   display: flex;
   align-items: center;
@@ -667,25 +881,36 @@ body {
   border-radius: var(--radius-sm);
   cursor: pointer;
   color: var(--text-secondary);
-  transition: all var(--duration-fast) var(--ease-smooth);
+  user-select: none;
+  transition: background var(--duration-fast) var(--ease-smooth),
+              color var(--duration-fast) var(--ease-smooth);
 }
 .file-tree-glass .file-item:hover {
   background: rgba(255, 255, 255, 0.04);
   color: var(--text-primary);
 }
-.file-tree-glass .file-item.selected {
+.file-tree-glass .file-item.selected,
+.file-tree-glass .file-item.active {
   background: rgba(255, 255, 255, 0.06);
   color: var(--text-primary);
 }
-.file-tree-glass .file-item .folder-chevron {
-  transition: transform var(--duration-fast) var(--ease-smooth);
-  margin-left: auto;
-}
-.file-tree-glass .file-item .folder-chevron.open {
-  transform: rotate(90deg);
+.file-tree-glass .file-item:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
 }
 
-/* Web Preview Frame */
+/* Chevron (both class-based and legacy selectors work) */
+.folder-chevron {
+  transition: transform 0.15s var(--ease-spring);
+}
+.folder-chevron.open {
+  transform: rotate(90deg);
+}
+.file-tree-glass .file-item .folder-chevron {
+  margin-left: auto;
+}
+
+/* ---- Web preview frame ---- */
 .preview-frame-glass {
   background: rgba(0, 0, 0, 0.4);
   backdrop-filter: blur(8px);
@@ -701,7 +926,7 @@ body {
   background: var(--bg-base);
 }
 
-/* Prompt Input */
+/* ---- Prompt input shell ---- */
 .prompt-input-glass {
   display: flex;
   align-items: flex-end;
@@ -712,7 +937,9 @@ body {
   -webkit-backdrop-filter: blur(12px);
   border: 1px solid rgba(255, 255, 255, 0.06);
   border-radius: var(--radius-lg);
-  transition: all var(--duration-fast) var(--ease-smooth);
+  transition: border-color var(--duration-fast) var(--ease-smooth),
+              background var(--duration-fast) var(--ease-smooth),
+              box-shadow var(--duration-fast) var(--ease-smooth);
 }
 .prompt-input-glass:focus-within {
   border-color: rgba(108, 92, 231, 0.2);
@@ -725,6 +952,7 @@ body {
   resize: none;
   outline: none;
   font-size: 0.9rem;
+  line-height: 1.5;
   font-family: inherit;
   color: var(--text-primary);
   background: transparent;
@@ -736,25 +964,40 @@ body {
   color: var(--text-muted);
 }
 
+/* ---- Prompt chip ---- */
 .prompt-chip {
   padding: 0.7rem 1rem;
   border-radius: 0.75rem;
-  background: rgba(255,255,255,0.04);
-  border: 1px solid rgba(255,255,255,0.06);
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.06);
   color: #cbd5e1;
   font-size: 0.8rem;
   text-align: left;
   cursor: pointer;
-  transition: all .2s;
+  transition: background 0.2s var(--ease-smooth),
+              border-color 0.2s var(--ease-smooth),
+              color 0.2s var(--ease-smooth),
+              transform 0.15s var(--ease-spring);
 }
-
 .prompt-chip:hover {
-  background: rgba(108,92,231,0.1);
-  border-color: rgba(108,92,231,0.25);
+  background: rgba(108, 92, 231, 0.1);
+  border-color: rgba(108, 92, 231, 0.25);
   color: #fff;
 }
+.prompt-chip:active {
+  transform: scale(0.97);
+}
+.prompt-chip:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+.prompt-chip:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  pointer-events: none;
+}
 
-/* Badge / Tag */
+/* ---- Badge / tag ---- */
 .badge-glass {
   display: inline-flex;
   align-items: center;
@@ -775,7 +1018,7 @@ body {
   color: var(--accent-mid);
 }
 
-/* Divider */
+/* ---- Divider ---- */
 .divider-glass {
   height: 1px;
   background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.06), transparent);
@@ -783,7 +1026,7 @@ body {
   margin: 0.5rem 0;
 }
 
-/* Tooltip */
+/* ---- Tooltip ---- */
 .tooltip-glass {
   position: relative;
 }
@@ -803,14 +1046,15 @@ body {
   white-space: nowrap;
   opacity: 0;
   pointer-events: none;
-  transition: all var(--duration-fast) var(--ease-smooth);
+  transition: opacity var(--duration-fast) var(--ease-smooth),
+              transform var(--duration-fast) var(--ease-smooth);
 }
 .tooltip-glass:hover .tooltip-text {
   opacity: 1;
   transform: translateX(-50%) scale(1);
 }
 
-/* Loading Spinner */
+/* ---- Loading spinner ---- */
 .spinner-glass {
   width: 2rem;
   height: 2rem;
@@ -820,7 +1064,31 @@ body {
   animation: spinSlow 0.8s linear infinite;
 }
 
-/* ---------- Responsive ---------- */
+/* ==========================================================================
+   16. CHAT PANEL & IFRAME (consolidated from the HTML's inline <style>)
+   ========================================================================== */
+.chat-panel {
+  max-width: 1400px;
+  width: 100%;
+  height: 90vh;
+  border-radius: var(--radius-xl);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.dashboard-iframe {
+  width: 100%;
+  height: 520px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: var(--bg-base);
+  transition: height var(--duration-base) var(--ease-smooth);
+}
+
+/* ==========================================================================
+   17. RESPONSIVE
+   ========================================================================== */
 @media (max-width: 768px) {
   :root {
     --glass-blur: 16px;
@@ -838,28 +1106,89 @@ body {
     font-size: 0.75rem;
     padding: 0.75rem;
   }
-  .btn-glass {
+  .btn-glass,
+  .btn-glass-primary,
+  .btn-glass-accent {
     padding: 0.5rem 1rem;
     font-size: 0.8rem;
   }
+
+  /* Chat panel turns edge-to-edge on mobile */
+  .chat-panel {
+    height: 95vh;
+    border-radius: 0;
+  }
+  .sidebar {
+    display: none;
+  }
+  .dashboard-iframe {
+    height: 400px;
+  }
 }
 
-/* ---------- Utilities ---------- */
-.relative {
-  position: relative;
+/* ==========================================================================
+   18. REDUCED MOTION
+   ========================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .animate-shimmer,
+  .animate-gradient-mesh,
+  .animate-float,
+  .animate-float-slow,
+  .animate-pulse-glow,
+  .animate-spin-slow,
+  .spinner-glass {
+    animation: none !important;
+  }
+
+  .glass-card:hover,
+  .btn-glass:hover,
+  .btn-glass-primary:hover,
+  .btn-glass-accent:hover,
+  .btn-glass:active,
+  .btn-glass-primary:active,
+  .btn-glass-accent:active,
+  .hover-lift:hover,
+  .hover-scale:hover,
+  .hover-scale:active,
+  .prompt-chip:active {
+    transform: none !important;
+  }
+
+  .streaming::after {
+    animation: none;
+    opacity: 0.6;
+  }
 }
-.overflow-hidden {
+
+/* ==========================================================================
+   19. UTILITIES
+   ========================================================================== */
+.relative        { position: relative; }
+.overflow-hidden { overflow: hidden; }
+.select-none     { user-select: none; }
+
+.transition-all  { transition: all var(--duration-base) var(--ease-smooth); }
+.transition-fast { transition: all var(--duration-fast) var(--ease-smooth); }
+.transition-slow { transition: all var(--duration-slow) var(--ease-smooth); }
+
+/* Visually hidden but available to assistive tech */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
   overflow: hidden;
-}
-.select-none {
-  user-select: none;
-}
-.transition-all {
-  transition: all var(--duration-base) var(--ease-smooth);
-}
-.transition-fast {
-  transition: all var(--duration-fast) var(--ease-smooth);
-}
-.transition-slow {
-  transition: all var(--duration-slow) var(--ease-smooth);
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }

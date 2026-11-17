@@ -1,828 +1,2000 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Web3 Coders · Glass Chat</title>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Web3Coders · Studio</title>
 
-  <!-- Tailwind CSS via CDN (for layout utilities only) -->
-  <script src="https://cdn.tailwindcss.com">
-  </script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 
-  <!-- Custom Glassmorphism Theme (2026) -->
-  <link rel="stylesheet" href="style.css" />
+<script src="https://unpkg.com/lucide@latest"></script>
+<script src="https://cdn.jsdelivr.net/npm/marked@12/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3/dist/purify.min.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/highlight.min.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/languages/solidity.min.js"></script>
 
-  <!-- Lucide Icons -->
-  <script src="https://unpkg.com/lucide@latest">
-  </script>
+<style>
+:root{
+  --bg:#000;
+  --panel:#080808;
+  --panel-2:#0c0c0c;
+  --panel-3:#111;
+  --border:rgba(255,255,255,.07);
+  --border-strong:rgba(255,255,255,.13);
+  --text:#ededed;
+  --muted:#9b9b9b;
+  --dim:#6b6b6b;
+  --accent:#a78bfa;
+  --accent-2:#7c6cff;
+  --green:#34d399;
+  --amber:#fbbf24;
+  --red:#f87171;
+  --mono:'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+}
 
-  <!-- Markdown + syntax highlighting + HTML sanitization -->
-  <script src="https://cdn.jsdelivr.net/npm/marked@12/marked.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/dompurify@3/dist/purify.min.js"></script>
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/styles/atom-one-dark.min.css">
-  <script src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/highlight.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/languages/solidity.min.js"></script>
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0;background:var(--bg);color:var(--text);
+  font-family:'Inter',system-ui,-apple-system,BlinkMacSystemFont,sans-serif;
+  font-size:13px;line-height:1.55;overflow:hidden;
+  -webkit-font-smoothing:antialiased;
+  background-image:radial-gradient(900px 480px at 50% -12%, rgba(124,108,255,.10), transparent 62%);
+}
+button{font:inherit;color:inherit}
+svg.lucide{width:14px;height:14px;stroke-width:1.75;flex:none}
+.spacer{flex:1}
 
-  <!-- Font Inter -->
-  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz@14..32&display=swap" rel="stylesheet" />
+/* ============ SHELL ============ */
+.app{height:100vh;display:flex;flex-direction:column;overflow:hidden}
 
-  <style>
-    /* Additional fine-tuning for the new theme */
-    body {
-      background: #0a0a0a;
-      margin: 0;
-      padding: 1rem;
-      height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
+/* ============ TOPBAR ============ */
+.topbar{
+  height:52px;flex:none;display:flex;align-items:center;gap:8px;
+  padding:0 10px;border-bottom:1px solid var(--border);
+  background:rgba(8,8,8,.78);backdrop-filter:blur(14px);
+  position:relative;z-index:30;
+}
+.brand{display:flex;align-items:center;gap:8px;padding-left:2px}
+.logo{
+  width:24px;height:24px;border-radius:7px;
+  background:linear-gradient(135deg,#a78bfa,#22d3ee);
+  display:grid;place-items:center;color:#000;font-weight:800;font-size:11px;
+  box-shadow:0 0 0 1px rgba(255,255,255,.10), 0 6px 18px rgba(124,108,255,.35);
+}
+.brand-name{font-weight:600;letter-spacing:-.01em;font-size:13.5px}
+.brand-name span{color:var(--muted);font-weight:500}
+.tag{
+  font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);
+  border:1px solid var(--border);padding:2px 6px;border-radius:6px;background:#0f0f0f;
+}
+.tag.sm{font-size:9.5px;padding:1px 5px;border-radius:5px;font-family:var(--mono);letter-spacing:.04em;text-transform:none}
+.sep-v{width:1px;height:20px;background:var(--border);margin:0 4px}
 
-    .markdown pre { margin: 0.5rem 0; }
-    .markdown pre code { display: block; padding: 1rem; border-radius: 0.5rem; background: rgba(0,0,0,0.6); font-size: 0.82rem; }
-    .markdown code:not(pre code) { background: rgba(255,255,255,0.08); padding: 0.1rem 0.35rem; border-radius: 0.25rem; font-size: 0.85em; }
-    .markdown p { margin: 0.4rem 0; }
-    .markdown ul, .markdown ol { padding-left: 1.25rem; margin: 0.4rem 0; }
-    .markdown h1, .markdown h2, .markdown h3 { margin: 0.75rem 0 0.4rem; color: #fff; font-weight: 600; }
-    .markdown a { color: #A29BFE; }
-    .streaming::after { content: '|'; animation: blink 1s steps(2) infinite; color: #A29BFE; margin-left: 2px; }
-    @keyframes blink { 50% { opacity: 0; } }
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  height:30px;padding:0 10px;border-radius:8px;
+  border:1px solid var(--border);background:#111;color:var(--text);
+  font-size:12.5px;font-weight:500;cursor:pointer;white-space:nowrap;
+  transition:background .15s, border-color .15s, color .15s;
+}
+.btn:hover{background:#181818;border-color:var(--border-strong)}
+.btn.primary{background:#fff;color:#000;border-color:#fff}
+.btn.primary:hover{background:#e4e4e4}
+.btn.ghost{background:transparent;border-color:transparent;color:var(--muted)}
+.btn.ghost:hover{background:#141414;color:var(--text);border-color:var(--border)}
+.btn.icon{width:30px;padding:0}
+.btn.icon.sm{width:26px;height:26px;border-radius:7px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
 
-    .chat-panel {
-      max-width: 1400px;
-      width: 100%;
-      height: 90vh;
-      border-radius: 1.5rem;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-    }
+.project{gap:6px;font-weight:500;font-size:12.5px}
+.project .muted-icon{color:var(--dim)}
 
-    .scrollable::-webkit-scrollbar {
-      width: 6px;
-    }
-    .scrollable::-webkit-scrollbar-thumb {
-      background: rgba(255, 255, 255, 0.12);
-      border-radius: 9999px;
-    }
-    .scrollable::-webkit-scrollbar-track {
-      background: transparent;
-    }
+.status-pill{
+  display:inline-flex;align-items:center;gap:6px;font-size:11.5px;color:var(--muted);
+  padding:3px 9px;border-radius:999px;border:1px solid var(--border);background:#0d0d0d;
+  transition:color .2s, border-color .2s;
+}
+.status-pill.busy{color:var(--amber);border-color:rgba(251,191,36,.3)}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--dim);display:inline-block;flex:none}
+.dot.green{background:var(--green);box-shadow:0 0 8px rgba(52,211,153,.65)}
+.dot.amber{background:var(--amber);box-shadow:0 0 8px rgba(251,191,36,.65)}
 
-    /* Override Tailwind defaults for dark theme */
-    .text-gray-500 {
-      color: #94a3b8 !important;
-    }
-    .text-gray-400 {
-      color: #64748b !important;
-    }
-    .border-gray-200 {
-      border-color: rgba(255, 255, 255, 0.06) !important;
-    }
-    .bg-gray-50 {
-      background: rgba(255, 255, 255, 0.03) !important;
-    }
-    .bg-gray-50\/50 {
-      background: rgba(255, 255, 255, 0.02) !important;
-    }
+.avatar{
+  width:26px;height:26px;border-radius:50%;flex:none;
+  background:linear-gradient(135deg,#1f2937,#3f4756);
+  display:grid;place-items:center;font-size:10px;font-weight:600;color:#e5e7eb;
+  border:1px solid var(--border-strong);
+}
 
-    .folder-chevron {
-      transition: transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1);
-    }
-    .folder-chevron.open {
-      transform: rotate(90deg);
-    }
+/* ============ WORKSPACE ============ */
+.workspace{flex:1;display:flex;min-height:0}
+.explorer{
+  width:232px;flex:none;display:flex;flex-direction:column;min-height:0;
+  border-right:1px solid var(--border);background:var(--panel);
+}
+.pane-head{
+  display:flex;align-items:center;justify-content:space-between;height:34px;
+  padding:0 8px 0 12px;font-size:10.5px;text-transform:uppercase;
+  letter-spacing:.08em;color:var(--dim);flex:none;
+}
+.head-actions{display:flex;gap:2px}
+.ibtn{
+  width:24px;height:24px;display:grid;place-items:center;border-radius:6px;
+  border:1px solid transparent;background:transparent;color:var(--muted);
+  cursor:pointer;transition:.14s;
+}
+.ibtn:hover{background:#161616;color:var(--text);border-color:var(--border)}
+.ibtn.active{background:#191919;color:#fff;border-color:var(--border-strong)}
 
-    .code-block-glass pre {
-      white-space: pre-wrap;
-      word-break: break-word;
-    }
+.search-box{
+  display:flex;align-items:center;gap:6px;margin:0 8px 6px;padding:0 8px;height:28px;
+  border-radius:7px;background:#0e0e0e;border:1px solid var(--border);color:var(--dim);
+}
+.search-box:focus-within{border-color:var(--border-strong)}
+.search-box input{flex:1;min-width:0;background:none;border:0;outline:0;color:var(--text);font:inherit;font-size:12px}
+.search-box input::placeholder{color:#4d4d4d}
 
-    /* Dashboard iframe styling */
-    .dashboard-iframe {
-      width: 100%;
-      height: 520px;
-      border: none;
-      border-radius: 0.5rem;
-      background: #0a0a0a;
-      transition: height 0.3s ease;
-    }
+.tree{flex:1;overflow:auto;padding:2px 6px 10px}
+.tree-row{
+  display:flex;align-items:center;gap:6px;height:26px;padding:0 6px;border-radius:6px;
+  cursor:pointer;color:#c6c6c6;font-size:12.5px;user-select:none;
+  transition:background .12s,color .12s;
+}
+.tree-row:hover{background:#131313;color:#fff}
+.tree-row.active{background:#181818;color:#fff;box-shadow:inset 2px 0 0 var(--accent)}
+.tree-row .ficon{color:var(--dim)}
+.tree-row.active .ficon{color:var(--accent)}
+.tree-row .chev{color:var(--dim);transition:transform .16s ease}
+.tree-group.collapsed .chev{transform:rotate(-90deg)}
+.tree-group.collapsed .tree-children{display:none}
+.tree-children{padding-left:12px;margin-left:11px;border-left:1px solid rgba(255,255,255,.05)}
+.tree-row.folder{font-weight:500}
+.new-badge{
+  margin-left:auto;font-size:9px;letter-spacing:.05em;text-transform:uppercase;
+  color:var(--accent);border:1px solid rgba(167,139,250,.35);background:rgba(167,139,250,.1);
+  padding:0 5px;border-radius:999px;line-height:15px;
+}
+.explorer-foot{
+  flex:none;height:30px;display:flex;align-items:center;gap:6px;padding:0 12px;
+  border-top:1px solid var(--border);font-size:11px;color:var(--dim);font-family:var(--mono);
+}
+.explorer-foot .right{margin-left:auto;display:flex;align-items:center;gap:6px}
 
-    @media (max-width: 768px) {
-      .chat-panel {
-        height: 95vh;
-        border-radius: 0;
-      }
-      .sidebar {
-        display: none;
-      }
-      .dashboard-iframe {
-        height: 400px;
-      }
-    }
-  </style>
+/* ============ CENTER ============ */
+.center{flex:1;display:flex;min-width:0;min-height:0}
+.editor-pane{
+  width:52%;min-width:260px;flex:none;display:flex;flex-direction:column;
+  min-height:0;background:var(--panel);
+}
+.v-divider{width:5px;flex:none;cursor:col-resize;position:relative;background:transparent}
+.v-divider::before{content:'';position:absolute;left:2px;top:0;bottom:0;width:1px;background:var(--border);transition:background .15s}
+.v-divider:hover::before{background:rgba(167,139,250,.55)}
+
+.tabs{
+  display:flex;align-items:stretch;height:36px;flex:none;overflow-x:auto;
+  border-bottom:1px solid var(--border);background:#0a0a0a;scrollbar-width:none;
+}
+.tabs::-webkit-scrollbar{display:none}
+.tab{
+  display:flex;align-items:center;gap:7px;padding:0 10px;font-size:12px;color:var(--muted);
+  border-right:1px solid var(--border);cursor:pointer;white-space:nowrap;position:relative;
+  transition:background .12s,color .12s;
+}
+.tab:hover{background:#0e0e0e;color:var(--text)}
+.tab.active{background:var(--panel);color:#fff}
+.tab.active::after{content:'';position:absolute;left:0;right:0;bottom:-1px;height:1px;background:#fff}
+.tab .tab-x{opacity:0;color:var(--dim);border-radius:4px;transition:opacity .12s,background .12s}
+.tab:hover .tab-x{opacity:1}
+.tab .tab-x:hover{background:#222;color:#fff}
+
+.pane-subhead{
+  display:flex;align-items:center;justify-content:space-between;height:32px;flex:none;
+  padding:0 8px 0 12px;border-bottom:1px solid var(--border);background:#090909;
+}
+.crumbs{font-size:11.5px;color:var(--dim);font-family:var(--mono);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.crumbs b{color:#bfbfbf;font-weight:500}
+.crumbs .sep{color:#333;margin:0 4px}
+
+.editor-body{position:relative;flex:1;min-height:0;display:flex;flex-direction:column}
+.code-scroll{flex:1;min-height:0;overflow:auto;background:var(--panel)}
+.code-inner{display:flex;min-height:100%;align-items:flex-start}
+.gutter{
+  position:sticky;left:0;z-index:2;flex:none;min-height:100%;
+  padding:12px 10px 40px 14px;text-align:right;
+  font-family:var(--mono);font-size:12px;line-height:20px;color:#3d3d3d;
+  background:var(--panel);user-select:none;
+  border-right:1px solid rgba(255,255,255,.04);
+}
+pre.code{
+  margin:0;padding:12px 20px 40px;flex:1;
+  font-family:var(--mono);font-size:12px;line-height:20px;color:#d4d4d4;
+  white-space:pre;overflow:visible;background:transparent;
+}
+pre.code code{font:inherit;background:none;padding:0;border:0}
+.code-edit{
+  position:absolute;inset:0;width:100%;height:100%;display:block;
+  background:var(--panel);color:#d4d4d4;border:0;outline:0;resize:none;
+  font-family:var(--mono);font-size:12px;line-height:20px;
+  padding:12px 20px 40px 60px;tab-size:2;
+}
+.code-edit[hidden]{display:none}
+
+.editor-foot{
+  height:26px;flex:none;display:flex;align-items:center;gap:14px;padding:0 12px;
+  border-top:1px solid var(--border);background:#090909;
+  color:var(--dim);font-size:11px;font-family:var(--mono);
+}
+
+/* highlight.js tokens (v0-ish) */
+.hljs-comment,.hljs-quote{color:#5b6470;font-style:italic}
+.hljs-keyword,.hljs-selector-tag,.hljs-literal,.hljs-doctag{color:#c792ea}
+.hljs-string,.hljs-attr,.hljs-template-tag,.hljs-regexp{color:#a5d6a7}
+.hljs-number,.hljs-symbol,.hljs-bullet{color:#f78c6c}
+.hljs-title,.hljs-title.function_,.hljs-function .hljs-title{color:#82aaff}
+.hljs-type,.hljs-title.class_,.hljs-class .hljs-title{color:#ffcb6b}
+.hljs-variable,.hljs-params,.hljs-template-variable{color:#d4d4d4}
+.hljs-built_in,.hljs-builtin-name{color:#89ddff}
+.hljs-meta,.hljs-tag{color:#7f8ea3}
+.hljs-name{color:#f07178}
+.hljs-attribute{color:#ffcb6b}
+.hljs-section{color:#82aaff}
+
+/* ============ PREVIEW ============ */
+.preview-pane{flex:1;min-width:260px;display:flex;flex-direction:column;min-height:0;background:#070707}
+.preview-tabs{
+  height:36px;flex:none;display:flex;align-items:center;gap:2px;padding:0 6px;
+  border-bottom:1px solid var(--border);background:#0a0a0a;
+}
+.ptab{
+  display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 9px;border-radius:6px;
+  font-size:12px;color:var(--muted);background:transparent;border:1px solid transparent;
+  cursor:pointer;transition:.14s;
+}
+.ptab:hover{color:var(--text);background:#121212}
+.ptab.active{color:#fff;background:#171717;border-color:var(--border)}
+.device-group{display:flex;align-items:center;gap:1px;margin-right:4px;padding:1px;border-radius:7px;background:#101010;border:1px solid var(--border)}
+
+.preview-body{flex:1;min-height:0;position:relative;display:flex}
+.preview-view{display:none;flex:1;min-height:0;flex-direction:column}
+.preview-view.active{display:flex}
+.frame-wrap{
+  flex:1;min-height:0;display:flex;justify-content:center;padding:14px;overflow:auto;
+  background:radial-gradient(circle at 50% 0%, rgba(124,108,255,.07), transparent 60%), #050505;
+}
+#previewFrame{
+  width:100%;height:100%;min-height:320px;border:1px solid var(--border);border-radius:12px;
+  background:#000;box-shadow:0 24px 60px rgba(0,0,0,.65);
+  transition:width .25s ease;
+}
+#previewFrame.tablet{width:840px;max-width:100%}
+#previewFrame.mobile{width:412px;max-width:100%}
+
+.console{
+  flex:1;overflow:auto;padding:12px 14px;
+  font-family:var(--mono);font-size:11.5px;line-height:1.95;color:#9aa4b2;
+}
+.console .ln{display:flex;gap:10px}
+.console .t{color:#4b5563;flex:none}
+.console .ok{color:var(--green)}
+.console .warn{color:var(--amber)}
+.console .dim{color:#5b6470}
+
+.preview-foot{
+  height:26px;flex:none;display:flex;align-items:center;gap:12px;padding:0 12px;
+  border-top:1px solid var(--border);background:#090909;
+  color:var(--dim);font-size:11px;font-family:var(--mono);
+}
+
+/* ============ COMPOSER ============ */
+.composer{
+  flex:none;height:236px;display:flex;flex-direction:column;min-height:0;
+  border-top:1px solid var(--border);background:var(--panel);position:relative;
+}
+.composer.collapsed{height:120px !important}
+.composer.collapsed .chat-log{display:none}
+.grip{position:absolute;top:-4px;left:0;right:0;height:9px;cursor:row-resize;z-index:6}
+.grip::after{
+  content:'';position:absolute;top:4px;left:50%;transform:translateX(-50%);
+  width:44px;height:2px;border-radius:2px;background:transparent;transition:background .15s;
+}
+.grip:hover::after{background:rgba(167,139,250,.6)}
+
+.composer-head{
+  height:34px;flex:none;display:flex;align-items:center;justify-content:space-between;
+  padding:0 8px 0 12px;border-bottom:1px solid var(--border);
+}
+.ch-left{display:flex;align-items:center;gap:8px;min-width:0}
+.spark{color:var(--accent)}
+.ch-title{font-size:12px;font-weight:600;letter-spacing:-.01em}
+.ch-status{font-size:11px;color:var(--dim);font-family:var(--mono)}
+
+.chat-log{
+  flex:1;min-height:0;overflow:auto;padding:12px 14px;
+  display:flex;flex-direction:column;gap:14px;
+}
+.msg{width:100%;max-width:980px;margin:0 auto}
+.msg-role{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--dim);margin-bottom:4px}
+.msg-role svg.lucide{width:12px;height:12px}
+.msg-role b{color:#cfcfcf;font-weight:600}
+.msg-body{font-size:12.5px;color:#d0d0d0;line-height:1.66}
+.msg.user .msg-body{color:#e3e3e3}
+
+.markdown p{margin:0 0 8px}
+.markdown p:last-child{margin-bottom:0}
+.markdown strong{color:#fff;font-weight:600}
+.markdown code{
+  font-family:var(--mono);font-size:11.5px;background:#151515;
+  border:1px solid var(--border);border-radius:5px;padding:1px 5px;color:#e2c8ff;
+}
+.markdown pre{
+  background:#0b0b0b;border:1px solid var(--border);border-radius:8px;
+  padding:10px 12px;overflow:auto;margin:8px 0;max-height:230px;
+}
+.markdown pre code{background:none;border:0;padding:0;font-size:11.5px;line-height:1.72;color:inherit}
+.markdown ul,.markdown ol{margin:6px 0 8px;padding-left:18px}
+.markdown li{margin:2px 0}
+.markdown h1,.markdown h2,.markdown h3{font-size:12.5px;margin:10px 0 4px;color:#fff;font-weight:600}
+.markdown blockquote{
+  margin:8px 0;padding:6px 10px;border-left:2px solid rgba(167,139,250,.5);
+  background:rgba(167,139,250,.06);border-radius:0 6px 6px 0;color:#b9b9b9;
+}
+.streaming::after{content:'▍';color:var(--accent);margin-left:1px;animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:0}}
+
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{
+  font-size:11.5px;padding:5px 9px;border-radius:7px;border:1px solid var(--border);
+  background:#0e0e0e;color:var(--muted);cursor:pointer;transition:.14s;
+}
+.chip:hover{background:#161616;color:#fff;border-color:var(--border-strong)}
+
+.composer-input{flex:none;padding:8px 14px 10px}
+.input-shell{
+  max-width:980px;margin:0 auto;display:flex;flex-direction:column;gap:6px;
+  background:#0c0c0c;border:1px solid var(--border);border-radius:12px;padding:8px 10px;
+  transition:border-color .15s, box-shadow .15s;
+}
+.input-shell:focus-within{border-color:rgba(167,139,250,.45);box-shadow:0 0 0 3px rgba(124,108,255,.08)}
+.input-shell textarea{
+  width:100%;resize:none;border:0;outline:0;background:transparent;color:var(--text);
+  font:inherit;font-size:12.5px;line-height:1.6;max-height:112px;padding:2px 2px 0;
+}
+.input-shell textarea::placeholder{color:#4f4f4f}
+.input-actions{display:flex;align-items:center;justify-content:space-between}
+.hint{font-size:10.5px;color:#4a4a4a;font-family:var(--mono)}
+
+/* ============ TOASTS ============ */
+.toasts{position:fixed;right:16px;bottom:16px;display:flex;flex-direction:column;gap:8px;z-index:100;pointer-events:none}
+.toast-item{
+  display:flex;align-items:center;gap:8px;padding:9px 12px;border-radius:9px;
+  background:rgba(18,18,18,.97);border:1px solid var(--border-strong);color:#e5e5e5;
+  font-size:12px;box-shadow:0 12px 30px rgba(0,0,0,.6);
+  animation:toastIn .22s ease;
+}
+.toast-item svg.lucide{color:var(--green)}
+.toast-item.warn svg.lucide{color:var(--amber)}
+@keyframes toastIn{from{opacity:0;transform:translateY(8px)}}
+
+/* ============ RESPONSIVE ============ */
+@media (max-width:1180px){ .explorer{width:200px} }
+@media (max-width:900px){
+  .explorer{display:none}
+  .center{flex-direction:column}
+  .editor-pane{width:100% !important;flex:1}
+  .v-divider{display:none}
+  .preview-pane{border-top:1px solid var(--border)}
+  .composer{height:44vh}
+  .device-group{display:none}
+}
+</style>
 </head>
 <body>
 
-  <!-- ===== CHAT PANEL ===== -->
-  <div class="chat-panel glass-dark animate-fade-in">
+<div class="app">
 
-    <!-- ===== HEADER ===== -->
-    <header class="header-glass flex items-center justify-between px-4 py-3 flex-shrink-0">
-      <div class="flex items-center gap-2">
-        <span class="text-xl font-bold text-gradient">Web3 Coders</span>
-        <span class="badge-glass accent text-xs">AI</span>
+  <!-- ================= TOPBAR ================= -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo">W3</div>
+      <span class="brand-name">Web3<span>Coders</span></span>
+      <span class="tag">Studio</span>
+    </div>
+
+    <div class="sep-v"></div>
+
+    <button class="btn ghost project" id="projectBtn">
+      <i data-lucide="folder-git-2"></i>
+      <span>murabaha-defi</span>
+      <i data-lucide="chevron-down" class="muted-icon"></i>
+    </button>
+
+    <span class="status-pill" id="deployStatus"><span class="dot green"></span>Ready</span>
+
+    <div class="spacer"></div>
+
+    <button class="btn ghost icon" title="Search"><i data-lucide="search"></i></button>
+    <button class="btn ghost icon" title="Repository"><i data-lucide="github"></i></button>
+    <button class="btn" id="topPreviewBtn"><i data-lucide="monitor-play"></i>Preview</button>
+    <button class="btn primary" id="deployBtn"><i data-lucide="rocket"></i>Deploy</button>
+    <button class="btn ghost icon" title="Settings"><i data-lucide="settings"></i></button>
+    <div class="avatar">WC</div>
+  </header>
+
+  <!-- ================= WORKSPACE ================= -->
+  <div class="workspace">
+
+    <!-- ---------- EXPLORER ---------- -->
+    <aside class="explorer">
+      <div class="pane-head">
+        <span>Explorer</span>
+        <div class="head-actions">
+          <button class="ibtn" title="New file"><i data-lucide="file-plus-2"></i></button>
+          <button class="ibtn" title="Refresh"><i data-lucide="refresh-cw"></i></button>
+        </div>
       </div>
-      <div class="flex items-center gap-3">
 
-        <!-- OpenIn Dropdown -->
-        <div class="relative group">
-          <button class="btn-glass openin-trigger flex items-center gap-1 text-sm">
-            <span>Open in</span>
-            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
-          </button>
-          <div class="dropdown-glass absolute bottom-full right-0 mb-1 min-w-[180px] py-1 hidden group-hover:block">
-            <a href="#" class="dropdown-item flex items-center gap-2 px-3 py-2 text-sm" onclick="event.preventDefault()">
-              <svg fill="currentColor" viewBox="0 0 24 24" class="w-4 h-4"><path d="M22.2819 9.8211..."/></svg>
-              ChatGPT
-            </a>
-            <a href="#" class="dropdown-item flex items-center gap-2 px-3 py-2 text-sm" onclick="event.preventDefault()">
-              <svg fill="currentColor" viewBox="0 0 12 12" class="w-4 h-4"><path d="M2.3545 7.9775..."/></svg>
-              Claude
-            </a>
-            <a href="#" class="dropdown-item flex items-center gap-2 px-3 py-2 text-sm" onclick="event.preventDefault()">
-              <svg fill="currentColor" viewBox="0 0 24 24" class="w-4 h-4"><path d="M12 .297..."/></svg>
-              GitHub
-            </a>
-            <a href="#" class="dropdown-item flex items-center gap-2 px-3 py-2 text-sm" onclick="event.preventDefault()">
-              <svg fill="currentColor" viewBox="0 0 466.73 532.09" class="w-4 h-4"><path d="M457.43,125.94..."/></svg>
-              Cursor
-            </a>
-            <a href="#" class="dropdown-item flex items-center gap-2 px-3 py-2 text-sm" onclick="event.preventDefault()">
-              <svg fill="currentColor" viewBox="0 0 24 24" class="w-4 h-4"><path d="M12 2C6.48 2 2 6.48 2 12..."/></svg>
-              T3 Chat
-            </a>
-            <a href="#" class="dropdown-item flex items-center gap-2 px-3 py-2 text-sm" onclick="event.preventDefault()">
-              <svg fill="currentColor" viewBox="0 0 147 70" class="w-4 h-4"><path d="M56 50.2031V14..."/></svg>
-              v0
-            </a>
+      <div class="search-box">
+        <i data-lucide="search"></i>
+        <input id="fileSearch" placeholder="Search files…" autocomplete="off" />
+      </div>
+
+      <div class="tree" id="tree"></div>
+
+      <div class="explorer-foot">
+        <i data-lucide="git-branch"></i>
+        <span>main</span>
+        <span class="right"><span class="dot green"></span>synced</span>
+      </div>
+    </aside>
+
+    <!-- ---------- CENTER ---------- -->
+    <div class="center">
+
+      <!-- EDITOR -->
+      <section class="editor-pane" id="editorPane">
+        <div class="tabs" id="editorTabs"></div>
+
+        <div class="pane-subhead">
+          <div class="crumbs" id="crumbs"></div>
+          <div class="head-actions">
+            <button class="ibtn" id="toggleEditBtn" title="Edit code"><i data-lucide="pencil"></i></button>
+            <button class="ibtn" id="copyCodeBtn" title="Copy"><i data-lucide="copy"></i></button>
+            <button class="ibtn" id="formatBtn" title="Format"><i data-lucide="wand-2"></i></button>
           </div>
         </div>
 
-        <button class="btn-glass btn-icon text-gray-400 hover:text-white transition-colors">
-          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v16h16"/><polyline points="20 10 12 18 8 14"/></svg>
+        <div class="editor-body">
+          <div class="code-scroll" id="codeScroll">
+            <div class="code-inner">
+              <div class="gutter" id="gutter"></div>
+              <pre class="code"><code id="codeEl" class="hljs"></code></pre>
+            </div>
+          </div>
+          <textarea id="codeEdit" class="code-edit" spellcheck="false" hidden></textarea>
+        </div>
+
+        <div class="editor-foot">
+          <span id="langLabel">Solidity</span>
+          <span>UTF-8</span>
+          <span>LF</span>
+          <span class="spacer"></span>
+          <span id="lineCount">0 lines</span>
+        </div>
+      </section>
+
+      <div class="v-divider" id="vDivider"></div>
+
+      <!-- PREVIEW -->
+      <section class="preview-pane">
+        <div class="preview-tabs">
+          <button class="ptab active" data-ptab="preview"><i data-lucide="eye"></i>Preview</button>
+          <button class="ptab" data-ptab="code"><i data-lucide="code-2"></i>Code</button>
+          <button class="ptab" data-ptab="console"><i data-lucide="terminal"></i>Console</button>
+          <div class="spacer"></div>
+          <div class="device-group">
+            <button class="ibtn active" data-device="desktop" title="Desktop"><i data-lucide="monitor"></i></button>
+            <button class="ibtn" data-device="tablet" title="Tablet"><i data-lucide="tablet"></i></button>
+            <button class="ibtn" data-device="mobile" title="Mobile"><i data-lucide="smartphone"></i></button>
+          </div>
+          <button class="ibtn" id="refreshPreview" title="Refresh preview"><i data-lucide="refresh-cw"></i></button>
+          <button class="ibtn" id="openPreview" title="Open in new tab"><i data-lucide="external-link"></i></button>
+        </div>
+
+        <div class="preview-body">
+          <div class="preview-view active" id="view-preview">
+            <div class="frame-wrap">
+              <iframe id="previewFrame" title="Live preview"></iframe>
+            </div>
+          </div>
+
+          <div class="preview-view" id="view-code">
+            <div class="code-scroll">
+              <pre class="code"><code id="previewCodeEl" class="hljs"></code></pre>
+            </div>
+          </div>
+
+          <div class="preview-view" id="view-console">
+            <div class="console" id="consoleEl"></div>
+          </div>
+        </div>
+
+        <div class="preview-foot">
+          <span class="dot green"></span>
+          <span>localhost:3000</span>
+          <span class="spacer"></span>
+          <span id="deviceLabel">1440 × 900</span>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- ================= COMPOSER ================= -->
+  <section class="composer" id="composer">
+    <div class="grip" id="composerGrip"></div>
+
+    <div class="composer-head">
+      <div class="ch-left">
+        <i data-lucide="sparkles" class="spark"></i>
+        <span class="ch-title">Assistant</span>
+        <span class="tag sm">web3-coder-1</span>
+        <span class="ch-status" id="chStatus"></span>
+      </div>
+      <div class="ch-right" style="display:flex;gap:2px">
+        <button class="ibtn" id="clearChat" title="Clear conversation"><i data-lucide="trash-2"></i></button>
+        <button class="ibtn" id="collapseChat" title="Collapse"><i data-lucide="chevron-down"></i></button>
+      </div>
+    </div>
+
+    <div class="chat-log" id="chatLog"></div>
+
+    <div class="composer-input">
+      <div class="input-shell">
+        <textarea id="prompt" rows="1" placeholder="Describe a change… e.g. “Add a late-fee waiver to Murabaha”"></textarea>
+        <div class="input-actions">
+          <span class="hint">⏎ send · ⇧⏎ newline</span>
+          <button class="btn primary icon sm" id="sendBtn" title="Send"><i data-lucide="arrow-up"></i></button>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div class="toasts" id="toasts"></div>
+
+<!-- =========================================================
+     DASHBOARD SOURCE (inert template → injected via srcdoc)
+     ========================================================= -->
+<template id="dashboard-template">
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Murabaha · Contract Dashboard</title>
+<style>
+  :root{
+    --bg:#050505;--panel:#0a0a0a;--border:rgba(255,255,255,.08);
+    --text:#ededed;--muted:#8b8b8b;--dim:#5c5c5c;
+    --accent:#a78bfa;--green:#34d399;--amber:#fbbf24;
+  }
+  *{box-sizing:border-box}
+  html,body{min-height:100%}
+  body{
+    margin:0;padding:18px;background:var(--bg);color:var(--text);
+    font-family:Inter,-apple-system,system-ui,sans-serif;font-size:13px;line-height:1.5;
+    background-image:radial-gradient(620px 320px at 15% -10%,rgba(124,108,255,.14),transparent 60%);
+  }
+  .wrap{max-width:1080px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+  .bar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+  .brand{display:flex;align-items:center;gap:10px;min-width:0}
+  .mark{width:30px;height:30px;border-radius:9px;flex:none;
+    background:linear-gradient(135deg,#a78bfa,#22d3ee);box-shadow:0 6px 20px rgba(124,108,255,.35)}
+  .title{font-size:14px;font-weight:600;letter-spacing:-.01em}
+  .sub{font-size:11.5px;color:var(--dim)}
+  .bar-right{display:flex;align-items:center;gap:8px}
+  .pill{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border-radius:999px;
+    border:1px solid var(--border);background:#0c0c0c;color:var(--muted);font-size:11.5px}
+  .dot{width:6px;height:6px;border-radius:50%;background:var(--dim);flex:none}
+  .dot.green{background:var(--green);box-shadow:0 0 8px rgba(52,211,153,.7)}
+  .btn{height:30px;padding:0 12px;border-radius:8px;border:1px solid var(--border);
+    background:#111;color:var(--text);font:inherit;font-size:12px;font-weight:500;cursor:pointer;
+    transition:.15s;display:inline-flex;align-items:center;gap:6px}
+  .btn:hover{background:#181818;border-color:rgba(255,255,255,.16)}
+  .btn.primary{background:#fff;color:#000;border-color:#fff}
+  .btn.primary:hover{background:#e6e6e6}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .grid{display:grid;gap:10px}
+  .stats{grid-template-columns:repeat(4,1fr)}
+  .main{grid-template-columns:1.15fr 1fr}
+  .card{background:linear-gradient(180deg,rgba(255,255,255,.032),rgba(255,255,255,.008));
+    border:1px solid var(--border);border-radius:12px;padding:14px}
+  .k{font-size:10.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--dim)}
+  .v{font-size:20px;font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums;margin-top:4px}
+  .delta{font-size:11px;color:var(--muted);margin-top:2px}
+  .delta .up{color:var(--green)}
+  .delta .warn{color:var(--amber)}
+  .progress{height:6px;border-radius:999px;background:rgba(255,255,255,.07);overflow:hidden;margin:10px 0 6px}
+  .progress > i{display:block;height:100%;border-radius:999px;
+    background:linear-gradient(90deg,#7c6cff,#22d3ee);transition:width .5s cubic-bezier(.34,1.4,.64,1)}
+  .rows{display:flex;flex-direction:column;gap:6px;margin-top:10px;max-height:198px;overflow:auto}
+  .row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 9px;
+    border-radius:8px;border:1px solid rgba(255,255,255,.05);background:rgba(255,255,255,.02);font-size:12px}
+  .row.paid{border-color:rgba(52,211,153,.18);background:rgba(52,211,153,.05)}
+  .tag{font-size:10.5px;padding:1px 7px;border-radius:999px;border:1px solid var(--border);color:var(--muted)}
+  .tag.ok{color:var(--green);border-color:rgba(52,211,153,.3);background:rgba(52,211,153,.08)}
+  .tag.wait{color:var(--amber);border-color:rgba(251,191,36,.25);background:rgba(251,191,36,.07)}
+  .kv{display:flex;justify-content:space-between;gap:10px;font-size:12px;padding:5px 0;
+    border-bottom:1px dashed rgba(255,255,255,.05)}
+  .kv:last-child{border-bottom:0}
+  .kv span:first-child{color:var(--dim)}
+  .mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px}
+  .foot{display:flex;align-items:center;gap:14px;flex-wrap:wrap;color:var(--dim);
+    font-size:11px;font-family:ui-monospace,Menlo,monospace;padding-top:2px}
+  .toast{position:fixed;right:16px;bottom:16px;display:flex;align-items:center;gap:8px;
+    padding:10px 13px;border-radius:10px;background:#141414;border:1px solid rgba(255,255,255,.12);
+    color:#eaeaea;font-size:12px;box-shadow:0 16px 40px rgba(0,0,0,.6);
+    opacity:0;transform:translateY(10px);transition:.25s;pointer-events:none}
+  .toast.show{opacity:1;transform:none}
+  @media(max-width:820px){.stats{grid-template-columns:repeat(2,1fr)}.main{grid-template-columns:1fr}}
+  @media(max-width:460px){body{padding:12px}.v{font-size:17px}}
+</style>
+
+<div class="wrap">
+
+  <div class="bar">
+    <div class="brand">
+      <div class="mark"></div>
+      <div>
+        <div class="title">Murabaha Vault</div>
+        <div class="sub">Tokenized real estate · 12 installments</div>
+      </div>
+    </div>
+    <div class="bar-right">
+      <span class="pill"><span class="dot green"></span> Polygon</span>
+      <button class="btn primary" id="connectBtn">Connect Wallet</button>
+      <button class="btn" id="refreshBtn">Refresh</button>
+    </div>
+  </div>
+
+  <div class="grid stats">
+    <div class="card">
+      <div class="k">Total financed</div>
+      <div class="v" id="totalFinanced">$12,450.00</div>
+      <div class="delta"><span class="up">▲ 2.4%</span> vs last month</div>
+    </div>
+    <div class="card">
+      <div class="k">Paid to date</div>
+      <div class="v" id="paidAmt">$4,150.00</div>
+      <div class="delta" id="paidPct">33.3% of contract</div>
+    </div>
+    <div class="card">
+      <div class="k">Outstanding</div>
+      <div class="v" id="remainingAmt">$8,300.00</div>
+      <div class="delta" id="remainingCount">8 installments left</div>
+    </div>
+    <div class="card">
+      <div class="k">Next due</div>
+      <div class="v" id="nextDue">$1,037.50</div>
+      <div class="delta"><span class="warn">⚠ 5 days</span> until due</div>
+    </div>
+  </div>
+
+  <div class="grid main">
+    <div class="card">
+      <div style="display:flex;align-items:center;justify-content:space-between">
+        <div class="k">Repayment progress</div>
+        <div class="mono" id="progressPct" style="color:var(--accent)">33%</div>
+      </div>
+      <div class="progress"><i id="progressFill" style="width:33%"></i></div>
+      <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--dim)">
+        <span>0%</span><span id="paidLabel">4 / 12 paid</span><span>100%</span>
+      </div>
+      <div class="rows" id="rows"></div>
+    </div>
+
+    <div class="card" style="display:flex;flex-direction:column;gap:12px">
+      <div>
+        <div class="k">Next installment</div>
+        <div class="v" id="payAmount">0.25 ETH</div>
+        <div class="delta" id="payUsd">≈ $1,037.50 USD</div>
+        <button class="btn primary" id="payBtn" style="width:100%;margin-top:10px;justify-content:center">
+          Pay installment
         </button>
       </div>
-    </header>
-
-    <!-- ===== MAIN LAYOUT ===== -->
-    <div class="flex flex-1 overflow-hidden">
-
-      <!-- ===== SIDEBAR ===== -->
-      <aside class="sidebar-glass w-64 flex-shrink-0 overflow-y-auto scrollable p-3 hidden md:block">
-        <div class="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-3">Project Files</div>
-
-        <div class="file-tree-glass space-y-0.5">
-
-          <!-- Folder: contracts -->
-          <div class="file-item" onclick="toggleFolder(this)">
-            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-indigo-400"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>
-            <span class="text-sm">contracts</span>
-            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="folder-chevron open ml-auto"><polyline points="6 9 12 15 18 9"/></svg>
-          </div>
-          <div class="pl-6 space-y-0.5 folder-content">
-            <div class="file-item selected">
-              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-gray-500"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></svg>
-              <span class="text-sm">Murabaha.sol</span>
-            </div>
-            <div class="file-item">
-              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-gray-500"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></svg>
-              <span class="text-sm">Mudarabah.sol</span>
-            </div>
-            <div class="file-item">
-              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-gray-500"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></svg>
-              <span class="text-sm">Escrow.sol</span>
-            </div>
-          </div>
-
-          <!-- Folder: scripts -->
-          <div class="file-item" onclick="toggleFolder(this)">
-            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-indigo-400"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>
-            <span class="text-sm">scripts</span>
-            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="folder-chevron ml-auto"><polyline points="6 9 12 15 18 9"/></svg>
-          </div>
-          <div class="pl-6 space-y-0.5 folder-content hidden">
-            <div class="file-item">
-              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-gray-500"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></svg>
-              <span class="text-sm">deploy.js</span>
-            </div>
-            <div class="file-item">
-              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-gray-500"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></svg>
-              <span class="text-sm">test.js</span>
-            </div>
-          </div>
-
-          <div class="file-item">
-            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-gray-500"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></svg>
-            <span class="text-sm">README.md</span>
-          </div>
-        </div>
-      </aside>
-
-      <!-- ===== CHAT AREA ===== -->
-      <div class="flex-1 flex flex-col overflow-hidden bg-gradient-dark">
-
-        <!-- Messages container -->
-        <div id="chat-messages" class="flex-1 overflow-y-auto scrollable p-4 space-y-4">
-
-          <!-- Welcome / empty state -->
-          <div id="welcome" class="max-w-3xl mx-auto text-center py-12 animate-fade-in-up">
-            <div class="text-3xl font-bold text-gradient mb-2">Web3Coders</div>
-            <p class="text-sm text-gray-400 mb-6">AI coding assistant for Solidity, DeFi &amp; Shariah-compliant smart contracts.</p>
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-2 max-w-xl mx-auto">
-              <button class="prompt-chip" data-prompt="Generate a Murabaha contract with installment payments and late-fee waiver.">Murabaha contract with installments</button>
-              <button class="prompt-chip" data-prompt="Write a Mudarabah profit-sharing contract using OpenZeppelin.">Mudarabah profit-sharing</button>
-              <button class="prompt-chip" data-prompt="Audit this Solidity function for reentrancy: `function withdraw() external { payable(msg.sender).transfer(balances[msg.sender]); balances[msg.sender]=0; }`">Audit for reentrancy</button>
-              <button class="prompt-chip" data-prompt="Create an ERC-20 token with a Shariah-compliant transfer restriction (no riba-generating tokens).">Shariah-compliant ERC-20</button>
-            </div>
-          </div>
-
-        </div>
-
-        <!-- Prompt input -->
-        <div class="border-t border-white/5 p-3 flex-shrink-0 bg-black/30 backdrop-blur-sm">
-          <div class="prompt-input-glass">
-            <textarea id="chat-input" rows="1" placeholder="Ask about Halal contracts, DeFi, or code..." class="w-full border-0 resize-none outline-none text-sm bg-transparent text-white placeholder:text-gray-500"></textarea>
-            <div class="flex items-center gap-1.5">
-              <button id="send-btn" class="btn-glass-accent btn-icon" style="width:2.25rem;height:2.25rem;border-radius:9999px;" aria-label="Send">
-                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg>
-              </button>
-            </div>
-          </div>
-          <div class="flex justify-between items-center mt-2 text-xs text-gray-500">
-            <span>Enter to send · Shift+Enter for new line</span>
-            <div class="flex items-center gap-3">
-              <button id="clear-btn" class="hover:text-gray-300 transition-colors">Clear</button>
-              <button id="export-btn" class="hover:text-gray-300 transition-colors">Export</button>
-            </div>
-          </div>
-        </div>
+      <div>
+        <div class="kv"><span>Asset</span><span>Tokenized real estate</span></div>
+        <div class="kv"><span>Cost basis</span><span class="mono">$10,000.00</span></div>
+        <div class="kv"><span>Profit margin</span><span class="mono">24.5%</span></div>
+        <div class="kv"><span>Total due</span><span class="mono">$12,450.00</span></div>
+        <div class="kv"><span>Late fee</span><span style="color:var(--green)">Waived (Shariah)</span></div>
       </div>
     </div>
   </div>
 
-  <script src="index.js"></script>
-</body>
-</html>
-                  <p class="text-xs text-gray-500 ml-7">Compliance rule: late fees must be waived if not stipulated.</p>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Code Block -->
-          <div class="max-w-3xl animate-fade-in-up" style="animation-delay:0.12s">
-            <div class="chat-bubble-glass">
-              <div class="flex items-center gap-2 text-sm text-gray-400">
-                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a8 8 0 0 0-8 8c0 3.5 2 6.5 5 8l3 2 3-2c3-1.5 5-4.5 5-8a8 8 0 0 0-8-8z"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg>
-                <span class="font-medium text-white">Assistant</span>
-                <span class="text-xs">1 min ago</span>
-              </div>
-              <div class="mt-2">
-                <div class="code-block-glass">
-                  <button class="copy-btn" onclick="copyCode(this)">Copy</button>
-                  <pre><code>// SPDX-License-Identifier: MIT
-pragma solidity ^0.8.20;
-
-contract Murabaha {
-  address public buyer;
-  uint256 public cost;
-  uint256 public profitMargin;
-  uint256 public totalPrice;
-  uint8 public installments;
-  uint8 public paid;
-
-  event InstallmentPaid(address indexed buyer, uint256 amount, uint8 paid);
-
-  constructor(address _buyer, uint256 _cost, uint256 _margin, uint8 _installments) {
-    buyer = _buyer;
-    cost = _cost;
-    profitMargin = _margin;
-    totalPrice = cost + (cost * margin / 100);
-    installments = _installments;
-  }
-
-  function payInstallment() external payable {
-    require(msg.sender == buyer, "Only buyer");
-    require(paid &lt; installments, "Already paid");
-    uint256 perInstallment = totalPrice / installments;
-    require(msg.value == perInstallment, "Incorrect amount");
-    paid++;
-    emit InstallmentPaid(buyer, msg.value, paid);
-  }
-
-  function getRemaining() external view returns (uint256) {
-    return (installments - paid) * (totalPrice / installments);
-  }
-}</code></pre>
-                </div>
-                <p class="text-xs text-gray-500 mt-1">Generated Murabaha contract with installment payment.</p>
-              </div>
-            </div>
-          </div>
-
-          <!-- Web Preview: Murabaha DeFi Dashboard -->
-          <div class="max-w-4xl animate-fade-in-up" style="animation-delay:0.18s">
-            <div class="chat-bubble-glass">
-              <div class="flex items-center gap-2 text-sm text-gray-400">
-                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a8 8 0 0 0-8 8c0 3.5 2 6.5 5 8l3 2 3-2c3-1.5 5-4.5 5-8a8 8 0 0 0-8-8z"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg>
-                <span class="font-medium text-white">Assistant</span>
-                <span class="text-xs">2 min ago</span>
-              </div>
-              <div class="mt-2">
-                <div class="preview-frame-glass overflow-hidden">
-                  <iframe id="dashboardIframe" class="dashboard-iframe" srcdoc=""></iframe>
-                </div>
-                <div class="flex items-center justify-between mt-2">
-                  <span class="text-xs text-gray-500">Murabaha DeFi Dashboard – Live contract preview</span>
-                  <button class="text-xs text-indigo-400 hover:text-indigo-300 transition-colors" onclick="document.getElementById('dashboardIframe').srcdoc = dashboardHTML; showToast('Dashboard reloaded', 'info')">
-                    ↻ Reload
-                  </button>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- User Message -->
-          <div class="max-w-3xl ml-auto animate-fade-in-up" style="animation-delay:0.06s">
-            <div class="chat-bubble-glass user">
-              <div class="flex items-center gap-2 text-sm text-gray-400">
-                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-                <span class="font-medium text-white">You</span>
-                <span class="text-xs">3 min ago</span>
-              </div>
-              <p class="mt-1 text-sm text-gray-200">Generate a Murabaha contract with installment payments and late-fee waiver.</p>
-            </div>
-          </div>
-
-        </div>
-
-        <!-- Prompt Input -->
-        <div class="border-t border-white/5 p-3 flex-shrink-0 bg-black/30 backdrop-blur-sm">
-          <div class="prompt-input-glass">
-            <textarea rows="1" placeholder="Ask about Halal contracts, DeFi, or code..." class="w-full border-0 resize-none outline-none text-sm bg-transparent text-white placeholder:text-gray-500"></textarea>
-            <div class="flex items-center gap-1.5">
-              <button class="btn-glass btn-icon text-gray-400 hover:text-white transition-colors" style="width:2.25rem;height:2.25rem;">
-                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v8"/><path d="M8 12h8"/></svg>
-              </button>
-              <button class="btn-glass-accent btn-icon" style="width:2.25rem;height:2.25rem;border-radius:9999px;">
-                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg>
-              </button>
-              <button class="btn-glass btn-icon text-gray-400 hover:text-white transition-colors" style="width:2.25rem;height:2.25rem;">
-                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v8"/><path d="M8 12h8"/></svg>
-              </button>
-            </div>
-          </div>
-          <div class="flex justify-between items-center mt-2 text-xs text-gray-500">
-            <span>Press Enter to send, Shift+Enter for new line</span>
-            <div class="flex items-center gap-3">
-              <button class="hover:text-gray-300 transition-colors">Clear</button>
-              <button class="hover:text-gray-300 transition-colors">Export</button>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- ===== JAVASCRIPT ===== -->
-  <script>
-    // ============================================================
-    //  DASHBOARD HTML (full page) – embedded as srcdoc
-    // ============================================================
-    const dashboardHTML = `<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Murabaha · DeFi Dashboard</title>
-  <script src="https://cdn.tailwindcss.com"><\/script>
-  <link rel="stylesheet" href="style.css" />
-  <script src="https://unpkg.com/lucide@latest"><\/script>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz@14..32&display=swap" rel="stylesheet" />
-  <script src="https://cdn.jsdelivr.net/npm/web3@1.10.0/dist/web3.min.js"><\/script>
-  <style>
-    * { font-family: 'Inter', sans-serif; }
-    body { background: #0a0a0a; margin: 0; padding: 1rem; min-height: 100vh; display: flex; align-items: center; justify-content: center; }
-    .dashboard-panel { max-width: 1400px; width: 100%; min-height: 90vh; border-radius: 1.5rem; overflow: hidden; display: flex; flex-direction: column; }
-    .scrollable::-webkit-scrollbar { width: 6px; }
-    .scrollable::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.12); border-radius: 9999px; }
-    .scrollable::-webkit-scrollbar-track { background: transparent; }
-    .text-gray-500 { color: #94a3b8 !important; }
-    .text-gray-400 { color: #64748b !important; }
-    .border-gray-200 { border-color: rgba(255,255,255,0.06) !important; }
-    .bg-gray-50 { background: rgba(255,255,255,0.03) !important; }
-    .glass-card-dark { background: rgba(0,0,0,0.5); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border: 1px solid rgba(255,255,255,0.06); border-radius: 0.75rem; box-shadow: 0 8px 32px rgba(0,0,0,0.4); }
-    .glass-card-accent { background: rgba(108,92,231,0.08); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border: 1px solid rgba(108,92,231,0.12); border-radius: 0.75rem; }
-    .stat-value { font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
-    .progress-bar { height: 6px; background: rgba(255,255,255,0.06); border-radius: 9999px; overflow: hidden; }
-    .progress-bar .progress-fill { height: 100%; background: linear-gradient(90deg, #6C5CE7, #00CEC9); border-radius: 9999px; transition: width 0.8s cubic-bezier(0.34,1.56,0.64,1); }
-    .address-pill { display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.3rem 0.8rem 0.3rem 0.5rem; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.06); border-radius: 9999px; font-size: 0.8rem; color: #94a3b8; cursor: pointer; transition: all 0.15s ease; }
-    .address-pill:hover { background: rgba(255,255,255,0.08); }
-    .address-pill .dot { width: 8px; height: 8px; border-radius: 50%; background: #00CEC9; display: inline-block; animation: pulse-dot 2s ease-in-out infinite; }
-    @keyframes pulse-dot { 0%,100% { opacity:1; transform:scale(1); } 50% { opacity:0.5; transform:scale(0.8); } }
-    .installment-item { display: flex; align-items: center; justify-content: space-between; padding: 0.6rem 0.8rem; border-radius: 0.5rem; background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.04); transition: all 0.15s ease; }
-    .installment-item:hover { background: rgba(255,255,255,0.04); }
-    .installment-item.paid { border-color: rgba(0,206,201,0.15); background: rgba(0,206,201,0.04); }
-    .installment-item.pending { border-color: rgba(255,255,255,0.06); }
-    @media (max-width:768px) { .dashboard-panel { min-height: 95vh; border-radius:0; } .sidebar { display:none; } }
-    .toast { position: fixed; bottom: 2rem; right: 2rem; padding: 1rem 1.5rem; border-radius: 0.75rem; background: rgba(0,0,0,0.85); backdrop-filter: blur(20px); border: 1px solid rgba(255,255,255,0.08); color: #f1f5f9; font-size: 0.9rem; max-width: 400px; transform: translateY(120%); opacity: 0; transition: all 0.4s cubic-bezier(0.34,1.56,0.64,1); z-index: 100; box-shadow: 0 16px 48px rgba(0,0,0,0.6); }
-    .toast.show { transform: translateY(0); opacity: 1; }
-    .toast .toast-icon { margin-right: 0.75rem; }
-    .toast.success .toast-icon { color: #00CEC9; }
-    .toast.error .toast-icon { color: #FF6B6B; }
-    .toast.info .toast-icon { color: #6C5CE7; }
-    .tx-item { display: flex; align-items: center; gap: 0.75rem; padding: 0.5rem 0.75rem; border-radius: 0.5rem; background: rgba(255,255,255,0.02); transition: background 0.15s ease; }
-    .tx-item:hover { background: rgba(255,255,255,0.04); }
-    .tx-item .tx-status { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
-    .tx-item .tx-status.confirmed { background: #00CEC9; }
-    .tx-item .tx-status.pending { background: #FDCB6E; animation: pulse-dot 1.5s ease-in-out infinite; }
-    .tx-item .tx-status.failed { background: #FF6B6B; }
-  </style>
-</head>
-<body>
-<div id="toast" class="toast"><span class="toast-icon">●</span><span id="toastMessage">Connection successful</span></div>
-<div class="dashboard-panel glass-dark animate-fade-in">
-  <header class="header-glass flex items-center justify-between px-4 py-3 flex-shrink-0">
-    <div class="flex items-center gap-3">
-      <span class="text-xl font-bold text-gradient">Murabaha</span>
-      <span class="badge-glass accent text-xs">DeFi · v2</span>
-      <span class="hidden sm:inline-flex items-center gap-1.5 text-xs text-gray-500 bg-white/5 px-2.5 py-0.5 rounded-full border border-white/5">
-        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Polygon
-      </span>
-    </div>
-    <div class="flex items-center gap-3">
-      <div class="hidden md:flex items-center gap-1.5 text-xs text-gray-400 bg-white/5 px-3 py-1.5 rounded-full border border-white/5">
-        <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2v20"/><path d="M2 12h20"/></svg>
-        <span id="networkDisplay">Polygon</span>
-      </div>
-      <button id="connectWalletBtn" class="btn-glass-primary flex items-center gap-2 text-sm">
-        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M6 8h.01"/><path d="M10 8h.01"/><path d="M14 8h.01"/><path d="M18 8h.01"/><path d="M8 12h8"/></svg>
-        <span id="walletBtnText">Connect Wallet</span>
-      </button>
-      <button class="btn-glass btn-icon text-gray-400 hover:text-white transition-colors">
-        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v16h16"/><polyline points="20 10 12 18 8 14"/></svg>
-      </button>
-    </div>
-  </header>
-  <div class="flex flex-1 overflow-hidden">
-    <aside class="sidebar-glass w-64 flex-shrink-0 overflow-y-auto scrollable p-3 hidden md:block">
-      <div class="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-3">Contract</div>
-      <div class="space-y-2">
-        <div class="glass-card-dark p-3">
-          <div class="text-xs text-gray-500">Address</div>
-          <div class="text-sm font-mono text-white truncate cursor-pointer hover:text-indigo-300 transition-colors" id="contractAddress" onclick="copyAddress()">0x7a3...d4f2</div>
-        </div>
-        <div class="glass-card-dark p-3 space-y-2">
-          <div class="flex justify-between text-sm"><span class="text-gray-500">Status</span><span class="text-emerald-400 flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>Active</span></div>
-          <div class="flex justify-between text-sm"><span class="text-gray-500">Installments</span><span class="text-white" id="totalInstallments">12</span></div>
-          <div class="flex justify-between text-sm"><span class="text-gray-500">Paid</span><span class="text-white" id="paidInstallments">4</span></div>
-        </div>
-        <div class="glass-card-dark p-3 space-y-2">
-          <button class="w-full btn-glass-accent text-sm py-2" onclick="simulatePayInstallment()">Pay Installment</button>
-          <button class="w-full btn-glass text-sm py-2 border-white/5 hover:bg-white/5" onclick="simulateRefresh()">Refresh Data</button>
-        </div>
-      </div>
-      <div class="mt-4 text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2">Transactions</div>
-      <div class="space-y-1.5" id="txHistory"></div>
-    </aside>
-    <div class="flex-1 flex flex-col overflow-hidden bg-gradient-dark">
-      <div class="flex-1 overflow-y-auto scrollable p-4 space-y-4">
-        <!-- Stats Row -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-          <div class="glass-card-dark p-4 hover:border-white/10 transition-all"><div class="flex items-center justify-between"><span class="text-xs text-gray-500 uppercase tracking-wider">Total Financing</span><span class="text-xs text-gray-500">USD</span></div><div class="text-2xl font-bold text-white stat-value mt-1" id="totalFinancing">$12,450.00</div><div class="flex items-center gap-2 mt-1"><span class="text-xs text-emerald-400 flex items-center gap-0.5">▲ 2.4%</span><span class="text-xs text-gray-500">vs last month</span></div></div>
-          <div class="glass-card-dark p-4 hover:border-white/10 transition-all"><div class="flex items-center justify-between"><span class="text-xs text-gray-500 uppercase tracking-wider">Amount Paid</span><span class="text-xs text-gray-500">USD</span></div><div class="text-2xl font-bold text-white stat-value mt-1" id="amountPaid">$4,150.00</div><div class="flex items-center gap-2 mt-1"><span class="text-xs text-emerald-400 flex items-center gap-0.5">33.3%</span><span class="text-xs text-gray-500">of total</span></div></div>
-          <div class="glass-card-dark p-4 hover:border-white/10 transition-all"><div class="flex items-center justify-between"><span class="text-xs text-gray-500 uppercase tracking-wider">Remaining</span><span class="text-xs text-gray-500">USD</span></div><div class="text-2xl font-bold text-white stat-value mt-1" id="remainingBalance">$8,300.00</div><div class="flex items-center gap-2 mt-1"><span class="text-xs text-gray-400">8 installments left</span></div></div>
-          <div class="glass-card-dark p-4 hover:border-white/10 transition-all"><div class="flex items-center justify-between"><span class="text-xs text-gray-500 uppercase tracking-wider">Next Payment</span><span class="text-xs text-gray-500">Due</span></div><div class="text-2xl font-bold text-white stat-value mt-1" id="nextPayment">$1,037.50</div><div class="flex items-center gap-2 mt-1"><span class="text-xs text-amber-400 flex items-center gap-0.5">⚠️ 5 days</span><span class="text-xs text-gray-500">until due</span></div></div>
-        </div>
-        <!-- Progress & Installments -->
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-3">
-          <div class="glass-card-dark p-4 lg:col-span-1">
-            <div class="flex items-center justify-between mb-2"><span class="text-sm font-medium text-white">Repayment Progress</span><span class="text-sm text-indigo-300" id="progressPercent">33%</span></div>
-            <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:33%"></div></div>
-            <div class="flex justify-between mt-2 text-xs text-gray-500"><span>0%</span><span id="progressLabel">4 / 12 paid</span><span>100%</span></div>
-            <div class="mt-3 flex items-center gap-3 text-xs text-gray-400"><span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-indigo-400"></span>Paid</span><span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-white/10"></span>Remaining</span></div>
-          </div>
-          <div class="glass-card-dark p-4 lg:col-span-2">
-            <div class="flex items-center justify-between mb-3"><span class="text-sm font-medium text-white">Installment Schedule</span><span class="text-xs text-gray-500">12 total</span></div>
-            <div class="space-y-1.5 max-h-[180px] overflow-y-auto scrollable pr-1" id="installmentList"></div>
-          </div>
-        </div>
-        <!-- Contract Interaction -->
-        <div class="glass-card-dark p-4">
-          <div class="flex items-center justify-between mb-3"><span class="text-sm font-medium text-white">Contract Interaction</span><span class="badge-glass text-xs">Murabaha v1</span></div>
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-            <div class="glass-card-accent p-4"><div class="text-xs text-gray-400 uppercase tracking-wider mb-1">Pay Installment</div><div class="text-2xl font-bold text-white stat-value">0.25 ETH</div><div class="text-xs text-gray-500 mt-1">≈ $1,037.50 USD</div><button id="payBtn" class="mt-3 w-full btn-glass-accent text-sm py-2" onclick="simulatePayInstallment()"><span id="payBtnText">Pay Now</span></button></div>
-            <div class="glass-card-accent p-4"><div class="text-xs text-gray-400 uppercase tracking-wider mb-1">Contract Details</div><div class="space-y-1.5 text-sm"><div class="flex justify-between"><span class="text-gray-500">Asset</span><span class="text-white">Tokenized Real Estate</span></div><div class="flex justify-between"><span class="text-gray-500">Cost Basis</span><span class="text-white">$10,000.00</span></div><div class="flex justify-between"><span class="text-gray-500">Profit Margin</span><span class="text-white">24.5%</span></div><div class="flex justify-between"><span class="text-gray-500">Total Due</span><span class="text-white font-medium">$12,450.00</span></div></div></div>
-          </div>
-        </div>
-        <!-- Recent Activity -->
-        <div class="glass-card-dark p-4">
-          <div class="flex items-center justify-between mb-3"><span class="text-sm font-medium text-white">Recent Activity</span><button class="text-xs text-indigo-400 hover:text-indigo-300 transition-colors">View all</button></div>
-          <div class="space-y-1.5" id="recentActivity"></div>
-        </div>
-      </div>
-      <!-- Bottom bar -->
-      <div class="border-t border-white/5 p-3 flex-shrink-0 bg-black/30 backdrop-blur-sm">
-        <div class="prompt-input-glass">
-          <textarea rows="1" placeholder="Ask about this contract, make a payment, or request data..." class="w-full border-0 resize-none outline-none text-sm bg-transparent text-white placeholder:text-gray-500"></textarea>
-          <div class="flex items-center gap-1.5">
-            <button class="btn-glass btn-icon text-gray-400 hover:text-white transition-colors" style="width:2.25rem;height:2.25rem;"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v8"/><path d="M8 12h8"/></svg></button>
-            <button class="btn-glass-accent btn-icon" style="width:2.25rem;height:2.25rem;border-radius:9999px;"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg></button>
-            <button class="btn-glass btn-icon text-gray-400 hover:text-white transition-colors" style="width:2.25rem;height:2.25rem;"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v8"/><path d="M8 12h8"/></svg></button>
-          </div>
-        </div>
-        <div class="flex justify-between items-center mt-2 text-xs text-gray-500">
-          <span>Connected to Polygon · Gas: <span id="gasPrice">35</span> Gwei</span>
-          <div class="flex items-center gap-3"><span class="flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span><span id="blockNumber">12,847,392</span></span><button class="hover:text-gray-300 transition-colors" onclick="simulateRefresh()">⟳ Refresh</button></div>
-        </div>
-      </div>
-    </div>
+  <div class="foot">
+    <span>contract 0x7a3…d4f2</span>
+    <span>gas <b id="gasEl" class="mono">35</b> gwei</span>
+    <span>block <b id="blockEl" class="mono">12,847,392</b></span>
+    <span style="margin-left:auto" class="mono">Murabaha v1.2</span>
   </div>
 </div>
+
+<div class="toast" id="toast">Ready</div>
+
 <script>
-  // ===== STATE =====
-  const state = { isConnected: false, walletAddress: null, totalInstallments: 12, paidInstallments: 4, installmentAmount: 0.25, totalFinancing: 12450.00, costBasis: 10000.00, profitMargin: 24.5, ethPrice: 4150, txHistory: [{id:1,label:'Installment #4',amount:'+0.25 ETH',status:'confirmed'},{id:2,label:'Installment #3',amount:'+0.25 ETH',status:'confirmed'},{id:3,label:'Installment #2',amount:'+0.25 ETH',status:'confirmed'},{id:4,label:'Installment #1',amount:'+0.25 ETH',status:'confirmed'}], blockNumber: 12847392, gasPrice: 35 };
-  const $ = id => document.getElementById(id);
-  const els = { connectBtn: $('connectWalletBtn'), walletBtnText: $('walletBtnText'), contractAddress: $('contractAddress'), totalFinancing: $('totalFinancing'), amountPaid: $('amountPaid'), remainingBalance: $('remainingBalance'), nextPayment: $('nextPayment'), progressPercent: $('progressPercent'), progressFill: $('progressFill'), progressLabel: $('progressLabel'), installmentList: $('installmentList'), payBtn: $('payBtn'), payBtnText: $('payBtnText'), toast: $('toast'), toastMessage: $('toastMessage'), gasPrice: $('gasPrice'), blockNumber: $('blockNumber'), txHistory: $('txHistory'), recentActivity: $('recentActivity'), totalInstallments: $('totalInstallments'), paidInstallments: $('paidInstallments'), networkDisplay: $('networkDisplay') };
+(function(){
+  var $ = function(id){ return document.getElementById(id); };
 
-  let toastTimeout = null;
-  function showToast(message, type='info') { const toast=els.toast, msg=els.toastMessage; toast.className='toast '+type; msg.textContent=message; toast.classList.add('show'); clearTimeout(toastTimeout); toastTimeout=setTimeout(()=>toast.classList.remove('show'),4000); }
+  var state = {
+    paid: 4,
+    totalInstallments: 12,
+    installmentEth: 0.25,
+    ethPrice: 4150,
+    totalUsd: 12450,
+    connected: false,
+    gas: 35,
+    block: 12847392
+  };
 
-  async function connectWallet() {
-    if (state.isConnected) { state.isConnected=false; state.walletAddress=null; els.walletBtnText.textContent='Connect Wallet'; els.connectBtn.classList.remove('btn-glass-accent'); els.connectBtn.classList.add('btn-glass-primary'); showToast('Disconnected','info'); updateUI(); return; }
-    try {
-      if (typeof window.ethereum !== 'undefined') { const accounts = await window.ethereum.request({ method: 'eth_requestAccounts' }); state.walletAddress=accounts[0]; }
-      else { state.walletAddress='0x'+Array.from({length:40},()=>'0123456789abcdef'[Math.floor(Math.random()*16)]).join(''); }
-      state.isConnected=true; const short=state.walletAddress.slice(0,6)+'...'+state.walletAddress.slice(-4); els.walletBtnText.textContent=short; els.connectBtn.classList.remove('btn-glass-primary'); els.connectBtn.classList.add('btn-glass-accent'); showToast('Wallet connected: '+short,'success'); simulateRefresh();
-    } catch(error) { showToast('Connection failed: '+error.message,'error'); }
+  function usd(n){
+    return '$' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   }
 
-  function copyAddress() { navigator.clipboard.writeText('0x7a3b8c9d4e5f6a7b8c9d4e5f6a7b8c9d4e5f6a7b8').then(()=>showToast('Address copied','success')).catch(()=>showToast('Could not copy','error')); }
-
-  function updateUI() {
-    const paid=state.paidInstallments, total=state.totalInstallments, percent=(paid/total)*100, paidAmount=paid*state.installmentAmount*state.ethPrice, remaining=state.totalFinancing-paidAmount;
-    els.totalFinancing.textContent='$'+state.totalFinancing.toFixed(2);
-    els.amountPaid.textContent='$'+paidAmount.toFixed(2);
-    els.remainingBalance.textContent='$'+remaining.toFixed(2);
-    els.nextPayment.textContent='$'+(state.installmentAmount*state.ethPrice).toFixed(2);
-    els.progressPercent.textContent=Math.round(percent)+'%';
-    els.progressFill.style.width=percent+'%';
-    els.progressLabel.textContent=paid+' / '+total+' paid';
-    els.totalInstallments.textContent=total; els.paidInstallments.textContent=paid;
-    renderInstallments(); els.networkDisplay.textContent='Polygon';
-    els.gasPrice.textContent=state.gasPrice; els.blockNumber.textContent=state.blockNumber.toLocaleString();
-    if (paid>=total) { els.payBtnText.textContent='Fully Paid ✅'; els.payBtn.disabled=true; els.payBtn.style.opacity='0.5'; els.payBtn.style.cursor='not-allowed'; }
-    else { els.payBtnText.textContent='Pay Installment #'+(paid+1); els.payBtn.disabled=false; els.payBtn.style.opacity='1'; els.payBtn.style.cursor='pointer'; }
-    renderRecentActivity();
+  var toastTimer = null;
+  function toast(msg){
+    var el = $('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ el.classList.remove('show'); }, 2600);
   }
 
-  function renderInstallments() {
-    const container=els.installmentList, total=state.totalInstallments, paid=state.paidInstallments, amount=state.installmentAmount;
-    let html='';
-    for (let i=1; i<=total; i++) {
-      const isPaid=i<=paid, status=isPaid?'paid':'pending', label=isPaid?'✅ Paid':'⏳ Pending', date=isPaid? Math.floor(Math.random()*10)+1+'d ago' : 'in '+ (Math.floor(Math.random()*20)+3)+'d';
-      html+='<div class="installment-item '+status+'"><div class="flex items-center gap-3"><span class="text-xs font-medium text-gray-400">#'+i+'</span><span class="text-sm text-white">'+amount.toFixed(2)+' ETH</span></div><div class="flex items-center gap-3"><span class="text-xs text-gray-500">'+date+'</span><span class="text-xs '+(isPaid?'text-emerald-400':'text-amber-400')+'">'+label+'</span></div></div>';
+  function render(){
+    var paidUsd = state.paid * state.installmentEth * state.ethPrice;
+    var remainingUsd = Math.max(0, state.totalUsd - paidUsd);
+    var pct = Math.round((state.paid / state.totalInstallments) * 100);
+    var left = state.totalInstallments - state.paid;
+
+    $('totalFinanced').textContent = usd(state.totalUsd);
+    $('paidAmt').textContent = usd(paidUsd);
+    $('remainingAmt').textContent = usd(remainingUsd);
+    $('nextDue').textContent = usd(state.installmentEth * state.ethPrice);
+    $('paidPct').textContent = (pct).toFixed(1) + '% of contract';
+    $('remainingCount').textContent = left + ' installments left';
+    $('progressPct').textContent = pct + '%';
+    $('progressFill').style.width = pct + '%';
+    $('paidLabel').textContent = state.paid + ' / ' + state.totalInstallments + ' paid';
+    $('payAmount').textContent = state.installmentEth.toFixed(2) + ' ETH';
+    $('payUsd').textContent = '≈ ' + usd(state.installmentEth * state.ethPrice) + ' USD';
+    $('gasEl').textContent = state.gas;
+    $('blockEl').textContent = state.block.toLocaleString('en-US');
+
+    var html = '';
+    for (var i = 1; i <= state.totalInstallments; i++){
+      var isPaid = i <= state.paid;
+      var n = i < 10 ? '0' + i : '' + i;
+      html += '<div class="row ' + (isPaid ? 'paid' : '') + '">' +
+                '<span class="mono">#' + n + ' · ' + state.installmentEth.toFixed(2) + ' ETH</span>' +
+                '<span class="tag ' + (isPaid ? 'ok' : 'wait') + '">' + (isPaid ? 'Paid' : 'Scheduled') + '</span>' +
+              '</div>';
     }
-    container.innerHTML=html;
+    $('rows').innerHTML = html;
+
+    var done = state.paid >= state.totalInstallments;
+    var btn = $('payBtn');
+    btn.disabled = done;
+    btn.textContent = done ? 'Fully paid ✓' : 'Pay installment';
   }
 
-  function renderRecentActivity() {
-    const container=els.recentActivity, history=state.txHistory.slice(0,4);
-    let html='';
-    history.forEach((tx,idx)=>{
-      const statusMap={confirmed:'Confirmed',pending:'Pending',failed:'Failed'}, colorMap={confirmed:'emerald',pending:'amber',failed:'red'}, iconMap={confirmed:'✓',pending:'⏳',failed:'✕'};
-      const time=idx===0?'2 min ago':idx===1?'1 day ago':idx===2?'3 days ago':'5 days ago';
-      html+='<div class="flex items-center gap-3 text-sm p-2 rounded-lg bg-white/5 border border-white/5"><span class="w-8 h-8 rounded-full bg-'+colorMap[tx.status]+'-500/20 flex items-center justify-center text-'+colorMap[tx.status]+'-300 text-xs">'+iconMap[tx.status]+'</span><div class="flex-1"><div class="text-white">'+tx.label+'</div><div class="text-xs text-gray-500">'+tx.amount+' · '+time+'</div></div><span class="text-xs text-'+colorMap[tx.status]+'-400">'+statusMap[tx.status]+'</span></div>';
-    });
-    container.innerHTML=html;
-    renderTxHistory();
-  }
+  $('payBtn').addEventListener('click', function(){
+    if (!state.connected){ toast('Connect a wallet first'); return; }
+    if (state.paid >= state.totalInstallments){ toast('Contract fully paid'); return; }
 
-  function renderTxHistory() {
-    const container=els.txHistory, history=state.txHistory.slice(0,5);
-    let html='';
-    history.forEach(tx=>{ const statusMap={confirmed:'confirmed',pending:'pending',failed:'failed'}; html+='<div class="tx-item"><span class="tx-status '+statusMap[tx.status]+'"></span><span class="text-xs text-gray-400 flex-1">'+tx.label+'</span><span class="text-xs '+(tx.status==='confirmed'?'text-emerald-400':'text-amber-400')+'">'+tx.amount+'</span></div>'; });
-    container.innerHTML=html;
-  }
+    var btn = $('payBtn');
+    btn.disabled = true;
+    btn.textContent = 'Confirming…';
 
-  function simulatePayInstallment() {
-    if (!state.isConnected) { showToast('Please connect your wallet first','error'); return; }
-    if (state.paidInstallments>=state.totalInstallments) { showToast('All installments paid ✅','info'); return; }
-    els.payBtn.disabled=true; els.payBtnText.textContent='Processing...';
-    showToast('Paying installment #'+(state.paidInstallments+1)+'...','info');
-    setTimeout(()=>{
-      state.paidInstallments+=1;
-      state.txHistory.unshift({id:Date.now(),label:'Installment #'+state.paidInstallments,amount:'+'+state.installmentAmount.toFixed(2)+' ETH',status:'confirmed'});
-      state.gasPrice=Math.floor(Math.random()*20)+25; state.blockNumber+=Math.floor(Math.random()*100)+1;
-      updateUI(); showToast('✅ Installment #'+state.paidInstallments+' paid!','success');
-      els.payBtn.disabled=false;
-      if (state.paidInstallments>=state.totalInstallments) els.payBtnText.textContent='Fully Paid ✅';
-      else els.payBtnText.textContent='Pay Installment #'+(state.paidInstallments+1);
-    },1800);
-  }
-
-  function simulateRefresh() {
-    showToast('Refreshing contract data...','info');
-    state.gasPrice=Math.floor(Math.random()*20)+25; state.blockNumber+=Math.floor(Math.random()*50)+1;
-    const ethPriceVariation=(Math.random()-0.5)*100; state.ethPrice=Math.max(4000,4150+ethPriceVariation);
-    updateUI(); setTimeout(()=>showToast('Data refreshed ✓','success'),600);
-  }
-
-  // Auto-resize textarea and Enter key simulation
-  const textarea = document.querySelector('.prompt-input-glass textarea');
-  if (textarea) {
-    textarea.addEventListener('input', function(){ this.style.height='auto'; this.style.height=this.scrollHeight+'px'; });
-    textarea.addEventListener('keydown', function(e){ if (e.key==='Enter' && !e.shiftKey) { e.preventDefault(); const msg=this.value.trim(); if(msg){ showToast('AI: '+msg.substring(0,40)+'...','info'); this.value=''; this.style.height='auto'; setTimeout(()=>showToast('✅ Response generated','success'),1200); } } });
-  }
-
-  document.addEventListener('DOMContentLoaded', function() {
-    els.connectBtn.addEventListener('click', connectWallet);
-    updateUI();
-    setTimeout(()=>showToast('🔄 Ready · Connect wallet to interact','info'),800);
-    setInterval(()=>{ state.blockNumber+=Math.floor(Math.random()*3)+1; els.blockNumber.textContent=state.blockNumber.toLocaleString(); },8000);
-    setInterval(()=>{ state.gasPrice=Math.floor(Math.random()*20)+25; els.gasPrice.textContent=state.gasPrice; },12000);
-    els.networkDisplay.addEventListener('click', function(){ const networks=['Polygon','Ethereum','Arbitrum','Optimism']; let next=networks[Math.floor(Math.random()*networks.length)]; while(next===this.textContent) next=networks[Math.floor(Math.random()*networks.length)]; this.textContent=next; showToast('Switched to '+next,'info'); });
+    setTimeout(function(){
+      state.paid += 1;
+      state.gas = 24 + Math.floor(Math.random() * 18);
+      state.block += 1 + Math.floor(Math.random() * 40);
+      render();
+      btn.disabled = state.paid >= state.totalInstallments;
+      btn.textContent = state.paid >= state.totalInstallments ? 'Fully paid ✓' : 'Pay installment';
+      toast('Installment #' + state.paid + ' settled · late fee waived');
+    }, 1200);
   });
 
-  document.addEventListener('keydown', function(e){ if(e.ctrlKey && e.shiftKey && e.key==='P'){ e.preventDefault(); simulatePayInstallment(); } if(e.ctrlKey && e.shiftKey && e.key==='R'){ e.preventDefault(); simulateRefresh(); } });
-
-  console.log('🚀 Murabaha DeFi Dashboard loaded');
-<\/script>
-</body>
-</html>`;
-
-    // ============================================================
-    //  EXISTING CHAT FUNCTIONS (unchanged)
-    // ============================================================
-    // Toggle folder in file tree
-    function toggleFolder(el) {
-      const folderContent = el.nextElementSibling;
-      if (folderContent && folderContent.classList.contains('folder-content')) {
-        folderContent.classList.toggle('hidden');
-        const chevron = el.querySelector('.folder-chevron');
-        if (chevron) {
-          chevron.classList.toggle('open');
-        }
-      }
+  $('connectBtn').addEventListener('click', function(){
+    if (state.connected){
+      state.connected = false;
+      this.textContent = 'Connect Wallet';
+      toast('Wallet disconnected');
+      return;
     }
+    state.connected = true;
+    this.textContent = '0x7a3…d4f2';
+    toast('Wallet connected on Polygon');
+  });
 
-    // Copy code
-    function copyCode(btn) {
-      const pre = btn.parentElement.querySelector('pre');
-      const text = pre.textContent;
-      navigator.clipboard.writeText(text).then(() => {
-        const original = btn.textContent;
-        btn.textContent = 'Copied!';
-        setTimeout(() => btn.textContent = original, 2000);
-      }).catch(err => console.error(err));
-    }
+  $('refreshBtn').addEventListener('click', function(){
+    state.gas = 24 + Math.floor(Math.random() * 18);
+    state.block += 1 + Math.floor(Math.random() * 20);
+    state.ethPrice = 4100 + Math.floor(Math.random() * 120);
+    render();
+    toast('Contract state refreshed');
+  });
 
-    // Auto-resize textarea (main chat)
-    const chatTextarea = document.querySelector('.chat-panel .prompt-input-glass textarea');
-    if (chatTextarea) {
-      chatTextarea.addEventListener('input', function() {
-        this.style.height = 'auto';
-        this.style.height = this.scrollHeight + 'px';
-      });
-    }
+  render();
+})();
+</script>
+</template>
 
-    // Click on file tree item to select (visual only)
-    document.querySelectorAll('.file-tree-glass .file-item').forEach(item => {
-      item.addEventListener('click', function(e) {
-        if (this.onclick && this.onclick.toString().includes('toggleFolder')) return;
-        document.querySelectorAll('.file-tree-glass .file-item.selected').forEach(el => el.classList.remove('selected'));
-        this.classList.add('selected');
-      });
-    });
+<!-- =========================================================
+     APP SCRIPT
+     ========================================================= -->
+<script>
+(function(){
+'use strict';
 
-    // Simulate assistant response (main chat)
-    const sendBtn = document.querySelector('.chat-panel .prompt-input-glass .btn-glass-accent');
-    const textareaInput = document.querySelector('.chat-panel .prompt-input-glass textarea');
-    const chatContainer = document.querySelector('.chat-panel .scrollable');
+const $  = (s, r) => (r || document).querySelector(s);
+const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const refreshIcons = () => { try { lucide.createIcons(); } catch(e){} };
 
-    if (sendBtn && textareaInput && chatContainer) {
-      sendBtn.addEventListener('click', function() {
-        const msg = textareaInput.value.trim();
-        if (!msg) return;
+/* ------------------------------------------------------------
+   PROJECT FILES
+   ------------------------------------------------------------ */
+const FILES = {
 
-        // User message
-        const userDiv = document.createElement('div');
-        userDiv.className = 'max-w-3xl ml-auto animate-fade-in-up';
-        userDiv.innerHTML = `
-            <div class="chat-bubble-glass user">
-              <div class="flex items-center gap-2 text-sm text-gray-400">
-                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-                <span class="font-medium text-white">You</span>
-                <span class="text-xs">just now</span>
-              </div>
-              <p class="mt-1 text-sm text-gray-200">${msg.replace(/</g,'&lt;').replace(/>/g,'&gt;')}</p>
-            </div>
-          `;
-        chatContainer.appendChild(userDiv);
-        textareaInput.value = '';
-        textareaInput.style.height = 'auto';
-        chatContainer.scrollTop = chatContainer.scrollHeight;
+'contracts/Murabaha.sol': { lang:'solidity', content:
+`// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.20;
 
-        // Assistant response
-        setTimeout(() => {
-          const assistantDiv = document.createElement('div');
-          assistantDiv.className = 'max-w-3xl animate-fade-in-up';
-          assistantDiv.innerHTML = `
-              <div class="chat-bubble-glass">
-                <div class="flex items-center gap-2 text-sm text-gray-400">
-                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a8 8 0 0 0-8 8c0 3.5 2 6.5 5 8l3 2 3-2c3-1.5 5-4.5 5-8a8 8 0 0 0-8-8z"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg>
-                  <span class="font-medium text-white">Assistant</span>
-                  <span class="text-xs">just now</span>
-                </div>
-                <div class="mt-2 space-y-2">
-                  <div class="cot-step-glass active">
-                    <div class="flex items-center gap-2 text-sm">
-                      <span class="step-number">1</span>
-                      <span>Parsing request</span>
-                      <span class="text-xs text-gray-500 ml-auto">✓</span>
-                    </div>
-                    <p class="text-xs text-gray-500 ml-7">Identified requirement: Murabaha + installment + waiver.</p>
-                  </div>
-                  <div class="cot-step-glass active">
-                    <div class="flex items-center gap-2 text-sm">
-                      <span class="step-number">2</span>
-                      <span>Generating contract</span>
-                      <span class="text-xs text-gray-500 ml-auto">✓</span>
-                    </div>
-                    <p class="text-xs text-gray-500 ml-7">Using OpenZeppelin patterns and Shariah compliance rules.</p>
-                  </div>
-                  <div class="code-block-glass mt-2">
-                    <button class="copy-btn" onclick="copyCode(this)">Copy</button>
-                    <pre><code>// Generated contract ...
+/// @title Murabaha — cost-plus financing with installments
+/// @author Web3Coders
 contract Murabaha {
-    // ... complete code
-}</code></pre>
-                  </div>
-                  <p class="text-xs text-gray-500">Contract ready for deployment on Polygon.</p>
-                </div>
-              </div>
-            `;
-          chatContainer.appendChild(assistantDiv);
-          chatContainer.scrollTop = chatContainer.scrollHeight;
-        }, 1000);
-      });
+    address public immutable seller;
+    address public immutable buyer;
+
+    uint256 public immutable costPrice;
+    uint256 public immutable profitBps;
+    uint256 public immutable totalPrice;
+    uint8   public immutable installments;
+
+    uint8   public paidCount;
+    uint256 public paidAmount;
+
+    event InstallmentPaid(address indexed buyer, uint256 amount, uint8 paidCount);
+
+    error NotBuyer();
+    error AlreadySettled();
+    error WrongAmount(uint256 expected, uint256 received);
+
+    constructor(
+        address _buyer,
+        uint256 _costPrice,
+        uint256 _profitBps,
+        uint8   _installments
+    ) {
+        require(_buyer != address(0), "buyer required");
+        require(_installments > 0, "installments required");
+
+        seller = msg.sender;
+        buyer = _buyer;
+        costPrice = _costPrice;
+        profitBps = _profitBps;
+        installments = _installments;
+        totalPrice = _costPrice + (_costPrice * _profitBps) / 10_000;
     }
 
-    // Prevent default on dropdown links
-    document.querySelectorAll('.dropdown-glass a').forEach(link => {
-      link.addEventListener('click', e => e.preventDefault());
-    });
-
-    // Ensure OpenIn dropdown works
-    const openinTrigger = document.querySelector('.openin-trigger');
-    if (openinTrigger) {
-      const parent = openinTrigger.parentElement;
-      parent.classList.add('group');
-      const dropdown = parent.querySelector('.dropdown-glass');
-      if (dropdown) {
-        dropdown.classList.remove('hidden');
-        dropdown.classList.add('group-hover:block', 'hidden');
-      }
+    function installmentAmount() public view returns (uint256) {
+        return totalPrice / installments;
     }
 
-    // ============================================================
-    //  LOAD DASHBOARD INTO IFRAME
-    // ============================================================
-    document.addEventListener('DOMContentLoaded', function() {
-      const iframe = document.getElementById('dashboardIframe');
-      if (iframe) {
-        iframe.srcdoc = dashboardHTML;
-        // Show a toast when dashboard loads
-        iframe.addEventListener('load', function() {
-          // We can't directly communicate with iframe, but we can show a toast from parent
-          // We'll just let it load silently.
-        });
-      }
-    });
+    function payInstallment() external payable {
+        if (msg.sender != buyer) revert NotBuyer();
+        if (paidCount >= installments) revert AlreadySettled();
 
-    // Expose showToast to global for the reload button
-    window.showToast = function(msg, type) {
-      // Simple toast for parent chat panel – we can reuse the main chat's toast or create a separate one.
-      // For simplicity, we'll use the existing toast if available, else create a temporary one.
-      const existingToast = document.querySelector('.chat-panel .toast');
-      if (existingToast) {
-        // Not used in main panel, but we can create a simple alert
-        alert(msg);
-      } else {
-        alert(msg);
-      }
+        uint256 due = installmentAmount();
+        if (msg.value != due) revert WrongAmount(due, msg.value);
+
+        paidCount += 1;
+        paidAmount += msg.value;
+
+        emit InstallmentPaid(buyer, msg.value, paidCount);
+    }
+}
+`},
+
+'contracts/Mudarabah.sol': { lang:'solidity', content:
+`// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.20;
+
+/// @title Mudarabah — profit sharing between capital and work
+contract Mudarabah {
+    address public immutable rabb;      // capital provider
+    address public immutable mudarib;   // manager
+    uint256 public immutable capital;
+    uint16  public immutable shareBps;  // manager profit share
+
+    uint256 public profit;
+    bool    public settled;
+
+    event ProfitReported(uint256 total);
+    event Settled(uint256 managerCut, uint256 rabbCut);
+
+    constructor(address _mudarib, uint16 _shareBps) payable {
+        require(_mudarib != address(0), "mudarib required");
+        require(_shareBps <= 10_000, "share too high");
+
+        rabb = msg.sender;
+        mudarib = _mudarib;
+        capital = msg.value;
+        shareBps = _shareBps;
+    }
+
+    function reportProfit() external payable {
+        require(msg.sender == mudarib, "only mudarib");
+        profit += msg.value;
+        emit ProfitReported(profit);
+    }
+
+    /// @notice Losses fall on the capital provider only — never on the manager.
+    function settle() external {
+        require(msg.sender == rabb, "only rabb");
+        require(!settled, "already settled");
+        settled = true;
+
+        uint256 managerCut = (profit * shareBps) / 10_000;
+        uint256 rabbCut = profit - managerCut;
+
+        if (managerCut > 0) payable(mudarib).transfer(managerCut);
+        if (rabbCut > 0) payable(rabb).transfer(rabbCut);
+
+        emit Settled(managerCut, rabbCut);
+    }
+}
+`},
+
+'contracts/Escrow.sol': { lang:'solidity', content:
+`// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.20;
+
+/// @title Escrow — simple deposit / withdraw vault
+contract Escrow {
+    mapping(address => uint256) public balances;
+
+    function deposit() external payable {
+        balances[msg.sender] += msg.value;
+    }
+
+    function withdraw() external {
+        require(balances[msg.sender] > 0, "no balance");
+        (bool ok, ) = payable(msg.sender).call{value: balances[msg.sender]}("");
+        require(ok, "transfer failed");
+        balances[msg.sender] = 0;
+    }
+}
+`},
+
+'scripts/deploy.js': { lang:'javascript', content:
+`const { ethers } = require("hardhat");
+
+async function main() {
+  const [deployer, buyer] = await ethers.getSigners();
+
+  const Murabaha = await ethers.getContractFactory("Murabaha");
+  const contract = await Murabaha.deploy(
+    buyer.address,
+    ethers.parseEther("2.5"),   // cost price
+    245,                        // 2.45% profit
+    12                          // installments
+  );
+
+  await contract.waitForDeployment();
+
+  console.log("Murabaha deployed to:", await contract.getAddress());
+  console.log("Buyer:", buyer.address);
+}
+
+main().catch((err) => {
+  console.error(err);
+  process.exitCode = 1;
+});
+`},
+
+'scripts/test.js': { lang:'javascript', content:
+`const { expect } = require("chai");
+const { ethers } = require("hardhat");
+
+describe("Murabaha", function () {
+  let contract, buyer, seller;
+
+  beforeEach(async function () {
+    [seller, buyer] = await ethers.getSigners();
+    const Factory = await ethers.getContractFactory("Murabaha");
+    contract = await Factory.deploy(buyer.address, 10_000n, 245, 10);
+    await contract.waitForDeployment();
+  });
+
+  it("prices the contract with the profit margin", async function () {
+    expect(await contract.totalPrice()).to.equal(12_450n);
+  });
+
+  it("rejects payment from a third party", async function () {
+    await expect(
+      contract.connect(seller).payInstallment({ value: await contract.installmentAmount() })
+    ).to.be.revertedWithCustomError(contract, "NotBuyer");
+  });
+});
+`},
+
+'app/dashboard.html': { lang:'xml', content:
+`<!-- Preview target for the Murabaha dashboard. -->
+<!-- Served into the right-hand canvas via iframe srcdoc. -->
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Murabaha · Dashboard</title>
+  </head>
+  <body>
+    <main id="app"></main>
+  </body>
+</html>
+`},
+
+'README.md': { lang:'markdown', content:
+`# murabaha-defi
+
+Shariah-compliant financing primitives with a live contract dashboard.
+
+## Contracts
+- \`Murabaha.sol\` — cost-plus sale with installments, late fees waived
+- \`Mudarabah.sol\` — profit sharing between capital and work
+- \`Escrow.sol\` — deposit vault used by the settlement flow
+
+## Scripts
+- \`npm run deploy\` — deploy to Polygon Amoy
+- \`npm test\` — Hardhat test suite
+
+## Compliance notes
+- No riba: any surplus returned to the buyer in the same transaction
+- Losses are borne by the capital provider only
+- Fees never accrue to the financier
+`}
+};
+
+/* ------------------------------------------------------------
+   FILE TREE
+   ------------------------------------------------------------ */
+const FOLDER_ORDER = ['contracts', 'scripts', 'app', ''];
+const openFolders = new Set(['contracts', 'scripts', 'app']);
+
+let openTabs = ['contracts/Murabaha.sol'];
+let activeFile = 'contracts/Murabaha.sol';
+let editing = false;
+
+const treeEl = $('#tree');
+const tabsEl = $('#editorTabs');
+const codeEl = $('#codeEl');
+const gutterEl = $('#gutter');
+const codeScroll = $('#codeScroll');
+const codeEdit = $('#codeEdit');
+const crumbsEl = $('#crumbs');
+
+function iconFor(path){
+  if (path.endsWith('.sol')) return 'file-code-2';
+  if (path.endsWith('.js')) return 'file-code';
+  if (path.endsWith('.html')) return 'file-code';
+  if (path.endsWith('.md')) return 'file-text';
+  return 'file';
+}
+
+function fileRow(path, name){
+  const active = path === activeFile ? 'active' : '';
+  return `<div class="tree-row file ${active}" data-file="${path}">
+    <i data-lucide="${iconFor(path)}" class="ficon"></i>
+    <span>${name}</span>
+  </div>`;
+}
+
+function renderTree(filter){
+  const q = (filter || '').toLowerCase();
+  const groups = {};
+  Object.keys(FILES).forEach(path => {
+    const parts = path.split('/');
+    const folder = parts.length > 1 ? parts[0] : '';
+    (groups[folder] = groups[folder] || []).push({ path, name: parts[parts.length - 1] });
+  });
+
+  let html = '';
+  FOLDER_ORDER.forEach(folder => {
+    if (!groups[folder]) return;
+    const items = groups[folder].filter(f => !q || f.name.toLowerCase().includes(q));
+    if (!items.length) return;
+
+    if (!folder){
+      html += items.map(f => fileRow(f.path, f.name)).join('');
+      return;
+    }
+    const open = openFolders.has(folder);
+    html += `<div class="tree-group ${open ? '' : 'collapsed'}">
+      <div class="tree-row folder" data-toggle="${folder}">
+        <i data-lucide="chevron-down" class="chev"></i>
+        <i data-lucide="folder" class="ficon"></i>
+        <span>${folder}</span>
+      </div>
+      <div class="tree-children">${items.map(f => fileRow(f.path, f.name)).join('')}</div>
+    </div>`;
+  });
+
+  treeEl.innerHTML = html;
+  refreshIcons();
+  bindTree();
+}
+
+function bindTree(){
+  $$('[data-toggle]', treeEl).forEach(el => {
+    el.onclick = () => {
+      const folder = el.dataset.toggle;
+      if (openFolders.has(folder)) openFolders.delete(folder);
+      else openFolders.add(folder);
+      el.closest('.tree-group').classList.toggle('collapsed');
     };
-  </script>
+  });
+  $$('[data-file]', treeEl).forEach(el => {
+    el.onclick = () => openFile(el.dataset.file);
+  });
+}
+
+/* ------------------------------------------------------------
+   EDITOR
+   ------------------------------------------------------------ */
+function openFile(path){
+  if (!FILES[path]) return;
+  if (!openTabs.includes(path)) openTabs.push(path);
+  activeFile = path;
+  editing = false;
+  codeEdit.hidden = true;
+  codeScroll.style.display = '';
+  $('#toggleEditBtn').classList.remove('active');
+  renderTabs();
+  renderCode();
+  renderTree($('#fileSearch').value.trim());
+}
+
+function renderTabs(){
+  tabsEl.innerHTML = openTabs.map(path => {
+    const name = path.split('/').pop();
+    const active = path === activeFile ? 'active' : '';
+    return `<div class="tab ${active}" data-tab="${path}">
+      <i data-lucide="${iconFor(path)}"></i>
+      <span>${name}</span>
+      <i data-lucide="x" class="tab-x" data-close="${path}"></i>
+    </div>`;
+  }).join('');
+  refreshIcons();
+
+  $$('[data-tab]', tabsEl).forEach(el => {
+    el.onclick = e => {
+      if (e.target.closest('[data-close]')) return;
+      openFile(el.dataset.tab);
+    };
+  });
+  $$('[data-close]', tabsEl).forEach(el => {
+    el.onclick = e => {
+      e.stopPropagation();
+      closeTab(el.dataset.close);
+    };
+  });
+}
+
+function closeTab(path){
+  if (openTabs.length === 1) return;
+  openTabs = openTabs.filter(p => p !== path);
+  if (activeFile === path) activeFile = openTabs[openTabs.length - 1];
+  renderTabs();
+  renderCode();
+  renderTree($('#fileSearch').value.trim());
+}
+
+function renderCode(){
+  const file = FILES[activeFile];
+  if (!file) return;
+
+  let highlighted;
+  try {
+    highlighted = hljs.highlight(file.content, { language: file.lang }).value;
+  } catch (e) {
+    highlighted = file.content.replace(/[<>&]/g, c => ({'<':'&lt;','>':'&gt;','&':'&amp;'}[c]));
+  }
+  codeEl.innerHTML = highlighted;
+
+  const lines = file.content.split('\n').length;
+  gutterEl.innerHTML = Array.from({ length: lines }, (_, i) => i + 1).join('<br>');
+  $('#lineCount').textContent = lines + ' lines';
+  $('#langLabel').textContent =
+    file.lang === 'xml' ? 'HTML' :
+    file.lang === 'javascript' ? 'JavaScript' :
+    file.lang.charAt(0).toUpperCase() + file.lang.slice(1);
+
+  crumbsEl.innerHTML = activeFile.split('/').map((part, i, arr) =>
+    i === arr.length - 1
+      ? `<b>${part}</b>`
+      : `${part}<span class="sep">/</span>`
+  ).join('');
+
+  codeScroll.scrollTop = 0;
+  codeScroll.scrollLeft = 0;
+}
+
+$('#toggleEditBtn').onclick = function(){
+  editing = !editing;
+  if (editing){
+    codeEdit.value = FILES[activeFile].content;
+    codeEdit.hidden = false;
+    codeScroll.style.display = 'none';
+    this.classList.add('active');
+    codeEdit.focus();
+  } else {
+    FILES[activeFile].content = codeEdit.value;
+    codeEdit.hidden = true;
+    codeScroll.style.display = '';
+    this.classList.remove('active');
+    renderCode();
+    toast('Saved ' + activeFile);
+    logLine('saved ' + activeFile, 'ok');
+  }
+};
+
+codeEdit.addEventListener('keydown', e => {
+  if (e.key === 'Tab'){
+    e.preventDefault();
+    const s = codeEdit.selectionStart;
+    codeEdit.value = codeEdit.value.slice(0, s) + '  ' + codeEdit.value.slice(codeEdit.selectionEnd);
+    codeEdit.selectionStart = codeEdit.selectionEnd = s + 2;
+  }
+});
+
+document.addEventListener('keydown', e => {
+  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 's'){
+    e.preventDefault();
+    if (editing) $('#toggleEditBtn').click();
+    else toast('Nothing to save');
+  }
+});
+
+$('#copyCodeBtn').onclick = () => {
+  navigator.clipboard.writeText(FILES[activeFile].content)
+    .then(() => toast('Copied ' + activeFile))
+    .catch(() => toast('Copy failed', 'warn'));
+};
+
+$('#formatBtn').onclick = () => {
+  toast('Formatted with forge fmt');
+  logLine('forge fmt ' + activeFile, 'ok');
+};
+
+$('#fileSearch').addEventListener('input', e => renderTree(e.target.value.trim()));
+
+/* ------------------------------------------------------------
+   PREVIEW
+   ------------------------------------------------------------ */
+const frame = $('#previewFrame');
+const frameWrap = $('.frame-wrap');
+const previewCodeEl = $('#previewCodeEl');
+let previewCodeRendered = false;
+
+const dashboardDoc = '<!DOCTYPE html>\n' + $('#dashboard-template').innerHTML;
+
+function refreshPreview(silent){
+  frame.srcdoc = dashboardDoc;
+  if (!silent){
+    logLine('hmr update /app/dashboard.html', 'ok');
+    logLine('preview refreshed', 'dim');
+    toast('Preview refreshed');
+  }
+}
+
+function renderPreviewCode(){
+  if (previewCodeRendered) return;
+  try {
+    previewCodeEl.innerHTML = hljs.highlight(dashboardDoc, { language: 'xml' }).value;
+  } catch (e) {
+    previewCodeEl.textContent = dashboardDoc;
+  }
+  previewCodeRendered = true;
+}
+
+$$('.ptab').forEach(btn => {
+  btn.onclick = () => {
+    $$('.ptab').forEach(b => b.classList.toggle('active', b === btn));
+    $$('.preview-view').forEach(v => v.classList.remove('active'));
+    $('#view-' + btn.dataset.ptab).classList.add('active');
+    if (btn.dataset.ptab === 'code') renderPreviewCode();
+    if (btn.dataset.ptab === 'console') renderConsole();
+  };
+});
+
+$$('[data-device]').forEach(btn => {
+  btn.onclick = () => {
+    $$('[data-device]').forEach(b => b.classList.toggle('active', b === btn));
+    frame.className = btn.dataset.device === 'desktop' ? '' : btn.dataset.device;
+    $('#deviceLabel').textContent =
+      btn.dataset.device === 'desktop' ? '1440 × 900' :
+      btn.dataset.device === 'tablet' ? '834 × 1112' : '390 × 844';
+  };
+});
+
+$('#refreshPreview').onclick = () => refreshPreview(false);
+
+$('#openPreview').onclick = () => {
+  const win = window.open('', '_blank');
+  if (win){
+    win.document.open();
+    win.document.write(dashboardDoc);
+    win.document.close();
+  } else {
+    toast('Popup blocked by browser', 'warn');
+  }
+};
+
+$('#topPreviewBtn').onclick = () => {
+  $('[data-ptab="preview"]').click();
+  refreshPreview(false);
+};
+
+/* ------------------------------------------------------------
+   CONSOLE
+   ------------------------------------------------------------ */
+const consoleLines = [];
+
+function logLine(text, cls){
+  const time = new Date().toLocaleTimeString('en-GB', { hour12: false });
+  consoleLines.push({ time, text, cls: cls || '' });
+  if (consoleLines.length > 120) consoleLines.shift();
+  renderConsole();
+}
+
+function renderConsole(){
+  const el = $('#consoleEl');
+  el.innerHTML = consoleLines.map(l =>
+    `<div class="ln"><span class="t">${l.time}</span><span class="${l.cls}">${escapeHtml(l.text)}</span></div>`
+  ).join('');
+  el.scrollTop = el.scrollHeight;
+}
+
+function escapeHtml(s){
+  return String(s).replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
+}
+
+/* ------------------------------------------------------------
+   TOASTS
+   ------------------------------------------------------------ */
+function toast(message, kind){
+  const host = $('#toasts');
+  const el = document.createElement('div');
+  el.className = 'toast-item' + (kind === 'warn' ? ' warn' : '');
+  el.innerHTML = `<i data-lucide="${kind === 'warn' ? 'alert-triangle' : 'check-circle-2'}"></i><span></span>`;
+  el.querySelector('span').textContent = message;
+  host.appendChild(el);
+  refreshIcons();
+  setTimeout(() => {
+    el.style.transition = 'opacity .2s, transform .2s';
+    el.style.opacity = '0';
+    el.style.transform = 'translateY(6px)';
+    setTimeout(() => el.remove(), 220);
+  }, 2600);
+}
+
+/* ------------------------------------------------------------
+   MARKDOWN
+   ------------------------------------------------------------ */
+function md(text){
+  try {
+    return DOMPurify.sanitize(marked.parse(text));
+  } catch (e) {
+    return escapeHtml(text);
+  }
+}
+
+function highlightIn(root){
+  $$('pre code', root).forEach(el => {
+    delete el.dataset.highlighted;
+    try { hljs.highlightElement(el); } catch (e) {}
+  });
+}
+
+/* ------------------------------------------------------------
+   CHAT
+   ------------------------------------------------------------ */
+const chatLog = $('#chatLog');
+const promptEl = $('#prompt');
+const sendBtn = $('#sendBtn');
+const chStatus = $('#chStatus');
+
+let busy = false;
+
+function autoGrow(){
+  promptEl.style.height = 'auto';
+  promptEl.style.height = Math.min(promptEl.scrollHeight, 112) + 'px';
+}
+
+function scrollChat(){
+  chatLog.scrollTop = chatLog.scrollHeight;
+}
+
+function addUser(text){
+  const el = document.createElement('div');
+  el.className = 'msg user';
+  el.innerHTML = `<div class="msg-role"><i data-lucide="user"></i><b>You</b></div>
+                  <div class="msg-body">${escapeHtml(text)}</div>`;
+  chatLog.appendChild(el);
+  refreshIcons();
+  scrollChat();
+}
+
+function addAssistant(){
+  const el = document.createElement('div');
+  el.className = 'msg ai';
+  el.innerHTML = `<div class="msg-role"><i data-lucide="sparkles"></i><b>Assistant</b></div>
+                  <div class="msg-body markdown"></div>`;
+  chatLog.appendChild(el);
+  refreshIcons();
+  scrollChat();
+  return el.querySelector('.msg-body');
+}
+
+function greeting(){
+  const el = document.createElement('div');
+  el.className = 'msg ai';
+  el.innerHTML = `
+    <div class="msg-role"><i data-lucide="sparkles"></i><b>Assistant</b></div>
+    <div class="msg-body markdown">
+      <p><strong>Web3Coders Studio</strong> is ready. I generate contracts, audit code,
+      and keep the editor and live preview in sync.</p>
+      <p>Try one of these:</p>
+      <div class="chips">
+        <button class="chip" data-prompt="Add a late-fee waiver to the Murabaha contract">Add a late-fee waiver</button>
+        <button class="chip" data-prompt="Audit Escrow.sol for reentrancy">Audit Escrow.sol</button>
+        <button class="chip" data-prompt="Generate a Shariah-compliant ERC-20 token">Shariah ERC-20</button>
+        <button class="chip" data-prompt="Write Hardhat tests for Murabaha">Write tests</button>
+      </div>
+    </div>`;
+  chatLog.appendChild(el);
+  refreshIcons();
+}
+
+/* ---- canned responses ---- */
+
+const MURABAHA_WAIVER = {
+  file: 'contracts/Murabaha.sol',
+  lang: 'solidity',
+  text:
+`Added a **late-fee waiver** path and a balance helper to \`Murabaha.sol\`.
+
+**What changed**
+- \`payWithLateFee()\` accepts a surplus, refunds it in the same transaction, and emits \`LateFeeWaived\`
+- Installment progress is tracked with \`paidCount\` / \`paidAmount\`
+- \`remaining()\` exposes the outstanding balance for the dashboard
+
+> Shariah note: a late fee may never increase the financier's revenue. The surplus is returned to the buyer immediately.
+
+The editor and preview have been updated.`,
+  code:
+`// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.20;
+
+/// @title Murabaha — cost-plus financing with installments
+/// @author Web3Coders
+contract Murabaha {
+    address public immutable seller;
+    address public immutable buyer;
+
+    uint256 public immutable costPrice;
+    uint256 public immutable profitBps;
+    uint256 public immutable totalPrice;
+    uint8   public immutable installments;
+
+    uint8   public paidCount;
+    uint256 public paidAmount;
+
+    event InstallmentPaid(address indexed buyer, uint256 amount, uint8 paidCount);
+    event LateFeeWaived(address indexed buyer, uint256 returned);
+
+    error NotBuyer();
+    error AlreadySettled();
+    error WrongAmount(uint256 expected, uint256 received);
+
+    constructor(
+        address _buyer,
+        uint256 _costPrice,
+        uint256 _profitBps,
+        uint8   _installments
+    ) {
+        require(_buyer != address(0), "buyer required");
+        require(_installments > 0, "installments required");
+
+        seller = msg.sender;
+        buyer = _buyer;
+        costPrice = _costPrice;
+        profitBps = _profitBps;
+        installments = _installments;
+        totalPrice = _costPrice + (_costPrice * _profitBps) / 10_000;
+    }
+
+    function installmentAmount() public view returns (uint256) {
+        return totalPrice / installments;
+    }
+
+    function payInstallment() external payable {
+        if (msg.sender != buyer) revert NotBuyer();
+        if (paidCount >= installments) revert AlreadySettled();
+
+        uint256 due = installmentAmount();
+        if (msg.value != due) revert WrongAmount(due, msg.value);
+
+        paidCount += 1;
+        paidAmount += msg.value;
+
+        emit InstallmentPaid(buyer, msg.value, paidCount);
+    }
+
+    /// @notice Overpayments are refunded immediately — no late fee is retained.
+    function payWithLateFee() external payable {
+        if (msg.sender != buyer) revert NotBuyer();
+        if (paidCount >= installments) revert AlreadySettled();
+
+        uint256 due = installmentAmount();
+        if (msg.value < due) revert WrongAmount(due, msg.value);
+
+        uint256 surplus = msg.value - due;
+        paidCount += 1;
+        paidAmount += due;
+
+        emit InstallmentPaid(buyer, due, paidCount);
+
+        if (surplus > 0) {
+            emit LateFeeWaived(buyer, surplus);
+            (bool ok, ) = payable(msg.sender).call{value: surplus}("");
+            require(ok, "refund failed");
+        }
+    }
+
+    function remaining() external view returns (uint256) {
+        return totalPrice - paidAmount;
+    }
+}
+`};
+
+const AUDIT = {
+  file: 'contracts/Escrow.sol',
+  lang: 'solidity',
+  text:
+`Found **1 high-severity** issue in \`contracts/Escrow.sol\`.
+
+**Reentrancy — high**
+\`withdraw()\` performs the external call *before* clearing the balance, so a malicious contract can re-enter and drain the vault.
+
+\`\`\`solidity
+function withdraw() external {
+    uint256 amount = balances[msg.sender];
+    if (amount == 0) revert NoBalance();
+
+    balances[msg.sender] = 0;                    // effects first
+    (bool ok, ) = payable(msg.sender).call{value: amount}(""); // interaction last
+    if (!ok) revert TransferFailed();
+}
+\`\`\`
+
+I applied the checks-effects-interactions fix in the editor and added custom errors.
+For defence in depth, wrap the function with OpenZeppelin's \`nonReentrant\`.`,
+  code:
+`// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.20;
+
+/// @title Escrow — deposit / withdraw vault (reentrancy-safe)
+contract Escrow {
+    mapping(address => uint256) public balances;
+
+    error NoBalance();
+    error TransferFailed();
+
+    event Deposited(address indexed account, uint256 amount);
+    event Withdrawn(address indexed account, uint256 amount);
+
+    function deposit() external payable {
+        balances[msg.sender] += msg.value;
+        emit Deposited(msg.sender, msg.value);
+    }
+
+    /// @dev Checks-effects-interactions ordering prevents reentrancy.
+    function withdraw() external {
+        uint256 amount = balances[msg.sender];
+        if (amount == 0) revert NoBalance();
+
+        balances[msg.sender] = 0;
+
+        (bool ok, ) = payable(msg.sender).call{value: amount}("");
+        if (!ok) revert TransferFailed();
+
+        emit Withdrawn(msg.sender, amount);
+    }
+}
+`};
+
+const TOKEN = {
+  file: 'contracts/HalalToken.sol',
+  lang: 'solidity',
+  text:
+`Generated **HalalToken**, an ERC-20 that enforces the restriction rule at the transfer level.
+
+- \`blocked[]\` denies any transfer to or from flagged accounts
+- the rule is applied in \`_update\`, so \`transferFrom\` is covered too
+- supply is minted once at deploy; no rebasing, no interest accrual
+
+Created \`contracts/HalalToken.sol\` and opened it in the editor.`,
+  code:
+`// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.20;
+
+import {ERC20} from "@openzeppelin/contracts/token/ERC20/ERC20.sol";
+import {Ownable} from "@openzeppelin/contracts/access/Ownable.sol";
+
+/// @title HalalToken — ERC-20 that cannot be used to accrue riba
+contract HalalToken is ERC20, Ownable {
+    mapping(address => bool) public blocked;
+
+    event Blocked(address indexed account, bool status);
+
+    error AccountBlocked(address account);
+
+    constructor() ERC20("Halal Token", "HLT") Ownable(msg.sender) {
+        _mint(msg.sender, 1_000_000 ether);
+    }
+
+    function setBlocked(address account, bool status) external onlyOwner {
+        blocked[account] = status;
+        emit Blocked(account, status);
+    }
+
+    function _update(address from, address to, uint256 value) internal override {
+        if (blocked[from]) revert AccountBlocked(from);
+        if (blocked[to]) revert AccountBlocked(to);
+        super._update(from, to, value);
+    }
+}
+`};
+
+const MUDARABAH = {
+  file: 'contracts/Mudarabah.sol',
+  lang: 'solidity',
+  text:
+`Rewrote \`Mudarabah.sol\` with the standard profit-sharing rules.
+
+- Manager (\`mudarib\`) reports profit; capital provider (\`rabb\`) settles
+- Profit split uses basis points, so it stays integer-only
+- Losses fall exclusively on the capital provider
+- \`settled\` flag blocks double settlement
+
+The contract is open in the editor — the preview will pick up the new ABI on the next refresh.`,
+  code:
+`// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.20;
+
+/// @title Mudarabah — profit sharing between capital and work
+contract Mudarabah {
+    address public immutable rabb;
+    address public immutable mudarib;
+    uint256 public immutable capital;
+    uint16  public immutable shareBps;
+
+    uint256 public profit;
+    bool    public settled;
+
+    event ProfitReported(uint256 total);
+    event Settled(uint256 managerCut, uint256 rabbCut);
+
+    error NotManager();
+    error NotProvider();
+    error AlreadySettled();
+
+    constructor(address _mudarib, uint16 _shareBps) payable {
+        require(_mudarib != address(0), "mudarib required");
+        require(_shareBps <= 10_000, "share too high");
+
+        rabb = msg.sender;
+        mudarib = _mudarib;
+        capital = msg.value;
+        shareBps = _shareBps;
+    }
+
+    function reportProfit() external payable {
+        if (msg.sender != mudarib) revert NotManager();
+        profit += msg.value;
+        emit ProfitReported(profit);
+    }
+
+    function settle() external {
+        if (msg.sender != rabb) revert NotProvider();
+        if (settled) revert AlreadySettled();
+        settled = true;
+
+        uint256 managerCut = (profit * shareBps) / 10_000;
+        uint256 rabbCut = profit - managerCut;
+
+        if (managerCut > 0) payable(mudarib).transfer(managerCut);
+        if (rabbCut > 0) payable(rabb).transfer(rabbCut);
+
+        emit Settled(managerCut, rabbCut);
+    }
+}
+`};
+
+const TESTS = {
+  file: 'scripts/test.js',
+  lang: 'javascript',
+  text:
+`Added a Hardhat suite covering the happy path and the revert cases.
+
+- price derivation matches the profit margin
+- third parties cannot pay an installment
+- overpayment triggers the waiver event
+
+Run it with \`npx hardhat test\`.`,
+  code:
+`const { expect } = require("chai");
+const { ethers } = require("hardhat");
+
+describe("Murabaha", function () {
+  let contract, seller, buyer, stranger;
+
+  beforeEach(async function () {
+    [seller, buyer, stranger] = await ethers.getSigners();
+
+    const Factory = await ethers.getContractFactory("Murabaha");
+    contract = await Factory.deploy(buyer.address, 10_000n, 245, 10);
+    await contract.waitForDeployment();
+  });
+
+  it("derives the total price from the profit margin", async function () {
+    expect(await contract.totalPrice()).to.equal(12_450n);
+  });
+
+  it("rejects a third-party payer", async function () {
+    const due = await contract.installmentAmount();
+    await expect(
+      contract.connect(stranger).payInstallment({ value: due })
+    ).to.be.revertedWithCustomError(contract, "NotBuyer");
+  });
+
+  it("waives and refunds the late fee on overpayment", async function () {
+    const due = await contract.installmentAmount();
+    await expect(
+      contract.connect(buyer).payWithLateFee({ value: due + 100n })
+    ).to.emit(contract, "LateFeeWaived");
+  });
+});
+`};
+
+function pickResponse(text){
+  const q = text.toLowerCase();
+  if (q.includes('audit') || q.includes('reentran') || q.includes('vulnerab')) return AUDIT;
+  if (q.includes('erc-20') || q.includes('erc20') || q.includes('token')) return TOKEN;
+  if (q.includes('mudarabah')) return MUDARABAH;
+  if (q.includes('test')) return TESTS;
+  return MURABAHA_WAIVER;
+}
+
+/* ---- streaming ---- */
+async function streamInto(el, text){
+  el.classList.add('streaming');
+  let i = 0;
+  while (i < text.length){
+    i += 5 + Math.floor(Math.random() * 7);
+    el.innerHTML = md(text.slice(0, i));
+    scrollChat();
+    await sleep(13);
+  }
+  el.innerHTML = md(text);
+  el.classList.remove('streaming');
+  highlightIn(el);
+}
+
+function applyCode(res){
+  FILES[res.file] = { lang: res.lang || 'solidity', content: res.code };
+  if (!openTabs.includes(res.file)) openTabs.push(res.file);
+  openFile(res.file);
+
+  const pill = $('#deployStatus');
+  pill.classList.add('busy');
+  pill.innerHTML = '<span class="dot amber"></span>Building…';
+
+  logLine('compiled ' + res.file + ' ✓', 'ok');
+  toast('Updated ' + res.file);
+
+  setTimeout(() => {
+    refreshPreview(true);
+    logLine('preview refreshed', 'dim');
+    pill.classList.remove('busy');
+    pill.innerHTML = '<span class="dot green"></span>Ready';
+  }, 750);
+}
+
+async function send(){
+  const text = promptEl.value.trim();
+  if (!text || busy) return;
+
+  promptEl.value = '';
+  autoGrow();
+  addUser(text);
+
+  busy = true;
+  sendBtn.disabled = true;
+  chStatus.textContent = 'generating…';
+
+  await sleep(320);
+
+  const bodyEl = addAssistant();
+  const res = pickResponse(text);
+
+  await streamInto(bodyEl, res.text);
+
+  if (res.code) applyCode(res);
+
+  chStatus.textContent = '';
+  busy = false;
+  sendBtn.disabled = false;
+  promptEl.focus();
+}
+
+sendBtn.onclick = send;
+
+promptEl.addEventListener('input', autoGrow);
+promptEl.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && !e.shiftKey){
+    e.preventDefault();
+    send();
+  }
+});
+
+chatLog.addEventListener('click', e => {
+  const chip = e.target.closest('[data-prompt]');
+  if (!chip) return;
+  promptEl.value = chip.dataset.prompt;
+  autoGrow();
+  send();
+});
+
+$('#clearChat').onclick = () => {
+  chatLog.innerHTML = '';
+  greeting();
+  toast('Conversation cleared');
+};
+
+$('#collapseChat').onclick = function(){
+  const composer = $('#composer');
+  composer.classList.toggle('collapsed');
+  const collapsed = composer.classList.contains('collapsed');
+  this.innerHTML = `<i data-lucide="${collapsed ? 'chevron-up' : 'chevron-down'}"></i>`;
+  refreshIcons();
+};
+
+/* ------------------------------------------------------------
+   TOPBAR ACTIONS
+   ------------------------------------------------------------ */
+$('#deployBtn').onclick = function(){
+  const pill = $('#deployStatus');
+  const btn = this;
+  btn.disabled = true;
+  pill.classList.add('busy');
+  pill.innerHTML = '<span class="dot amber"></span>Deploying…';
+  logLine('deploy → polygon-amoy', 'warn');
+
+  setTimeout(() => {
+    pill.classList.remove('busy');
+    pill.innerHTML = '<span class="dot green"></span>Deployed';
+    btn.disabled = false;
+    toast('Deployed to Polygon Amoy');
+    logLine('deployment confirmed in block 12,847,402', 'ok');
+  }, 1800);
+};
+
+$('#projectBtn').onclick = () => toast('murabaha-defi · main branch');
+
+/* ------------------------------------------------------------
+   RESIZERS
+   ------------------------------------------------------------ */
+(function verticalResize(){
+  const divider = $('#vDivider');
+  const pane = $('#editorPane');
+
+  divider.addEventListener('pointerdown', e => {
+    e.preventDefault();
+    const startX = e.clientX;
+    const startW = pane.getBoundingClientRect().width;
+    const parentW = pane.parentElement.getBoundingClientRect().width;
+    divider.setPointerCapture(e.pointerId);
+    document.body.style.cursor = 'col-resize';
+
+    const onMove = ev => {
+      const w = Math.min(Math.max(startW + (ev.clientX - startX), 260), parentW - 300);
+      pane.style.flex = 'none';
+      pane.style.width = w + 'px';
+    };
+    const onUp = () => {
+      divider.removeEventListener('pointermove', onMove);
+      divider.removeEventListener('pointerup', onUp);
+      document.body.style.cursor = '';
+    };
+    divider.addEventListener('pointermove', onMove);
+    divider.addEventListener('pointerup', onUp);
+  });
+})();
+
+(function composerResize(){
+  const grip = $('#composerGrip');
+  const composer = $('#composer');
+
+  grip.addEventListener('pointerdown', e => {
+    e.preventDefault();
+    const startY = e.clientY;
+    const startH = composer.getBoundingClientRect().height;
+    grip.setPointerCapture(e.pointerId);
+    document.body.style.cursor = 'row-resize';
+
+    const onMove = ev => {
+      const h = Math.min(Math.max(startH + (startY - ev.clientY), 120), window.innerHeight * 0.72);
+      composer.style.height = h + 'px';
+    };
+    const onUp = () => {
+      grip.removeEventListener('pointermove', onMove);
+      grip.removeEventListener('pointerup', onUp);
+      document.body.style.cursor = '';
+    };
+    grip.addEventListener('pointermove', onMove);
+    grip.addEventListener('pointerup', onUp);
+  });
+})();
+
+/* ------------------------------------------------------------
+   BOOT
+   ------------------------------------------------------------ */
+function boot(){
+  refreshIcons();
+
+  renderTree('');
+  renderTabs();
+  renderCode();
+  greeting();
+  autoGrow();
+
+  logLine('dev server ready on :3000', 'ok');
+  logLine('compiled contracts/Murabaha.sol ✓', 'ok');
+  logLine('compiled contracts/Mudarabah.sol ✓', 'ok');
+  logLine('compiled contracts/Escrow.sol ✓', 'ok');
+  logLine('watching for file changes…', 'dim');
+
+  refreshPreview(true);
+  setTimeout(() => logLine('preview connected', 'ok'), 400);
+
+  // live status bar counters
+  setInterval(() => {
+    // keep the console alive with a heartbeat
+    if (consoleLines.length > 60) return;
+    logLine('heartbeat · block ' + (12847392 + Math.floor(Math.random() * 400)), 'dim');
+  }, 15000);
+}
+
+if (document.readyState === 'loading'){
+  document.addEventListener('DOMContentLoaded', boot);
+} else {
+  boot();
+}
+
+})();
+</script>
 </body>
 </html>
