@@ -96,5 +96,5 @@ click>=8.1.0,<9.0.0
 # ============================================================================
 # VERIFICATION
 # ============================================================================
-# After installation, verify the inference setup
-# !python -c "from transformers import pipeline; print('Inference setup complete')"
+# After installation, verify the inference setup by running this from a shell:
+# python -c "from transformers import pipeline; print('Inference setup complete')"

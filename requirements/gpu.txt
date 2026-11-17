@@ -111,5 +111,5 @@ faiss-gpu>=1.8.0,<2.0.0
 # ============================================================================
 # VERIFICATION
 # ============================================================================
-# Ensure CUDA is available
-!python -c "import torch; print(f'CUDA available: {torch.cuda.is_available()}'); print(f'CUDA version: {torch.version.cuda}')"
+# Ensure CUDA is available by running this from a shell after installation:
+# python -c "import torch; print(f'CUDA available: {torch.cuda.is_available()}'); print(f'CUDA version: {torch.version.cuda}')"
