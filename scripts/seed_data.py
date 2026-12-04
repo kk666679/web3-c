@@ -49,6 +49,19 @@ def load_split(split: str) -> list[dict[str, Any]]:
     src = PLUGIN_DATASET / f"{split}.parquet"
     if not src.exists():
         raise FileNotFoundError(f"Missing dataset split: {src}")
+    # Common CI failure: repo uses Git LFS but checkout didn't pull LFS objects.
+    try:
+        with src.open("rb") as f:
+            head = f.read(200)
+        if head.startswith(b"version https://git-lfs.github.com/spec/") or b"oid sha256:" in head:
+            raise RuntimeError(
+                f"{src} appears to be a Git LFS pointer file (not the real parquet). "
+                "In CI, ensure actions/checkout is run with lfs: true (or run `git lfs pull`)."
+            )
+    except RuntimeError:
+        raise
+    except Exception:
+        pass
     table = pq.read_table(src)
     return table.to_pylist()
 
