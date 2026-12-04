@@ -332,14 +332,41 @@ async def config() -> dict[str, Any]:
     }
 
 
+async def _mcp_component_names(component_type: str) -> list[str]:
+    """Return MCP component names across FastMCP 2.x and 4.x API shapes."""
+    # FastMCP 4.x: list_* -> Sequence[component objects]
+    list_method = getattr(mcp, f"list_{component_type}", None)
+    if callable(list_method):
+        items = await list_method()
+        names: list[str] = []
+        for item in items:
+            name = (
+                getattr(item, "name", None)
+                or getattr(item, "uri", None)
+                or getattr(item, "uri_template", None)
+            )
+            if name is not None:
+                names.append(str(name))
+        return sorted(set(names))
+
+    # FastMCP 2.x: get_* -> dict-like mapping
+    get_method = getattr(mcp, f"get_{component_type}", None)
+    if callable(get_method):
+        items = await get_method()
+        if isinstance(items, dict):
+            return sorted(str(k) for k in items.keys())
+        return sorted(str(getattr(i, "name", i)) for i in items)
+    return []
+
+
 @app.get("/api/mcp/status")
 async def mcp_status() -> dict[str, Any]:
     """MCP capability summary for UI and operators."""
     METRICS["mcp_status_requests"] += 1
-    tools = await mcp.get_tools()
-    resources = await mcp.get_resources()
-    templates = await mcp.get_resource_templates()
-    prompts = await mcp.get_prompts()
+    tools = await _mcp_component_names("tools")
+    resources = await _mcp_component_names("resources")
+    templates = await _mcp_component_names("resource_templates")
+    prompts = await _mcp_component_names("prompts")
     base = DOMAIN_URL.rstrip("/")
     return {
         "status": "ok",
@@ -349,10 +376,10 @@ async def mcp_status() -> dict[str, Any]:
         "transport": "streamable-http",
         "webhook_url": f"{base}{WEBHOOK_PATH}",
         "callback_url": REDIRECT_URI,
-        "tools": sorted(tools.keys()),
-        "resources": sorted(resources.keys()),
-        "resource_templates": sorted(templates.keys()),
-        "prompts": sorted(prompts.keys()),
+        "tools": tools,
+        "resources": resources,
+        "resource_templates": templates,
+        "prompts": prompts,
     }
 
 

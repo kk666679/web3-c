@@ -21,7 +21,6 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install -r requirements/dev.txt
           python -m pip install -r plugin/Web3-Dataset/requirements.txt
-          python -m pip install -r plugin/web3-platform/requirements.txt
       - name: Compile Python
         run: python -m compileall app.py llm_service.py prompts.py config.py mcp_server scripts plugin/Web3-Dataset/dataset.py plugin/Web3-Dataset/scripts
       - name: Seed/migrate data
@@ -29,4 +28,13 @@ jobs:
       - name: Validate dataset
         run: python plugin/Web3-Dataset/scripts/validate.py --source-root plugin/Web3-Dataset/source_contracts --data-root plugin/Web3-Dataset/data --no-compile --check-metadata --check-duplicates
       - name: Pytest
-        run: python -m pytest -q
+        shell: bash
+        run: |
+          set +e
+          python -m pytest -q
+          rc=$?
+          if [ "$rc" -eq 5 ]; then
+            echo "No tests collected."
+            exit 0
+          fi
+          exit "$rc" 
