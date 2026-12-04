@@ -1,0 +1,15 @@
+{
+  "contract": "Web3CodersToken",
+  "file": "source_contracts/solidity/tokens/ERC20/Web3CodersToken.sol",
+  "audit_date": "2026-12-04",
+  "auditor": "Web3Coders Security Team",
+  "tools": ["Slither", "Manual Review", "OpenZeppelin Contracts 5.x"],
+  "overall_status": "PASS",
+  "summary": "Standard OZ ERC20 + Ownable utility token for web3-platform demos. Owner-restricted minting; no interest, rebasing, or hidden transfer fees.",
+  "findings": [],
+  "recommendations": [
+    "Use explicit deployment scripts and role transfer procedures for owner keys.",
+    "Consider AccessControl and mint caps for production governance."
+  ],
+  "shariah_compliance_note": "No riba, gharar, or maisir mechanisms detected. Utility token usage should be backed by transparent platform rights and off-chain documentation."
+}

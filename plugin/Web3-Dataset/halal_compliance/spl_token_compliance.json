@@ -1,0 +1,31 @@
+{
+  "contract": "spl_token (Solana)",
+  "file": "source_contracts/rust/spl-token/lib.rs",
+  "assessment_date": "2026-08-01",
+  "reviewer": "HalalChain Shariah Board",
+  "overall_verdict": "PENDING",
+  "aaoifi_standards": ["AAOIFI Shariah Standard No. 57"],
+  "compliance_checks": {
+    "riba_interest": {
+      "status": "PASS",
+      "notes": "Placeholder contract – no logic."
+    },
+    "gharar_uncertainty": {
+      "status": "PASS",
+      "notes": "No logic."
+    },
+    "maisir_gambling": {
+      "status": "PASS",
+      "notes": "No logic."
+    },
+    "asset_backing": {
+      "status": "PENDING",
+      "notes": "Neutral – depends on the actual token deployed."
+    },
+    "speculation": {
+      "status": "PASS",
+      "notes": "Neutral."
+    }
+  },
+  "fatwa_reference": "N/A – mock contract, no compliance implications."
+}

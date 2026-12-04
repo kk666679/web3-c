@@ -1,0 +1,14 @@
+{
+  "contract": "FoundryToken",
+  "file": "source_contracts/solidity/tokens/ERC20/FoundryToken.sol",
+  "audit_date": "2026-12-04",
+  "auditor": "Web3Coders Security Team",
+  "tools": ["Foundry", "Manual Review", "OpenZeppelin Contracts 5.x"],
+  "overall_status": "PASS",
+  "summary": "Minimal fixed-supply ERC20 for Foundry scaffold tests. Deterministic constructor mint to deployer; no privileged post-deploy minting.",
+  "findings": [],
+  "recommendations": [
+    "Add explicit access control if future mint/burn functions are introduced."
+  ],
+  "shariah_compliance_note": "Fixed supply, no interest/rebasing/gambling logic. Compliant as a simple utility/test token when used with transparent backing or utility scope."
+}

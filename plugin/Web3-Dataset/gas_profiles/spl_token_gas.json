@@ -1,0 +1,9 @@
+{
+  "contract": "spl_token (mock)",
+  "deployment_gas": 0,
+  "functions": {
+    "process_instruction": 1200
+  },
+  "average_execution_gas": 1200,
+  "notes": "Solana compute units – not directly comparable. Values are approximate for reference."
+}

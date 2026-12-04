@@ -1,0 +1,23 @@
+services:
+  web3coders:
+    build: .
+    container_name: web3coders
+    ports:
+      - "${PORT:-7860}:7860"
+    env_file:
+      - .env
+    environment:
+      HOST: 0.0.0.0
+      PORT: 7860
+      WEB3CODERS_DATA_DIR: /app/data
+      WEB3CODERS_DATASET_DIR: /app/plugin/Web3-Dataset
+    volumes:
+      - ./data:/app/data
+      - ./plugin:/app/plugin
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:7860/api/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+    restart: unless-stopped

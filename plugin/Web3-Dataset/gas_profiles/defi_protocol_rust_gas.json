@@ -1,0 +1,9 @@
+{
+  "contract": "defi_protocol (mock)",
+  "deployment_gas": 0,
+  "functions": {
+    "process_instruction": 1500
+  },
+  "average_execution_gas": 1500,
+  "notes": "Compute units; actual costs depend on transaction size."
+}

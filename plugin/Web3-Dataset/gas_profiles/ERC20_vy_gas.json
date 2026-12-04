@@ -1,0 +1,14 @@
+{
+  "contract": "ERC20 (Vyper)",
+  "deployment_gas": 1123456,
+  "functions": {
+    "transfer(address,uint256)": 46000,
+    "approve(address,uint256)": 43000,
+    "transferFrom(address,address,uint256)": 51000,
+    "balanceOf(address)": 2200,
+    "totalSupply()": 2000,
+    "decimals()": 1800
+  },
+  "average_execution_gas": 26000,
+  "notes": "Vyper's gas is comparable to Solidity; slightly lower due to optimisation."
+}

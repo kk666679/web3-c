@@ -1,0 +1,15 @@
+# Web3Coders plugin dataset tooling dependencies
+# Install: pip install -r plugin/Web3-Dataset/requirements.txt
+
+pandas>=2.2.0,<3.0.0
+pyarrow>=16.0.0,<27.0.0
+datasets>=3.0.0,<4.0.0
+requests>=2.32.0,<3.0.0
+tqdm>=4.67.0,<5.0.0
+aiofiles==24.1.0
+aioboto3==13.2.0
+sqlalchemy[asyncio]==2.0.36
+psycopg[binary]==3.3.9
+alembic==1.14.0
+pgvector==0.3.6
+redis==5.2.1

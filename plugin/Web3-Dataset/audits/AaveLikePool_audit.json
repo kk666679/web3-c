@@ -1,0 +1,26 @@
+{
+  "contract": "AaveLikePool",
+  "file": "source_contracts/solidity/defi/lending/AaveLikePool.sol",
+  "audit_date": "2026-07-21",
+  "auditor": "Web3Coders Security Team",
+  "tools": ["Slither", "Mythril"],
+  "overall_status": "FAIL",
+  "summary": "Contains interest (Riba) and lacks collateralisation checks – both security and Shariah issues.",
+  "findings": [
+    {
+      "severity": "critical",
+      "category": "Shariah Violation",
+      "description": "`variableBorrowRate` charges interest – clear Riba.",
+      "line": 7,
+      "remediation": "Replace with a profit-sharing model (e.g., Mudarabah) with no guaranteed return."
+    },
+    {
+      "severity": "high",
+      "category": "Risk Management",
+      "description": "`borrow()` does not require collateral – leads to uncollateralised loans (default risk).",
+      "line": 17,
+      "remediation": "Implement over-collateralisation and liquidation mechanism."
+    }
+  ],
+  "shariah_compliance_verdict": "NON-COMPLIANT"
+}

@@ -1,0 +1,31 @@
+{
+  "contract": "SafeToken",
+  "file": "source_contracts/solidity/tokens/ERC20/SafeToken.sol",
+  "assessment_date": "2026-08-01",
+  "reviewer": "HalalChain Shariah Board",
+  "overall_verdict": "COMPLIANT",
+  "aaoifi_standards": ["AAOIFI Shariah Standard No. 21 (Financial Papers)"],
+  "compliance_checks": {
+    "riba_interest": {
+      "status": "PASS",
+      "notes": "No interest accrual, lending, or rebasing mechanism detected."
+    },
+    "gharar_uncertainty": {
+      "status": "PASS",
+      "notes": "Token is a straightforward ERC20 with fixed supply; no ambiguous or uncertain terms."
+    },
+    "maisir_gambling": {
+      "status": "PASS",
+      "notes": "No randomness, betting, or speculative pricing mechanism."
+    },
+    "asset_backing": {
+      "status": "PENDING",
+      "notes": "Contract itself doesn't specify real‑world asset backing; assumption is that off‑chain assets exist."
+    },
+    "speculation": {
+      "status": "PASS",
+      "notes": "No built‑in price oracles, derivatives, or leveraged positions."
+    }
+  },
+  "fatwa_reference": "AAOIFI Shariah Standard No. 21 (Financial Papers) – General permission for equity tokens with tangible asset backing."
+}

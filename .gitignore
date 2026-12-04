@@ -10,6 +10,60 @@ __pycache__/
 .venv/
 .env
 .env.*
+!.env.example
 
 # OS
 .DS_Store
+
+# Logs/temp
+.uvicorn.err.log
+.uvicorn.out.log
+.uvicorn.tee.log
+_tmp.txt
+fix_js.py
+
+# Runtime data (keep structure/docs/migrations; ignore generated artifacts)
+data/**
+!data/README.md
+!data/**/
+!data/**/.gitkeep
+!data/db/
+!data/db/migrations/
+!data/db/migrations/*.sql
+# Always ignore generated DB/runtime artifacts
+data/db/*.sqlite3
+data/db/*.sqlite3-*
+data/db/seeds/*.sql
+data/dataset/*.jsonl
+data/dataset/*.parquet
+data/dataset/manifest.json
+data/dataset/summary.json
+data/dataset/checksums.sha256
+data/logs/**
+!data/logs/.gitkeep
+data/uploads/**
+!data/uploads/.gitkeep
+data/cache/**
+!data/cache/.gitkeep
+data/embeddings/**
+!data/embeddings/.gitkeep
+data/blobs/**
+!data/blobs/.gitkeep
+data/processed/**
+!data/processed/.gitkeep
+data/raw/**
+!data/raw/.gitkeep
+data/exports/**
+!data/exports/.gitkeep
+
+# Node/TS build artifacts
+node_modules/
+dist/
+*.tsbuildinfo
+
+# Web3 platform local env/artifacts
+plugin/web3-platform/.env
+plugin/web3-platform/.env.*
+!plugin/web3-platform/.env.example
+plugin/web3-platform/apps/backend/data/
+plugin/web3-platform/**/coverage/

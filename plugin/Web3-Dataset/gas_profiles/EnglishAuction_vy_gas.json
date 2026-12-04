@@ -1,0 +1,13 @@
+{
+  "contract": "EnglishAuction",
+  "deployment_gas": 1456780,
+  "functions": {
+    "bid()": 98760,
+    "withdraw()": 27000,
+    "beneficiary()": 2100,
+    "auctionEnd()": 2100,
+    "highestBid()": 2100
+  },
+  "average_execution_gas": 34000,
+  "notes": "Bid costs gas due to ETH transfer and refund logic."
+}

@@ -1,0 +1,31 @@
+{
+  "contract": "DynamicMetadataNFT",
+  "file": "source_contracts/solidity/tokens/ERC721/DynamicMetadataNFT.sol",
+  "assessment_date": "2026-08-01",
+  "reviewer": "HalalChain Shariah Board",
+  "overall_verdict": "COMPLIANT",
+  "aaoifi_standards": ["AAOIFI Shariah Standard No. 57"],
+  "compliance_checks": {
+    "riba_interest": {
+      "status": "PASS",
+      "notes": "No interest."
+    },
+    "gharar_uncertainty": {
+      "status": "PASS",
+      "notes": "Metadata is determined at minting time – no uncertainty."
+    },
+    "maisir_gambling": {
+      "status": "PASS",
+      "notes": "No gambling."
+    },
+    "asset_backing": {
+      "status": "PASS",
+      "notes": "Assumes underlying asset exists."
+    },
+    "speculation": {
+      "status": "PASS",
+      "notes": "Contract itself is neutral."
+    }
+  },
+  "fatwa_reference": "AAOIFI Shariah Standard No. 57 – dynamic metadata does not affect compliance as long as content is halal."
+}

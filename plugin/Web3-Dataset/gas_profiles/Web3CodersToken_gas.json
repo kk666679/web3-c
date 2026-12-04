@@ -1,0 +1,14 @@
+{
+  "contract": "Web3CodersToken",
+  "deployment_gas": 980000,
+  "functions": {
+    "transfer(address,uint256)": 51500,
+    "approve(address,uint256)": 46200,
+    "transferFrom(address,address,uint256)": 54500,
+    "mint(address,uint256)": 71000,
+    "balanceOf(address)": 2600,
+    "totalSupply()": 2400
+  },
+  "average_execution_gas": 38033,
+  "notes": "OZ ERC20 + Ownable demo token. Gas varies with storage warm/cold state and owner mint permissions."
+}

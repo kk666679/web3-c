@@ -1,0 +1,14 @@
+{
+  "contract": "HalalCoin",
+  "deployment_gas": 1198765,
+  "functions": {
+    "transfer(address,uint256)": 47890,
+    "approve(address,uint256)": 44987,
+    "transferFrom(address,address,uint256)": 51876,
+    "balanceOf(address)": 2301,
+    "totalSupply()": 2100,
+    "decimals()": 1865
+  },
+  "average_execution_gas": 27500,
+  "notes": "Slightly lower gas due to no Ownable overhead; fixed supply."
+}

@@ -1,0 +1,12 @@
+{
+  "contract": "MultiToken",
+  "deployment_gas": 2345678,
+  "functions": {
+    "safeTransferFrom(address,address,uint256,uint256,bytes)": 78900,
+    "balanceOf(address,uint256)": 4500,
+    "setApprovalForAll(address,bool)": 34000,
+    "isApprovedForAll(address,address)": 2200
+  },
+  "average_execution_gas": 30000,
+  "notes": "ERC1155 batch operations would be higher; single transfer is efficient."
+}

@@ -1,0 +1,14 @@
+{
+  "contract": "SafeToken",
+  "deployment_gas": 1287654,
+  "functions": {
+    "transfer(address,uint256)": 48532,
+    "approve(address,uint256)": 45321,
+    "transferFrom(address,address,uint256)": 52340,
+    "balanceOf(address)": 2345,
+    "totalSupply()": 2123,
+    "decimals()": 1890
+  },
+  "average_execution_gas": 28000,
+  "notes": "Standard ERC20 with no custom logic; gas is within expected range."
+}

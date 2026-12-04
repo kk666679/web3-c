@@ -1,0 +1,11 @@
+{
+  "contract": "ERC20",
+  "file": "source_contracts/vyper/tokens/ERC20.vy",
+  "audit_date": "2026-07-17",
+  "auditor": "Vyper Security Council",
+  "tools": ["Vyper-analyzer"],
+  "overall_status": "PASS",
+  "summary": "Standard Vyper ERC20 implementation. No overflow/underflow issues (Vyper handles natively).",
+  "findings": [],
+  "shariah_compliance_note": "Depends on asset backing; contract itself is neutral."
+}

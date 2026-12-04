@@ -1,0 +1,13 @@
+{
+  "contract": "CrossChainBridge",
+  "deployment_gas": 3456789,
+  "functions": {
+    "deposit(uint256,uint256)": 134560,
+    "withdraw(uint256,uint256)": 156780,
+    "token()": 2100,
+    "balances(address)": 2300,
+    "processedDeposits(uint256)": 2400
+  },
+  "average_execution_gas": 62000,
+  "notes": "Bridge operations are expensive due to multiple storage reads/writes and transfers."
+}

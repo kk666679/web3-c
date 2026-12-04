@@ -1,0 +1,31 @@
+{
+  "contract": "MultiToken",
+  "file": "source_contracts/solidity/tokens/ERC1155/MultiToken.sol",
+  "assessment_date": "2026-08-01",
+  "reviewer": "HalalChain Shariah Board",
+  "overall_verdict": "COMPLIANT",
+  "aaoifi_standards": ["AAOIFI Shariah Standard No. 57"],
+  "compliance_checks": {
+    "riba_interest": {
+      "status": "PASS",
+      "notes": "No interest."
+    },
+    "gharar_uncertainty": {
+      "status": "PASS",
+      "notes": "Tokens represent specific IDs – clear."
+    },
+    "maisir_gambling": {
+      "status": "PASS",
+      "notes": "No gambling."
+    },
+    "asset_backing": {
+      "status": "PASS",
+      "notes": "Assumes each token ID maps to a real asset or utility."
+    },
+    "speculation": {
+      "status": "PASS",
+      "notes": "Neutral."
+    }
+  },
+  "fatwa_reference": "AAOIFI Shariah Standard No. 57 – multi‑tokens are permissible if asset‑backed."
+}

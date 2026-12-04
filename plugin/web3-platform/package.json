@@ -1,0 +1,29 @@
+{
+  "name": "@web3coders/web3-platform",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Modular Web3 development platform for Web3Coders",
+  "license": "MIT",
+  "packageManager": "pnpm@9.15.4",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "build": "pnpm -r --filter './packages/*' run build && pnpm --filter @web3coders/backend run build",
+    "build:all": "pnpm -r run build",
+    "typecheck": "pnpm -r run typecheck",
+    "test": "pnpm -r run test",
+    "lint": "pnpm -r run lint",
+    "clean": "pnpm -r run clean",
+    "audit:deps": "pnpm audit --audit-level high || true",
+    "dev:demo": "pnpm --filter @web3coders/demo-dapp dev",
+    "dev:backend": "pnpm --filter @web3coders/backend dev"
+  },
+  "devDependencies": {
+    "@types/node": "^22.13.10",
+    "eslint": "^9.22.0",
+    "prettier": "^3.5.3",
+    "typescript": "^5.8.2",
+    "vitest": "^3.0.9"
+  }
+}

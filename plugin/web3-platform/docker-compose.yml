@@ -1,0 +1,39 @@
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: apps/backend/Dockerfile
+    env_file:
+      - .env
+    environment:
+      PORT: 8787
+      NODE_ENV: production
+      DATABASE_URL: file:/app/data/web3-platform.db
+      AUDIT_LOG_PATH: /app/data/audit.log
+      CORS_ORIGIN: http://localhost:5173
+    volumes:
+      - web3_platform_data:/app/data
+    ports:
+      - "8787:8787"
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:8787/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  demo-dapp:
+    build:
+      context: .
+      dockerfile: apps/demo-dapp/Dockerfile
+      args:
+        VITE_REOWN_PROJECT_ID: ${VITE_REOWN_PROJECT_ID:-}
+        VITE_API_BASE_URL: ${VITE_API_BASE_URL:-http://localhost:8787}
+    ports:
+      - "5173:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+
+volumes:
+  web3_platform_data:

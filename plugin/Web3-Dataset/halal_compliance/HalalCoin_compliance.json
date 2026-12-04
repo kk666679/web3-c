@@ -1,0 +1,31 @@
+{
+  "contract": "HalalCoin",
+  "file": "source_contracts/solidity/tokens/ERC20/HalalCoin.sol",
+  "assessment_date": "2026-08-01",
+  "reviewer": "HalalChain Shariah Board",
+  "overall_verdict": "COMPLIANT",
+  "aaoifi_standards": ["AAOIFI Shariah Standard No. 21 (Financial Papers)", "AAOIFI Shariah Standard No. 57 (Digital Assets)"],
+  "compliance_checks": {
+    "riba_interest": {
+      "status": "PASS",
+      "notes": "Fixed supply, no minting, no interest."
+    },
+    "gharar_uncertainty": {
+      "status": "PASS",
+      "notes": "All terms are clearly defined; no excessive uncertainty."
+    },
+    "maisir_gambling": {
+      "status": "PASS",
+      "notes": "No gambling elements."
+    },
+    "asset_backing": {
+      "status": "PASS",
+      "notes": "Contract explicitly designed for asset‑backed use cases; immutable supply ensures no dilution."
+    },
+    "speculation": {
+      "status": "PASS",
+      "notes": "Secondary market speculation is not facilitated by the contract itself."
+    }
+  },
+  "fatwa_reference": "AAOIFI Shariah Standard No. 21 (Financial Papers) & Fatwa Council Resolution #45/2025 on permissible digital currencies."
+}

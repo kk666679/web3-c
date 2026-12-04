@@ -1,0 +1,11 @@
+:root { color-scheme: dark; font-family: Inter, system-ui, sans-serif; background: #09090b; color: #fafafa; }
+body { margin: 0; background: radial-gradient(circle at top, #1d1b3a, #09090b 45%); }
+.app { max-width: 1100px; margin: 0 auto; padding: 32px 20px 64px; }
+.card { background: rgba(24,24,27,.72); border: 1px solid rgba(255,255,255,.08); border-radius: 16px; padding: 20px; margin: 16px 0; backdrop-filter: blur(12px); }
+.row { display: flex; gap: 12px; flex-wrap: wrap; }
+button { background: #27272a; color: #fff; border: 1px solid rgba(255,255,255,.12); border-radius: 10px; padding: 10px 14px; cursor: pointer; }
+button:hover { background: #3f3f46; }
+button:disabled { opacity: .5; cursor: not-allowed; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; }
+.chain small { display: block; color: #a1a1aa; margin-top: 4px; }
+.error { color: #fda4af; }

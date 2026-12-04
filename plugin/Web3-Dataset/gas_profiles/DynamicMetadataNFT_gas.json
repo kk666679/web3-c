@@ -1,0 +1,14 @@
+{
+  "contract": "DynamicMetadataNFT",
+  "deployment_gas": 1890234,
+  "functions": {
+    "mint(address,string)": 215670,
+    "transferFrom(address,address,uint256)": 68900,
+    "safeTransferFrom(address,address,uint256)": 69900,
+    "tokenURI(uint256)": 8700,
+    "ownerOf(uint256)": 4500,
+    "balanceOf(address)": 3200
+  },
+  "average_execution_gas": 62000,
+  "notes": "Dynamic URI storage adds extra cost per mint."
+}

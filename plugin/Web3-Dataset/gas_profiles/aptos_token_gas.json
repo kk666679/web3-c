@@ -1,0 +1,9 @@
+{
+  "contract": "token (Aptos)",
+  "deployment_gas": 0,
+  "functions": {
+    "mint": 600
+  },
+  "average_execution_gas": 600,
+  "notes": "Aptos gas units – approximate."
+}

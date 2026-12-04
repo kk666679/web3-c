@@ -1,0 +1,31 @@
+{
+  "contract": "FoundryToken",
+  "file": "source_contracts/solidity/tokens/ERC20/FoundryToken.sol",
+  "assessment_date": "2026-12-04",
+  "reviewer": "HalalChain Shariah Board",
+  "overall_verdict": "COMPLIANT",
+  "aaoifi_standards": ["AAOIFI Shariah Standard No. 21 (Financial Papers)"],
+  "compliance_checks": {
+    "riba_interest": {
+      "status": "PASS",
+      "notes": "No interest or yield logic."
+    },
+    "gharar_uncertainty": {
+      "status": "PASS",
+      "notes": "Simple fixed-supply ERC20 with deterministic behavior."
+    },
+    "maisir_gambling": {
+      "status": "PASS",
+      "notes": "No gambling mechanics."
+    },
+    "asset_backing": {
+      "status": "PENDING",
+      "notes": "Test/demo token; production deployment would require documented rights/backing."
+    },
+    "speculation": {
+      "status": "PASS",
+      "notes": "No speculative pricing or derivative mechanisms."
+    }
+  },
+  "fatwa_reference": "AAOIFI Shariah Standard No. 21 (Financial Papers)."
+}

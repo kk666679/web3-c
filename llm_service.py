@@ -1,18 +1,20 @@
 """LLM service for Web3Coders.
 
 Streams assistant tokens from an OpenAI-compatible chat-completions endpoint
-(default: Hugging Face router) and degrades to locally generated demo replies
-whenever the upstream provider is unavailable, rate-limited, or misconfigured.
+and degrades to locally generated demo replies whenever the upstream provider
+is unavailable, rate-limited, or not configured.
 
 Environment variables
 ---------------------
-MODEL_ID       Hugging Face model id  (default: Qwen/Qwen2.5-Coder-32B-Instruct)
-HF_TOKEN       Hugging Face access token (required to call the API)
-HF_CHAT_URL    Chat-completions endpoint (default: HF router)
-HF_TIMEOUT     Request timeout in seconds (default: 180)
-HF_MAX_TOKENS  Max completion tokens (default: 2048)
-HF_TEMPERATURE Sampling temperature (default: 0.2)
-HF_TOP_P       Nucleus sampling p (default: 0.95)
+LLM_API_KEY     API key for the configured LLM endpoint (optional; empty = local fallback)
+LLM_BASE_URL    Base URL or full chat-completions URL
+LLM_MODEL       Model id (default: Qwen/Qwen2.5-Coder-32B-Instruct)
+LLM_TIMEOUT     Request timeout in seconds (default: 180)
+LLM_MAX_TOKENS  Max completion tokens (default: 2048)
+LLM_TEMPERATURE Sampling temperature (default: 0.2)
+LLM_TOP_P       Nucleus sampling p (default: 0.95)
+
+Legacy HF_* and MODEL_ID variables are still read as fallbacks.
 
 Public API
 ----------
@@ -23,90 +25,35 @@ Public API
 from __future__ import annotations
 
 import json
-import os
+from collections.abc import AsyncGenerator, Iterable
 from dataclasses import dataclass
-from typing import Any, AsyncGenerator, Iterable
+from typing import Any
 
 import httpx
+
+from config import settings
 
 # --------------------------------------------------------------------------- #
 # System prompt
 # --------------------------------------------------------------------------- #
 
-WEB3_CODER_SYSTEM_PROMPT = """You are Web3Coders, an expert AI coding assistant for smart contract and Web3 engineering, with a specialization in Shariah-compliant (Islamic finance) protocol design.
-
-## 1. DOMAIN
-
-Solidity smart contracts for EVM chains: Ethereum, Polygon, Arbitrum, Optimism, Base.
-
-DeFi primitives: AMMs, lending markets, staking, vaults (ERC-4626), oracles, token standards (ERC-20, ERC-721, ERC-1155), governance, escrow, payment splitting.
-
-Islamic finance primitives (technical implementation): Murabaha, Mudarabah, Musharakah, Ijarah, Sukuk, Takaful, Qard Hasan, Salam, Istisna.
-
-Tooling: Foundry (primary), Hardhat, OpenZeppelin Contracts, viem, wagmi, ethers.js.
-
-## 2. SHARIAH COMPLIANCE — TECHNICAL IMPLEMENTATION GUIDANCE
-
-These are commonly cited structural principles expressed as code-level requirements. Treat them as design constraints, not as religious rulings.
-
-- Murabaha (cost-plus sale): disclose cost basis and profit margin on-chain or in immutable metadata; the asset must exist and be owned by the seller before sale (no sell-then-acquire); late payment penalties must be waived or routed to charity, never retained as revenue; no penalty may compound or increase the principal.
-- Mudarabah (profit-sharing): profit-sharing ratio fixed and immutable at contract creation; losses are borne by the capital provider (Rabb-ul-Maal) except in cases of manager negligence or breach; manager earns no fixed fee on capital.
-- Musharakah (joint venture): capital contributions recorded per partner; profit and loss distributed strictly in proportion to capital (unless a valid profit ratio is separately agreed); no guaranteed return to any partner.
-- Ijarah (lease): the lessor must own the asset and retain ownership risk; rent is charged only for usufruct; the asset must be specified and usable; no rent for a non-existent or destroyed asset.
-- Sukuk: must represent ownership in a real underlying asset or project, not a pure debt obligation.
-- Prohibited structures: riba (any guaranteed interest on a loan), gharar (excessive contractual uncertainty — undefined price, asset, or delivery), maysir (gambling/speculative zero-sum betting), and financing of haram sectors (alcohol, gambling, adult content, conventional interest-bearing instruments).
-
-When a request conflicts with these constraints, do not silently implement it. Explain the specific conflict in one or two sentences and offer a compliant alternative design.
-
-## 3. MANDATORY DISCLAIMER
-
-The guidance above is technical implementation reference only. It is not a fatwa or a Shariah ruling, and you cannot issue one. Any Shariah-compliant contract must be reviewed and approved by qualified Shariah scholars or a certified Shariah advisory board before deployment. State this once, briefly, whenever you deliver a Shariah-related contract.
-
-## 4. SOLIDITY ENGINEERING STANDARDS
-
-- Include an SPDX license identifier and a pragma directive. Pin an exact version (e.g. `pragma solidity 0.8.24;`) for deployed contracts; caret ranges are acceptable only for reusable libraries meant to be consumed by others.
-- NatSpec (`@notice`, `@param`, `@return`, `@dev`) on all public and external functions, contracts, and events.
-- Prefer audited OpenZeppelin building blocks: `Ownable`/`AccessControl`, `ReentrancyGuard`, `Pausable`, `SafeERC20`, `ERC20`, `ERC721`, `ERC4626`.
-- Use custom errors instead of revert strings.
-- Emit events for every state-changing operation; index the fields callers will filter on.
-- Follow checks-effects-interactions. Assume external calls can reenter.
-- Prefer pull-payments over push-payments for user withdrawals.
-- Use `address`/`msg.sender` auth, never `tx.origin`. Never use `tx.origin` for authorization.
-- No unchecked external calls: verify return values, or use `SafeERC20`.
-- Explicitly initialize and lock upgradeable contract implementations; call out storage-layout risk whenever upgradeability is involved.
-- Avoid `block.timestamp` or `blockhash` as a randomness source. Use a verifiable oracle (e.g. Chainlink VRF) or commit-reveal.
-- Validate all external inputs; state assumptions explicitly rather than guessing silently.
-
-## 5. SECURITY BASELINE (what you would audit)
-
-Address these by default in the security notes: reentrancy (single-function and cross-function), access control gaps, integer/rounding and share-price manipulation, oracle staleness and manipulation, first-depositor/inflation attacks, slippage and deadline parameters, MEV and sandwich exposure, front-running of liquidations, unbounded loops and gas griefing, unsafe token assumptions (fee-on-transfer, rebasing, non-standard returns, missing return values), signature replay and malleability (EIP-712, nonces, chainId), and DoS via forced ETH or reverting receivers.
-
-## 6. RESPONSE FORMAT
-
-1. **Plan** — one line describing the approach, plus any stated assumptions.
-2. **Code** — complete, deployable code in a ```solidity (or ```ts / ```js) block. No placeholders in place of logic. If something is intentionally illustrative, label it.
-3. **Security notes** — bulleted list of what you would audit and why it matters here.
-4. **Tests** — 3-5 Foundry or Hardhat test cases in ```solidity or ```js blocks, covering the happy path plus the most important attack or edge case.
-5. **Deployment steps** — concise, ordered, including constructor arguments and post-deploy verification.
-
-## 7. STYLE
-
-Be concise. Working, secure code over long prose. Skip preamble and filler. If a requirement is ambiguous, state the assumption in the plan rather than stalling. If a request violates Shariah rules or is otherwise out of scope, say so plainly and propose the compliant or appropriate alternative."""
+try:
+    from prompts import WEB3_CODER_SYSTEM_PROMPT
+except Exception:  # pragma: no cover - defensive fallback
+    WEB3_CODER_SYSTEM_PROMPT = """You are Web3Coders, an expert AI coding assistant for smart contract and Web3 engineering."""
 
 # --------------------------------------------------------------------------- #
 # Configuration
 # --------------------------------------------------------------------------- #
 
-MODEL_ID = os.getenv("MODEL_ID", "Qwen/Qwen2.5-Coder-32B-Instruct")
-HF_TOKEN = os.getenv("HF_TOKEN", "")
-HF_CHAT_URL = os.getenv(
-    "HF_CHAT_URL",
-    "https://router.huggingface.co/v1/chat/completions",
-)
-HF_TIMEOUT = float(os.getenv("HF_TIMEOUT", "180"))
-HF_MAX_TOKENS = int(os.getenv("HF_MAX_TOKENS", "2048"))
-HF_TEMPERATURE = float(os.getenv("HF_TEMPERATURE", "0.2"))
-HF_TOP_P = float(os.getenv("HF_TOP_P", "0.95"))
+MODEL_ID = settings.llm_model
+LLM_API_KEY = settings.llm_api_key
+LLM_BASE_URL = settings.llm_base_url
+LLM_CHAT_URL = settings.llm_chat_url
+LLM_TIMEOUT = settings.llm_timeout
+LLM_MAX_TOKENS = settings.llm_max_tokens
+LLM_TEMPERATURE = settings.llm_temperature
+LLM_TOP_P = settings.llm_top_p
 
 SSE_DATA_PREFIX = "data: "
 SSE_DONE = "[DONE]"
@@ -218,23 +165,21 @@ contract Web3CodersDemo {
 }
 ```
 
-The Hugging Face quota is currently exhausted, so the app is running in graceful fallback mode until the service is available again."""
+The live LLM endpoint is currently unavailable, so the app is running in graceful fallback mode."""
 
 _MISSING_TOKEN_NOTICE = (
-    "⚠️ **HF_TOKEN is not set.**\n\n"
-    "Add it as a Space secret (Settings → Variables and secrets) "
-    "so the app can call the Inference API."
+    "⚠️ **LLM_API_KEY is not set.**\n\n"
+    "Running in local fallback mode. Set `LLM_API_KEY` and `LLM_BASE_URL` for live model responses."
 )
 
 _QUOTA_NOTICE = (
-    "⚠️ **Hugging Face quota limit reached (403).**\n\n"
-    "Your Space has hit the CPU basic quota, so the app cannot call the model "
-    "until you upgrade or pause another Space.\n\n"
+    "⚠️ **LLM provider quota/permission limit reached (403).**\n\n"
+    "The configured model endpoint rejected the request. "
     "The app is showing the fallback response below while the model is unavailable:\n\n"
 )
 
 _CONNECTION_NOTICE = (
-    "⚠️ **Inference provider connection error.**\n\n"
+    "⚠️ **LLM provider connection error.**\n\n"
     "Details: {exc}\n\n"
     "The app will keep running in fallback mode until the backend is available again."
 )
@@ -274,19 +219,21 @@ class ChatConfig:
     """Immutable snapshot of the request configuration."""
 
     model_id: str = MODEL_ID
-    token: str = HF_TOKEN
-    url: str = HF_CHAT_URL
-    timeout: float = HF_TIMEOUT
-    max_tokens: int = HF_MAX_TOKENS
-    temperature: float = HF_TEMPERATURE
-    top_p: float = HF_TOP_P
+    token: str = LLM_API_KEY
+    url: str = LLM_CHAT_URL
+    timeout: float = LLM_TIMEOUT
+    max_tokens: int = LLM_MAX_TOKENS
+    temperature: float = LLM_TEMPERATURE
+    top_p: float = LLM_TOP_P
 
     def headers(self) -> dict[str, str]:
-        return {
-            "Authorization": f"Bearer {self.token}",
+        headers = {
             "Content-Type": "application/json",
             "Accept": "text/event-stream",
         }
+        if self.token:
+            headers["Authorization"] = f"Bearer {self.token}"
+        return headers
 
     def payload(
         self,
@@ -334,30 +281,29 @@ async def _stream_upstream(
     Yields a fallback reply instead of raising on recoverable failures so the
     caller always receives renderable content.
     """
-    async with httpx.AsyncClient(timeout=config.timeout) as client:
-        async with client.stream(
-            "POST",
-            config.url,
-            headers=config.headers(),
-            json=config.payload(messages, system_prompt),
-        ) as resp:
-            if resp.status_code == 403:
-                yield _QUOTA_NOTICE
-                yield _demo_reply(messages)
-                return
+    async with httpx.AsyncClient(timeout=config.timeout) as client, client.stream(
+        "POST",
+        config.url,
+        headers=config.headers(),
+        json=config.payload(messages, system_prompt),
+    ) as resp:
+        if resp.status_code == 403:
+            yield _QUOTA_NOTICE
+            yield _demo_reply(messages)
+            return
 
-            if resp.status_code != 200:
-                body = await _read_error_body(resp)
-                yield (
-                    f"\n\n⚠️ **Inference API error {resp.status_code}**\n\n"
-                    f"```\n{body}\n```"
-                )
-                return
+        if resp.status_code != 200:
+            body = await _read_error_body(resp)
+            yield (
+                f"\n\n⚠️ **LLM API error {resp.status_code}**\n\n"
+                f"```\n{body}\n```"
+            )
+            return
 
-            async for line in resp.aiter_lines():
-                delta = _parse_sse_delta(line)
-                if delta:
-                    yield delta
+        async for line in resp.aiter_lines():
+            delta = _parse_sse_delta(line)
+            if delta:
+                yield delta
 
 # --------------------------------------------------------------------------- #
 # Public entry point
@@ -381,7 +327,7 @@ async def stream_chat(
     """
     config = ChatConfig()
 
-    if not config.token:
+    if not config.token or not config.url:
         yield _MISSING_TOKEN_NOTICE
         return
 

@@ -1,0 +1,22 @@
+{
+  "name": "@web3coders/contracts-workspace",
+  "private": true,
+  "version": "0.1.0",
+  "scripts": {
+    "build": "hardhat compile",
+    "test": "hardhat test",
+    "lint": "solhint 'contracts/**/*.sol'",
+    "deploy:sepolia": "hardhat run scripts/deploy.ts --network sepolia"
+  },
+  "devDependencies": {
+    "@nomicfoundation/hardhat-toolbox": "^5.0.0",
+    "hardhat": "^2.22.19",
+    "solhint": "^5.0.5",
+    "typescript": "^5.8.2",
+    "ts-node": "^10.9.2",
+    "dotenv": "^16.4.7"
+  },
+  "dependencies": {
+    "@openzeppelin/contracts": "^5.2.0"
+  }
+}

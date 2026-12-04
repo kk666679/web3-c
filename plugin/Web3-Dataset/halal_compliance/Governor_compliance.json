@@ -1,0 +1,32 @@
+{
+  "contract": "MyGovernor",
+  "file": "source_contracts/solidity/dao/Governor.sol",
+  "assessment_date": "2026-08-01",
+  "reviewer": "HalalChain Shariah Board",
+  "overall_verdict": "PENDING",
+  "aaoifi_standards": ["AAOIFI Shariah Standard No. 57", "AAOIFI Shariah Standard No. 21"],
+  "compliance_checks": {
+    "riba_interest": {
+      "status": "PASS",
+      "notes": "No interest."
+    },
+    "gharar_uncertainty": {
+      "status": "PASS",
+      "notes": "Voting is deterministic; no uncertainty."
+    },
+    "maisir_gambling": {
+      "status": "PASS",
+      "notes": "No gambling."
+    },
+    "asset_backing": {
+      "status": "PENDING",
+      "notes": "Governance token must be asset‑backed for compliance."
+    },
+    "speculation": {
+      "status": "WARNING",
+      "notes": "Governance tokens are often speculative. Must ensure proposals do not involve interest or haram activities."
+    }
+  },
+  "fatwa_reference": "AAOIFI Shariah Standard No. 57 – governance tokens are permissible if the underlying asset is halal and voting does not approve haram actions.",
+  "recommendation": "Conduct a Shariah audit on the DAO's operational decisions, not just the code."
+}

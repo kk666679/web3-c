@@ -1,0 +1,10 @@
+{
+  "contract": "halal_coin (Sui)",
+  "deployment_gas": 0,
+  "functions": {
+    "init": 500,
+    "mint": 800
+  },
+  "average_execution_gas": 650,
+  "notes": "Sui gas units are different; these are relative estimates."
+}

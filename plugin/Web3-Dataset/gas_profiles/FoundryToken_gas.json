@@ -1,0 +1,13 @@
+{
+  "contract": "FoundryToken",
+  "deployment_gas": 820000,
+  "functions": {
+    "transfer(address,uint256)": 51500,
+    "approve(address,uint256)": 46200,
+    "transferFrom(address,address,uint256)": 54500,
+    "balanceOf(address)": 2600,
+    "totalSupply()": 2400
+  },
+  "average_execution_gas": 31040,
+  "notes": "Minimal fixed-supply OZ ERC20 for Foundry tests; constructor mints 1000 ether to deployer."
+}

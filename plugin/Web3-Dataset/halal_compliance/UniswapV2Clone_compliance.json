@@ -1,0 +1,33 @@
+{
+  "contract": "UniswapV2Clone",
+  "file": "source_contracts/solidity/defi/AMM/UniswapV2Clone.sol",
+  "assessment_date": "2026-08-01",
+  "reviewer": "HalalChain Shariah Board",
+  "overall_verdict": "PENDING",
+  "aaoifi_standards": ["AAOIFI Shariah Standard No. 57 (Digital Assets)", "AAOIFI Shariah Standard No. 6 (Gharar)"],
+  "compliance_checks": {
+    "riba_interest": {
+      "status": "PASS",
+      "notes": "No interest mechanism."
+    },
+    "gharar_uncertainty": {
+      "status": "FAIL",
+      "notes": "Constant‑product AMM relies on pool ratios – price outcome is uncertain and can be manipulated (Gharar).",
+      "violation_clause": "Standard No. 6 – excessive uncertainty in pricing and execution."
+    },
+    "maisir_gambling": {
+      "status": "PENDING",
+      "notes": "If used for speculative trading, it becomes Maisir. If used for genuine utility token exchange, it may be permissible. Needs case‑by‑case review."
+    },
+    "asset_backing": {
+      "status": "PENDING",
+      "notes": "Depends on whether the underlying tokens are asset‑backed (halal) or not."
+    },
+    "speculation": {
+      "status": "FAIL",
+      "notes": "Design explicitly facilitates speculative price discovery – central to DeFi trading."
+    }
+  },
+  "fatwa_reference": "AAOIFI Shariah Standard No. 57 (Digital Assets) – general permissibility contingent on asset nature. Refer to Fatwa Council Resolution #32/2026 on AMMs.",
+  "recommendation": "Only trade halal tokens (asset‑backed) and avoid leveraged/high‑frequency speculative pairs."
+}

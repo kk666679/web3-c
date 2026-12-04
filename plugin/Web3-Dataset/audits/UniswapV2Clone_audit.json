@@ -1,0 +1,26 @@
+{
+  "contract": "UniswapV2Clone",
+  "file": "source_contracts/solidity/defi/AMM/UniswapV2Clone.sol",
+  "audit_date": "2026-07-19",
+  "auditor": "Web3Coders Security Team",
+  "tools": ["Slither", "Mythril"],
+  "overall_status": "WARNING",
+  "summary": "Constant-product AMM with no slippage protection. Vulnerable to front-running and price manipulation.",
+  "findings": [
+    {
+      "severity": "high",
+      "category": "Front-running",
+      "description": "`swap()` does not enforce minimum output amounts – attacker can sandwich the transaction.",
+      "line": 23,
+      "remediation": "Add `minAmountOut` parameter and check against it."
+    },
+    {
+      "severity": "low",
+      "category": "Integrity",
+      "description": "No fee mechanism for liquidity providers; could lead to reserve depletion.",
+      "line": 18,
+      "remediation": "Implement a 0.3% fee on swaps."
+    }
+  ],
+  "shariah_compliance_verdict": "PENDING (requires review of whether assets are real, not speculative)"
+}

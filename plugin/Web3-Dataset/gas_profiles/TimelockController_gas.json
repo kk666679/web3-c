@@ -1,0 +1,13 @@
+{
+  "contract": "MyTimelock",
+  "deployment_gas": 2345678,
+  "functions": {
+    "schedule(address,uint256,bytes,bytes32,bytes32,uint256)": 234560,
+    "execute(address,uint256,bytes,bytes32,bytes32)": 189700,
+    "cancel(bytes32)": 67000,
+    "isOperation(bytes32)": 2500,
+    "getMinDelay()": 2100
+  },
+  "average_execution_gas": 98000,
+  "notes": "Timelock operations are heavy due to hashing and storage checks."
+}

@@ -1,0 +1,31 @@
+{
+  "contract": "MyTimelock",
+  "file": "source_contracts/solidity/dao/TimelockController.sol",
+  "assessment_date": "2026-08-01",
+  "reviewer": "HalalChain Shariah Board",
+  "overall_verdict": "COMPLIANT",
+  "aaoifi_standards": ["AAOIFI Shariah Standard No. 57"],
+  "compliance_checks": {
+    "riba_interest": {
+      "status": "PASS",
+      "notes": "No interest."
+    },
+    "gharar_uncertainty": {
+      "status": "PASS",
+      "notes": "Delay is deterministic."
+    },
+    "maisir_gambling": {
+      "status": "PASS",
+      "notes": "None."
+    },
+    "asset_backing": {
+      "status": "PASS",
+      "notes": "Neutral; depends on executed actions."
+    },
+    "speculation": {
+      "status": "PASS",
+      "notes": "Neutral."
+    }
+  },
+  "fatwa_reference": "AAOIFI Shariah Standard No. 57 – timelocks are a neutral technical feature."
+}

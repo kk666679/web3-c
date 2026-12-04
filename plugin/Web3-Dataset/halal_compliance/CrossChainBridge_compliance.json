@@ -1,0 +1,34 @@
+{
+  "contract": "CrossChainBridge",
+  "file": "source_contracts/solidity/defi/bridges/CrossChainBridge.sol",
+  "assessment_date": "2026-08-01",
+  "reviewer": "HalalChain Shariah Board",
+  "overall_verdict": "NON‑COMPLIANT",
+  "aaoifi_standards": ["AAOIFI Shariah Standard No. 63 (Derivatives)", "AAOIFI Shariah Standard No. 57 (Digital Assets)"],
+  "compliance_checks": {
+    "riba_interest": {
+      "status": "PASS",
+      "notes": "No interest charged – only transfer of native assets."
+    },
+    "gharar_uncertainty": {
+      "status": "FAIL",
+      "notes": "Cross‑chain price arbitrage introduces Gharar (speculative gains based on fluctuating chain prices).",
+      "violation_clause": "Standard No. 63 prohibits speculative cross‑chain arbitrage as it resembles derivatives."
+    },
+    "maisir_gambling": {
+      "status": "FAIL",
+      "notes": "Deliberately designed to exploit price differences between chains – gambling on future prices.",
+      "violation_clause": "Standard No. 7 (Maisir) – any contract based on chance or speculation is prohibited."
+    },
+    "asset_backing": {
+      "status": "PASS",
+      "notes": "Assets are locked on one chain and minted on another (1:1 backing), but the use case is problematic."
+    },
+    "speculation": {
+      "status": "FAIL",
+      "notes": "The bridge is used for speculative cross‑chain swaps, which is the core violation."
+    }
+  },
+  "fatwa_reference": "AAOIFI Shariah Standard No. 63 (Derivatives) and No. 7 (Maisir) – cross‑chain arbitrage based on price differentials is impermissible.",
+  "remediation": "Restrict bridge to non‑speculative, utility‑based transfers (e.g., identity, voting) – not DeFi arbitrage."
+}

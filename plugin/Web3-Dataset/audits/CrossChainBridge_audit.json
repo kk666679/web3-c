@@ -1,0 +1,26 @@
+{
+  "contract": "CrossChainBridge",
+  "file": "source_contracts/solidity/defi/bridges/CrossChainBridge.sol",
+  "audit_date": "2026-07-25",
+  "auditor": "Web3Coders Security Team",
+  "tools": ["Slither", "Mythril", "Echidna Fuzzer"],
+  "overall_status": "FAIL",
+  "summary": "CRITICAL reentrancy vulnerability in withdraw() – funds can be drained. Also lacks slippage protection.",
+  "findings": [
+    {
+      "severity": "critical",
+      "category": "Reentrancy",
+      "description": "`withdraw()` transfers token before updating `balances[msg.sender]`, allowing an attacker to call withdraw repeatedly.",
+      "line": 34,
+      "remediation": "Update `balances[msg.sender] -= amount` BEFORE `token.transfer()`."
+    },
+    {
+      "severity": "medium",
+      "category": "Access Control",
+      "description": "`withdraw()` is onlyOwner but could be front-run; also lacks a nonce to prevent replay.",
+      "line": 29,
+      "remediation": "Add per-user nonce and use EIP-712 signatures for cross-chain messages."
+    }
+  ],
+  "shariah_compliance_verdict": "NON-COMPLIANT (due to speculative cross-chain arbitrage use-case, see fatwa)"
+}

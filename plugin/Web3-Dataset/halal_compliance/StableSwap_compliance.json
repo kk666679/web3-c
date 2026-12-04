@@ -1,0 +1,32 @@
+{
+  "contract": "StableSwap",
+  "file": "source_contracts/solidity/defi/AMM/StableSwap.sol",
+  "assessment_date": "2026-08-01",
+  "reviewer": "HalalChain Shariah Board",
+  "overall_verdict": "PENDING",
+  "aaoifi_standards": ["AAOIFI Shariah Standard No. 57", "AAOIFI Shariah Standard No. 6"],
+  "compliance_checks": {
+    "riba_interest": {
+      "status": "PASS",
+      "notes": "No interest."
+    },
+    "gharar_uncertainty": {
+      "status": "PASS",
+      "notes": "Stable swaps (pegged assets) have lower Gharar than volatile AMMs, but still some exchange risk."
+    },
+    "maisir_gambling": {
+      "status": "PENDING",
+      "notes": "Lower speculation because pairs are pegged, but arbitrage still occurs."
+    },
+    "asset_backing": {
+      "status": "PENDING",
+      "notes": "Requires both stablecoins to be asset‑backed and halal."
+    },
+    "speculation": {
+      "status": "WARNING",
+      "notes": "Moderate speculation; less than UniswapV2, but still present."
+    }
+  },
+  "fatwa_reference": "Pending review – refer to ongoing discussions on stablecoin permissibility in AAOIFI committee.",
+  "recommendation": "Use exclusively with fiat‑backed, audited stablecoins approved by a Shariah board."
+}

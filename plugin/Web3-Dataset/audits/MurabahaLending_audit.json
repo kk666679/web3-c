@@ -1,0 +1,20 @@
+{
+  "contract": "MurabahaLending",
+  "file": "source_contracts/solidity/defi/lending/MurabahaLending.sol",
+  "audit_date": "2026-07-22",
+  "auditor": "HalalChain Shariah & Security Board",
+  "tools": ["Slither", "Mythril", "Manual Review"],
+  "overall_status": "WARNING",
+  "summary": "Shariah-compliant cost-plus sale. One medium-severity security issue found in settle() (reentrancy).",
+  "findings": [
+    {
+      "severity": "medium",
+      "category": "Reentrancy",
+      "description": "`settle()` uses `transfer()` which forwards gas and could be re-entered if seller is a malicious contract.",
+      "line": 28,
+      "remediation": "Use `Checks-Effects-Interactions` pattern: set `settled = true` before `transfer()`."
+    }
+  ],
+  "shariah_compliance_verdict": "COMPLIANT",
+  "fatwa_reference": "AAOIFI Shariah Standard No. 8 (Murabaha)"
+}

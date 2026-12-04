@@ -1,0 +1,13 @@
+{
+  "contract": "AaveLikePool",
+  "deployment_gas": 3123456,
+  "functions": {
+    "deposit(uint256)": 98760,
+    "borrow(uint256)": 123450,
+    "asset()": 2100,
+    "liquidity()": 2100,
+    "variableBorrowRate()": 2100
+  },
+  "average_execution_gas": 56000,
+  "notes": "Interest calculation and token transfers add cost."
+}

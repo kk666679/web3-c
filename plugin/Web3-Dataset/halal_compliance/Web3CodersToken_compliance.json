@@ -1,0 +1,31 @@
+{
+  "contract": "Web3CodersToken",
+  "file": "source_contracts/solidity/tokens/ERC20/Web3CodersToken.sol",
+  "assessment_date": "2026-12-04",
+  "reviewer": "HalalChain Shariah Board",
+  "overall_verdict": "COMPLIANT",
+  "aaoifi_standards": ["AAOIFI Shariah Standard No. 21 (Financial Papers)"],
+  "compliance_checks": {
+    "riba_interest": {
+      "status": "PASS",
+      "notes": "No interest accrual, lending yield, or rebasing mechanism detected."
+    },
+    "gharar_uncertainty": {
+      "status": "PASS",
+      "notes": "Token behavior is standard ERC20 with transparent owner-restricted minting."
+    },
+    "maisir_gambling": {
+      "status": "PASS",
+      "notes": "No randomness, betting, or gambling logic."
+    },
+    "asset_backing": {
+      "status": "PENDING",
+      "notes": "Utility/platform rights or asset backing must be documented off-chain for production issuance."
+    },
+    "speculation": {
+      "status": "PASS",
+      "notes": "No embedded derivatives, leverage, or oracle-driven speculative mechanics."
+    }
+  },
+  "fatwa_reference": "AAOIFI Shariah Standard No. 21 (Financial Papers)."
+}

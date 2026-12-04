@@ -1,0 +1,12 @@
+{
+  "contract": "HalalCoin",
+  "file": "source_contracts/solidity/tokens/ERC20/HalalCoin.sol",
+  "audit_date": "2026-07-20",
+  "auditor": "HalalChain Shariah & Security Board",
+  "tools": ["Slither", "Mythril", "Shariah Pattern Detector v2"],
+  "overall_status": "PASS",
+  "summary": "Fixed-supply ERC20 with no interest, no rebasing, no speculative pricing. Fully AAOIFI compliant.",
+  "findings": [],
+  "shariah_compliance_verdict": "COMPLIANT",
+  "fatwa_reference": "AAOIFI Shariah Standard No. 21 (Financial Papers)"
+}

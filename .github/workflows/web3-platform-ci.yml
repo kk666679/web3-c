@@ -1,0 +1,71 @@
+name: web3-platform-ci
+
+on:
+  push:
+    paths:
+      - "plugin/web3-platform/**"
+      - ".github/workflows/web3-platform-ci.yml"
+  pull_request:
+    paths:
+      - "plugin/web3-platform/**"
+      - ".github/workflows/web3-platform-ci.yml"
+
+jobs:
+  build-test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: plugin/web3-platform
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9.15.4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: pnpm
+          cache-dependency-path: plugin/web3-platform/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile=false
+      - run: pnpm typecheck
+      - run: pnpm test
+      - run: pnpm build
+      - name: Hardhat compile
+        run: pnpm --filter @web3coders/contracts-workspace run build
+      - name: Hardhat test
+        run: pnpm --filter @web3coders/contracts-workspace run test
+      - name: Demo dApp build
+        run: pnpm --filter @web3coders/demo-dapp run build
+        env:
+          VITE_REOWN_PROJECT_ID: test-project-id
+          VITE_API_BASE_URL: http://localhost:8787
+      - name: Foundry install
+        uses: foundry-rs/foundry-toolchain@v1
+        with:
+          version: stable
+      - name: Foundry test
+        run: forge test -vvv
+        working-directory: plugin/web3-platform/contracts/foundry
+
+  security-audit:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: plugin/web3-platform
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9.15.4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: pnpm
+          cache-dependency-path: plugin/web3-platform/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile=false
+      - name: Dependency audit (non-blocking report)
+        run: pnpm audit --audit-level high || true
+      - name: Secret scan
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

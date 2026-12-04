@@ -1,0 +1,31 @@
+{
+  "contract": "EnglishAuction",
+  "file": "source_contracts/vyper/auctions/EnglishAuction.vy",
+  "assessment_date": "2026-08-01",
+  "reviewer": "HalalChain Shariah Board",
+  "overall_verdict": "COMPLIANT",
+  "aaoifi_standards": ["AAOIFI Shariah Standard No. 57", "AAOIFI Shariah Standard No. 8 (Sale)"],
+  "compliance_checks": {
+    "riba_interest": {
+      "status": "PASS",
+      "notes": "No interest."
+    },
+    "gharar_uncertainty": {
+      "status": "PASS",
+      "notes": "Auction mechanics are transparent; highest bid wins – no ambiguity."
+    },
+    "maisir_gambling": {
+      "status": "PASS",
+      "notes": "Auction is a valid sale mechanism, not gambling, if the item is real and valuable."
+    },
+    "asset_backing": {
+      "status": "PASS",
+      "notes": "Assumes auctioning a physical or digital asset."
+    },
+    "speculation": {
+      "status": "PASS",
+      "notes": "Bidding is price discovery, not speculation on derivatives."
+    }
+  },
+  "fatwa_reference": "AAOIFI Shariah Standard No. 8 (Sale) – auctions for tangible goods are permitted."
+}

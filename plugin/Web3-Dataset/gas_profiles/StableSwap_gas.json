@@ -1,0 +1,12 @@
+{
+  "contract": "StableSwap",
+  "deployment_gas": 2678900,
+  "functions": {
+    "swap(uint256,address)": 145670,
+    "TOKEN_A()": 2100,
+    "TOKEN_B()": 2100,
+    "AMPLIFIER()": 2100
+  },
+  "average_execution_gas": 38000,
+  "notes": "Stable swap uses fewer storage reads/writes compared to constant‑product."
+}

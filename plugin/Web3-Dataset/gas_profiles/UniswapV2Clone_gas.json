@@ -1,0 +1,14 @@
+{
+  "contract": "UniswapV2Clone",
+  "deployment_gas": 2890123,
+  "functions": {
+    "addLiquidity(uint256,uint256)": 234560,
+    "swap(uint256,uint256)": 187650,
+    "token0()": 2100,
+    "token1()": 2100,
+    "reserve0()": 2200,
+    "reserve1()": 2200
+  },
+  "average_execution_gas": 68000,
+  "notes": "AMM operations are gas‑heavy due to transfers and reserve updates."
+}

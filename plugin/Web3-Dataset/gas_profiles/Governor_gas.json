@@ -1,0 +1,14 @@
+{
+  "contract": "MyGovernor",
+  "deployment_gas": 5678901,
+  "functions": {
+    "propose(address[],uint256[],bytes[],string)": 345670,
+    "castVote(uint256,uint8)": 98760,
+    "execute(address[],uint256[],bytes[],bytes32)": 234560,
+    "votingDelay()": 2500,
+    "votingPeriod()": 2500,
+    "quorum(uint256)": 3000
+  },
+  "average_execution_gas": 110000,
+  "notes": "Governance is the most expensive due to complex logic and storage."
+}

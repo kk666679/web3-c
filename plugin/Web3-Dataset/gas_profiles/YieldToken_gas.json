@@ -1,0 +1,13 @@
+{
+  "contract": "YieldToken",
+  "deployment_gas": 1324500,
+  "functions": {
+    "transfer(address,uint256)": 49123,
+    "approve(address,uint256)": 45876,
+    "accrueInterest(address)": 87345,
+    "balanceOf(address)": 2345,
+    "totalSupply()": 2123
+  },
+  "average_execution_gas": 41000,
+  "notes": "Higher gas due to interest accrual function (complex arithmetic)."
+}

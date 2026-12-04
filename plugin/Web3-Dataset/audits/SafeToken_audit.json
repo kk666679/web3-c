@@ -1,0 +1,15 @@
+{
+  "contract": "SafeToken",
+  "file": "source_contracts/solidity/tokens/ERC20/SafeToken.sol",
+  "audit_date": "2026-07-15",
+  "auditor": "Web3Coders Security Team",
+  "tools": ["Slither v0.9.6", "Mythril v0.23.0", "Manual Review"],
+  "overall_status": "PASS",
+  "summary": "Standard ERC20 with Ownable. No critical or medium severity issues. Minor gas optimisations suggested.",
+  "findings": [],
+  "recommendations": [
+    "Consider using OZ's ERC20Burnable if burn functionality is needed.",
+    "Gas: use `++i` instead of `i++` in loops (none present)."
+  ],
+  "shariah_compliance_note": "Token is asset-backed and has no interest mechanism. Compliant with AAOIFI Standard No. 21."
+}

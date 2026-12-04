@@ -1,0 +1,26 @@
+{
+  "contract": "YieldToken",
+  "file": "source_contracts/solidity/tokens/ERC20/YieldToken.sol",
+  "audit_date": "2026-07-18",
+  "auditor": "Web3Coders Security Team",
+  "tools": ["Slither", "Mythril"],
+  "overall_status": "FAIL",
+  "summary": "Critical Shariah non-compliance due to interest accrual (Riba). Also contains an integer overflow risk in accrueInterest().",
+  "findings": [
+    {
+      "severity": "critical",
+      "category": "Shariah Violation",
+      "description": "accrueInterest() mints tokens based on a fixed rate, constituting Riba (usury).",
+      "line": 12,
+      "remediation": "Remove interest mechanism entirely; use profit-sharing (Mudarabah) instead."
+    },
+    {
+      "severity": "medium",
+      "category": "Arithmetic",
+      "description": "No SafeMath / overflow check on `balance * RATE / 100` for large balances.",
+      "line": 13,
+      "remediation": "Use OpenZeppelin's SafeMath or Solidity 0.8+ built-in checks (already present, but logic is still flawed)."
+    }
+  ],
+  "shariah_compliance_verdict": "NON-COMPLIANT"
+}

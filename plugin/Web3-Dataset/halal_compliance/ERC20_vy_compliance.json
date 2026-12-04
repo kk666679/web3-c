@@ -1,0 +1,31 @@
+{
+  "contract": "ERC20 (Vyper)",
+  "file": "source_contracts/vyper/tokens/ERC20.vy",
+  "assessment_date": "2026-08-01",
+  "reviewer": "HalalChain Shariah Board",
+  "overall_verdict": "PENDING",
+  "aaoifi_standards": ["AAOIFI Shariah Standard No. 21"],
+  "compliance_checks": {
+    "riba_interest": {
+      "status": "PASS",
+      "notes": "No interest."
+    },
+    "gharar_uncertainty": {
+      "status": "PASS",
+      "notes": "Clear terms."
+    },
+    "maisir_gambling": {
+      "status": "PASS",
+      "notes": "None."
+    },
+    "asset_backing": {
+      "status": "PENDING",
+      "notes": "Contract is neutral – compliance depends on the underlying asset."
+    },
+    "speculation": {
+      "status": "PASS",
+      "notes": "Neutral."
+    }
+  },
+  "fatwa_reference": "AAOIFI Shariah Standard No. 21 – requires asset backing; evaluate on a case‑by‑case basis."
+}

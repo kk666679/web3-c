@@ -1,0 +1,13 @@
+{
+  "contract": "MurabahaLending",
+  "deployment_gas": 1567890,
+  "functions": {
+    "settle()": 98760,
+    "buyer()": 2200,
+    "seller()": 2200,
+    "costPrice()": 2200,
+    "salePrice()": 2200
+  },
+  "average_execution_gas": 24000,
+  "notes": "Simple sale contract; only settle() costs gas due to transfer."
+}

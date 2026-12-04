@@ -1,0 +1,34 @@
+{
+  "contract": "YieldToken",
+  "file": "source_contracts/solidity/tokens/ERC20/YieldToken.sol",
+  "assessment_date": "2026-08-01",
+  "reviewer": "HalalChain Shariah Board",
+  "overall_verdict": "NON‑COMPLIANT",
+  "aaoifi_standards": ["AAOIFI Shariah Standard No. 21 (Financial Papers)", "AAOIFI Shariah Standard No. 5 (Riba)"],
+  "compliance_checks": {
+    "riba_interest": {
+      "status": "FAIL",
+      "notes": "accrueInterest() mints tokens at a fixed 5% rate – clear Riba (usury).",
+      "violation_clause": "Standard No. 5, Clause 3: Any predetermined excess over the principal is prohibited."
+    },
+    "gharar_uncertainty": {
+      "status": "PASS",
+      "notes": "No ambiguity in terms, though the interest is clearly defined."
+    },
+    "maisir_gambling": {
+      "status": "PASS",
+      "notes": "No gambling."
+    },
+    "asset_backing": {
+      "status": "FAIL",
+      "notes": "Tokens are minted out of thin air as 'interest' – no backing.",
+      "violation_clause": "Standard No. 21 requires tokens to represent tangible assets."
+    },
+    "speculation": {
+      "status": "PASS",
+      "notes": "No price speculation built in, but the interest model encourages it."
+    }
+  },
+  "fatwa_reference": "AAOIFI Shariah Standard No. 5 (Prohibition of Riba) – fixed interest rate violates core Islamic finance principle.",
+  "remediation": "Replace with profit‑sharing (Mudarabah) or zero‑yield model."
+}

@@ -1,0 +1,36 @@
+{
+  "contract": "AaveLikePool",
+  "file": "source_contracts/solidity/defi/lending/AaveLikePool.sol",
+  "assessment_date": "2026-08-01",
+  "reviewer": "HalalChain Shariah Board",
+  "overall_verdict": "NON‑COMPLIANT",
+  "aaoifi_standards": ["AAOIFI Shariah Standard No. 5 (Riba)", "AAOIFI Shariah Standard No. 57 (Digital Assets)"],
+  "compliance_checks": {
+    "riba_interest": {
+      "status": "FAIL",
+      "notes": "variableBorrowRate charges interest on borrowed funds – clear Riba.",
+      "violation_clause": "Standard No. 5 prohibits any guaranteed excess on loans."
+    },
+    "gharar_uncertainty": {
+      "status": "FAIL",
+      "notes": "Variable interest rate fluctuates – introduces uncertainty (Gharar) in repayment.",
+      "violation_clause": "Standard No. 6 (Gharar) – excessive uncertainty in pricing."
+    },
+    "maisir_gambling": {
+      "status": "FAIL",
+      "notes": "Speculative borrowing/lending based on variable rates resembles gambling (Maisir).",
+      "violation_clause": "Standard No. 7 (Maisir) – speculative financial instruments."
+    },
+    "asset_backing": {
+      "status": "FAIL",
+      "notes": "No tangible asset backing for the loan; purely debt‑based.",
+      "violation_clause": "Standard No. 21 requires asset‑backing for digital tokens."
+    },
+    "speculation": {
+      "status": "FAIL",
+      "notes": "Entire model is speculative and interest‑driven."
+    }
+  },
+  "fatwa_reference": "AAOIFI Shariah Standard No. 5 (Riba) and No. 7 (Maisir) – conventional lending with interest is impermissible.",
+  "remediation": "Convert to a zero‑interest, profit‑sharing (Mudarabah) or fee‑based model with tangible collateral."
+}

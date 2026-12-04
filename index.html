@@ -4,6 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Web3Coders · Studio</title>
+<link rel="icon" href="/favicon.ico" type="image/x-icon" />
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -401,6 +402,7 @@ pre.code code{font:inherit;background:none;padding:0;border:0}
       <div class="logo">W3</div>
       <span class="brand-name">Web3<span>Coders</span></span>
       <span class="tag">Studio</span>
+      <span class="tag sm" id="mcpBadge" title="MCP endpoint">MCP /mcp</span>
     </div>
 
     <div class="sep-v"></div>
@@ -1414,7 +1416,7 @@ const chatLog = $('#chatLog');
 const promptEl = $('#prompt');
 const sendBtn = $('#sendBtn');
 const chStatus = $('#chStatus');
-
+const chatHistory = [];
 let busy = false;
 
 function autoGrow(){
@@ -1424,6 +1426,22 @@ function autoGrow(){
 
 function scrollChat(){
   chatLog.scrollTop = chatLog.scrollHeight;
+}
+
+function setBusy(next, label){
+  busy = next;
+  sendBtn.disabled = next;
+  chStatus.textContent = next ? (label || 'generating…') : '';
+}
+
+function renderMd(text){
+  try { return DOMPurify.sanitize(marked.parse(text || '')); }
+  catch { return escapeHtml(text || '').replace(/\n/g, '<br>'); }
+}
+
+function pushHistory(role, content){
+  chatHistory.push({ role, content: String(content || '') });
+  if (chatHistory.length > 40) chatHistory.splice(0, chatHistory.length - 40);
 }
 
 function addUser(text){
@@ -1448,13 +1466,14 @@ function addAssistant(){
 }
 
 function greeting(){
+  chatLog.innerHTML = '';
   const el = document.createElement('div');
   el.className = 'msg ai';
   el.innerHTML = `
     <div class="msg-role"><i data-lucide="sparkles"></i><b>Assistant</b></div>
     <div class="msg-body markdown">
       <p><strong>Web3Coders Studio</strong> is ready. I generate contracts, audit code,
-      and keep the editor and live preview in sync.</p>
+      and keep the editor and live preview in sync. MCP: <code>/mcp</code> · Webhook: <code>/api/webhooks/mcp</code> · Callback: <code>/api/oauth/callback</code>.</p>
       <p>Try one of these:</p>
       <div class="chips">
         <button class="chip" data-prompt="Add a late-fee waiver to the Murabaha contract">Add a late-fee waiver</button>
@@ -1788,39 +1807,102 @@ function pickResponse(text){
   return MURABAHA_WAIVER;
 }
 
-/* ---- streaming ---- */
-async function streamInto(el, text){
-  el.classList.add('streaming');
-  let i = 0;
-  while (i < text.length){
-    i += 5 + Math.floor(Math.random() * 7);
-    el.innerHTML = md(text.slice(0, i));
-    scrollChat();
-    await sleep(13);
+function extractCodeBlocks(text){
+  const blocks = [];
+  const re = /```([a-zA-Z0-9_-]*)\n([\s\S]*?)```/g;
+  let m;
+  while ((m = re.exec(text || '')) !== null) {
+    blocks.push({ lang: (m[1] || '').toLowerCase(), code: m[2].trim() });
   }
-  el.innerHTML = md(text);
-  el.classList.remove('streaming');
-  highlightIn(el);
+  return blocks;
 }
 
-function applyCode(res){
-  FILES[res.file] = { lang: res.lang || 'solidity', content: res.code };
-  if (!openTabs.includes(res.file)) openTabs.push(res.file);
-  openFile(res.file);
+function guessFileForCode(block, prompt){
+  const code = block.code || '';
+  const lang = block.lang || '';
+  const q = (prompt || '').toLowerCase();
+  if (/contract\s+(\w+)/.test(code)) {
+    const name = code.match(/contract\s+(\w+)/)[1];
+    return `contracts/${name}.sol`;
+  }
+  if (lang === 'javascript' || lang === 'typescript' || /require\(|describe\(/.test(code)) {
+    if (q.includes('test') || /describe\(/.test(code)) return 'scripts/test.js';
+    return 'scripts/deploy.js';
+  }
+  if (lang === 'html' || /<html|<!doctype/i.test(code)) return 'app/dashboard.html';
+  if (lang === 'markdown' || lang === 'md') return 'README.md';
+  return activeFile;
+}
 
+function applyGeneratedCode(text, prompt){
+  const blocks = extractCodeBlocks(text).filter(b => b.code && (/solidity|javascript|typescript|js|ts|html|xml|markdown|md/.test(b.lang) || /pragma solidity|contract\s+\w+|describe\(|<!doctype html|<html/i.test(b.code)));
+  if (!blocks.length) return false;
+  const block = blocks[blocks.length - 1];
+  const file = guessFileForCode(block, prompt);
+  const lang = block.lang || (file.endsWith('.sol') ? 'solidity' : file.endsWith('.js') ? 'javascript' : file.endsWith('.html') ? 'xml' : 'markdown');
+  FILES[file] = { lang, content: block.code };
+  if (!openTabs.includes(file)) openTabs.push(file);
+  openFile(file);
   const pill = $('#deployStatus');
   pill.classList.add('busy');
   pill.innerHTML = '<span class="dot amber"></span>Building…';
-
-  logLine('compiled ' + res.file + ' ✓', 'ok');
-  toast('Updated ' + res.file);
-
+  logLine('compiled ' + file + ' ✓', 'ok');
+  toast('Updated ' + file);
   setTimeout(() => {
     refreshPreview(true);
     logLine('preview refreshed', 'dim');
     pill.classList.remove('busy');
     pill.innerHTML = '<span class="dot green"></span>Ready';
   }, 750);
+  return true;
+}
+
+async function streamText(el, text){
+  el.classList.add('streaming');
+  let i = 0;
+  while (i < text.length){
+    i += 8 + Math.floor(Math.random() * 10);
+    el.innerHTML = renderMd(text.slice(0, i));
+    scrollChat();
+    await sleep(10);
+  }
+  el.innerHTML = renderMd(text);
+  el.classList.remove('streaming');
+  highlightIn(el);
+}
+
+async function streamFromApi(prompt, onDelta){
+  const res = await fetch('/api/chat', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ messages: chatHistory.concat([{ role: 'user', content: prompt }]) })
+  });
+  if (!res.ok || !res.body) throw new Error(`Request failed (${res.status})`);
+  const reader = res.body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = '';
+  let full = '';
+  while (true) {
+    const { value, done } = await reader.read();
+    if (done) break;
+    buffer += decoder.decode(value, { stream: true }).replace(/\r\n/g, '\n');
+    const frames = buffer.split('\n\n');
+    buffer = frames.pop() || '';
+    for (const frame of frames) {
+      const line = frame.split('\n').find(l => l.startsWith('data:'));
+      if (!line) continue;
+      const payload = line.slice(5).trim();
+      if (!payload || payload === '[DONE]') continue;
+      let parsed;
+      try { parsed = JSON.parse(payload); } catch { continue; }
+      if (parsed.error) throw new Error(parsed.error);
+      if (typeof parsed.delta === 'string' && parsed.delta) {
+        full += parsed.delta;
+        onDelta(parsed.delta);
+      }
+    }
+  }
+  return full;
 }
 
 async function send(){
@@ -1831,22 +1913,46 @@ async function send(){
   autoGrow();
   addUser(text);
 
-  busy = true;
-  sendBtn.disabled = true;
-  chStatus.textContent = 'generating…';
-
-  await sleep(320);
-
+  setBusy(true, 'generating…');
   const bodyEl = addAssistant();
-  const res = pickResponse(text);
+  bodyEl.classList.add('streaming');
+  bodyEl.innerHTML = '<p>Thinking…</p>';
 
-  await streamInto(bodyEl, res.text);
+  let full = '';
+  let usedApi = false;
+  try {
+    bodyEl.dataset.content = '';
+    full = await streamFromApi(text, delta => {
+      bodyEl.dataset.content = (bodyEl.dataset.content || '') + delta;
+      bodyEl.innerHTML = renderMd(bodyEl.dataset.content);
+      highlightIn(bodyEl);
+      scrollChat();
+    });
+    usedApi = true;
+  } catch (err) {
+    console.warn('[chat] API fallback', err);
+    const res = pickResponse(text);
+    bodyEl.dataset.content = '';
+    await streamText(bodyEl, res.text);
+    full = res.text;
+    if (res.code) {
+      FILES[res.file] = { lang: res.lang || 'solidity', content: res.code };
+      if (!openTabs.includes(res.file)) openTabs.push(res.file);
+      openFile(res.file);
+    }
+  }
 
-  if (res.code) applyCode(res);
+  bodyEl.dataset.content = full;
+  bodyEl.innerHTML = renderMd(full);
+  bodyEl.classList.remove('streaming');
+  highlightIn(bodyEl);
+  scrollChat();
 
-  chStatus.textContent = '';
-  busy = false;
-  sendBtn.disabled = false;
+  if (usedApi) applyGeneratedCode(full, text);
+  pushHistory('user', text);
+  pushHistory('assistant', full);
+
+  setBusy(false);
   promptEl.focus();
 }
 
@@ -1869,7 +1975,7 @@ chatLog.addEventListener('click', e => {
 });
 
 $('#clearChat').onclick = () => {
-  chatLog.innerHTML = '';
+  chatHistory.length = 0;
   greeting();
   toast('Conversation cleared');
 };
@@ -1959,6 +2065,22 @@ $('#projectBtn').onclick = () => toast('murabaha-defi · main branch');
   });
 })();
 
+async function loadMcpStatus(){
+  const badge = $('#mcpBadge');
+  try {
+    const res = await fetch('/api/mcp/status', { cache: 'no-store' });
+    if (!res.ok) throw new Error('status ' + res.status);
+    const data = await res.json();
+    const tools = (data.tools || []).length;
+    const prompts = (data.prompts || []).length;
+    if (badge) badge.textContent = `MCP ${data.path || '/mcp'} · ${tools} tools`;
+    logLine(`mcp ready ${data.path || '/mcp'} · ${tools} tools · ${prompts} prompts`, 'ok');
+  } catch (e) {
+    if (badge) badge.textContent = 'MCP offline';
+    logLine('mcp status unavailable: ' + (e && e.message ? e.message : e), 'warn');
+  }
+}
+
 /* ------------------------------------------------------------
    BOOT
    ------------------------------------------------------------ */
@@ -1971,21 +2093,15 @@ function boot(){
   greeting();
   autoGrow();
 
-  logLine('dev server ready on :3000', 'ok');
+  logLine('studio ready', 'ok');
   logLine('compiled contracts/Murabaha.sol ✓', 'ok');
   logLine('compiled contracts/Mudarabah.sol ✓', 'ok');
   logLine('compiled contracts/Escrow.sol ✓', 'ok');
   logLine('watching for file changes…', 'dim');
 
   refreshPreview(true);
+  loadMcpStatus();
   setTimeout(() => logLine('preview connected', 'ok'), 400);
-
-  // live status bar counters
-  setInterval(() => {
-    // keep the console alive with a heartbeat
-    if (consoleLines.length > 60) return;
-    logLine('heartbeat · block ' + (12847392 + Math.floor(Math.random() * 400)), 'dim');
-  }, 15000);
 }
 
 if (document.readyState === 'loading'){

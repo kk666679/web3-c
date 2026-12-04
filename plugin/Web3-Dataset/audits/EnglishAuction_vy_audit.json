@@ -1,0 +1,19 @@
+{
+  "contract": "EnglishAuction",
+  "file": "source_contracts/vyper/auctions/EnglishAuction.vy",
+  "audit_date": "2026-07-23",
+  "auditor": "Vyper Security Council",
+  "tools": ["Vyper-analyzer", "Manual Review"],
+  "overall_status": "WARNING",
+  "summary": "No withdrawal pattern implemented – bids are locked until outbid; but if highest bidder never withdraws, funds remain stuck.",
+  "findings": [
+    {
+      "severity": "medium",
+      "category": "Locked Funds",
+      "description": "`withdraw()` is empty – outbid users must rely on `bid()` to refund; if no one outbids them, funds are locked.",
+      "line": 19,
+      "remediation": "Implement a pull-over-push pattern with a separate `withdraw()` function."
+    }
+  ],
+  "shariah_compliance_verdict": "COMPLIANT (physical goods auction – no Riba)"
+}

@@ -1,0 +1,32 @@
+{
+  "contract": "MurabahaLending",
+  "file": "source_contracts/solidity/defi/lending/MurabahaLending.sol",
+  "assessment_date": "2026-08-01",
+  "reviewer": "HalalChain Shariah Board",
+  "overall_verdict": "COMPLIANT",
+  "aaoifi_standards": ["AAOIFI Shariah Standard No. 8 (Murabaha)"],
+  "compliance_checks": {
+    "riba_interest": {
+      "status": "PASS",
+      "notes": "No interest; a fixed markup over the cost price is disclosed and agreed upfront."
+    },
+    "gharar_uncertainty": {
+      "status": "PASS",
+      "notes": "Cost price and markup are explicitly declared; no ambiguity."
+    },
+    "maisir_gambling": {
+      "status": "PASS",
+      "notes": "No gambling elements."
+    },
+    "asset_backing": {
+      "status": "PASS",
+      "notes": "The sale price is tied to a real cost price (asset exists off‑chain)."
+    },
+    "speculation": {
+      "status": "PASS",
+      "notes": "No speculative pricing; markup is fixed and transparent."
+    }
+  },
+  "fatwa_reference": "AAOIFI Shariah Standard No. 8 (Murabaha) – Cost‑plus financing is permissible when asset is real and title passes to buyer.",
+  "note": "Security reentrancy issue is a technical bug, not a Shariah violation – fix is recommended but does not affect compliance status."
+}
