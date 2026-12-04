@@ -1,0 +1,21 @@
+{
+  "generated_at": "2026-12-04T04:39:16.663473+00:00",
+  "source_dataset_dir": "plugin/Web3-Dataset",
+  "output_dir": "data/dataset",
+  "splits": {
+    "train": 17,
+    "validation": 4,
+    "test": 3
+  },
+  "total_records": 24,
+  "schema": [
+    "source_code",
+    "bytecode",
+    "abi",
+    "gas_estimates",
+    "security_audit",
+    "halal_compliance",
+    "fatwa_reference",
+    "contract_type"
+  ]
+}

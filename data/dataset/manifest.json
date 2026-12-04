@@ -1,0 +1,400 @@
+{
+  "dataset_name": "Web3Coders Smart Contracts Dataset",
+  "version": "2.2 (2026)",
+  "total_contracts": 24,
+  "contracts": [
+    {
+      "contract_name": "SafeToken",
+      "source_path": "source_contracts/solidity/tokens/ERC20/SafeToken.sol",
+      "language": "Solidity",
+      "contract_type": "Token",
+      "split": "train",
+      "halal_compliance_verdict": "compliant",
+      "security_audit_status": "pass",
+      "tags": [
+        "erc20",
+        "openzeppelin",
+        "ownable",
+        "asset-backed"
+      ],
+      "fatwa_reference": "AAOIFI Shariah Standard No. 21 (Financial Papers)"
+    },
+    {
+      "contract_name": "HalalCoin",
+      "source_path": "source_contracts/solidity/tokens/ERC20/HalalCoin.sol",
+      "language": "Solidity",
+      "contract_type": "Token",
+      "split": "train",
+      "halal_compliance_verdict": "compliant",
+      "security_audit_status": "pass",
+      "tags": [
+        "erc20",
+        "halal",
+        "fixed-supply",
+        "aaoifi"
+      ],
+      "fatwa_reference": "AAOIFI Shariah Standard No. 21 & Fatwa Council #45/2025"
+    },
+    {
+      "contract_name": "YieldToken",
+      "source_path": "source_contracts/solidity/tokens/ERC20/YieldToken.sol",
+      "language": "Solidity",
+      "contract_type": "Token",
+      "split": "validation",
+      "halal_compliance_verdict": "non-compliant",
+      "security_audit_status": "fail",
+      "tags": [
+        "erc20",
+        "yield",
+        "interest",
+        "riba",
+        "non-compliant"
+      ],
+      "fatwa_reference": "AAOIFI Shariah Standard No. 5 (Prohibition of Riba)"
+    },
+    {
+      "contract_name": "CollectibleNFT",
+      "source_path": "source_contracts/solidity/tokens/ERC721/CollectibleNFT.sol",
+      "language": "Solidity",
+      "contract_type": "NFT",
+      "split": "train",
+      "halal_compliance_verdict": "compliant",
+      "security_audit_status": "pass",
+      "tags": [
+        "erc721",
+        "nft",
+        "collectible",
+        "art"
+      ],
+      "fatwa_reference": "AAOIFI Shariah Standard No. 57 (Digital Assets)"
+    },
+    {
+      "contract_name": "DynamicMetadataNFT",
+      "source_path": "source_contracts/solidity/tokens/ERC721/DynamicMetadataNFT.sol",
+      "language": "Solidity",
+      "contract_type": "NFT",
+      "split": "validation",
+      "halal_compliance_verdict": "compliant",
+      "security_audit_status": "pass",
+      "tags": [
+        "erc721",
+        "dynamic",
+        "metadata",
+        "nft"
+      ],
+      "fatwa_reference": "AAOIFI Shariah Standard No. 57 (Digital Assets)"
+    },
+    {
+      "contract_name": "MultiToken",
+      "source_path": "source_contracts/solidity/tokens/ERC1155/MultiToken.sol",
+      "language": "Solidity",
+      "contract_type": "Token",
+      "split": "train",
+      "halal_compliance_verdict": "compliant",
+      "security_audit_status": "pass",
+      "tags": [
+        "erc1155",
+        "multi-token",
+        "semi-fungible"
+      ],
+      "fatwa_reference": "AAOIFI Shariah Standard No. 57 (Digital Assets)"
+    },
+    {
+      "contract_name": "UniswapV2Clone",
+      "source_path": "source_contracts/solidity/defi/AMM/UniswapV2Clone.sol",
+      "language": "Solidity",
+      "contract_type": "DeFi",
+      "split": "train",
+      "halal_compliance_verdict": "pending",
+      "security_audit_status": "warning",
+      "tags": [
+        "amm",
+        "constant-product",
+        "swap",
+        "defi",
+        "speculative"
+      ],
+      "fatwa_reference": "AAOIFI Shariah Standard No. 57 & Fatwa #32/2026 on AMMs"
+    },
+    {
+      "contract_name": "StableSwap",
+      "source_path": "source_contracts/solidity/defi/AMM/StableSwap.sol",
+      "language": "Solidity",
+      "contract_type": "DeFi",
+      "split": "validation",
+      "halal_compliance_verdict": "pending",
+      "security_audit_status": "warning",
+      "tags": [
+        "amm",
+        "stablecoin",
+        "swap",
+        "defi",
+        "low-slippage"
+      ],
+      "fatwa_reference": "Pending AAOIFI stablecoin review"
+    },
+    {
+      "contract_name": "MurabahaLending",
+      "source_path": "source_contracts/solidity/defi/lending/MurabahaLending.sol",
+      "language": "Solidity",
+      "contract_type": "Islamic Finance",
+      "split": "validation",
+      "halal_compliance_verdict": "compliant",
+      "security_audit_status": "warning",
+      "tags": [
+        "murabaha",
+        "cost-plus",
+        "islamic-finance",
+        "aaoifi"
+      ],
+      "fatwa_reference": "AAOIFI Shariah Standard No. 8 (Murabaha)"
+    },
+    {
+      "contract_name": "AaveLikePool",
+      "source_path": "source_contracts/solidity/defi/lending/AaveLikePool.sol",
+      "language": "Solidity",
+      "contract_type": "DeFi",
+      "split": "test",
+      "halal_compliance_verdict": "non-compliant",
+      "security_audit_status": "fail",
+      "tags": [
+        "lending",
+        "interest",
+        "riba",
+        "defi",
+        "aave-clone"
+      ],
+      "fatwa_reference": "AAOIFI Shariah Standard No. 5 & No. 7"
+    },
+    {
+      "contract_name": "CrossChainBridge",
+      "source_path": "source_contracts/solidity/defi/bridges/CrossChainBridge.sol",
+      "language": "Solidity",
+      "contract_type": "DeFi",
+      "split": "test",
+      "halal_compliance_verdict": "non-compliant",
+      "security_audit_status": "fail",
+      "tags": [
+        "bridge",
+        "cross-chain",
+        "reentrancy",
+        "arbitrage",
+        "speculative"
+      ],
+      "fatwa_reference": "AAOIFI Shariah Standard No. 63 (Derivatives) & No. 7 (Maisir)"
+    },
+    {
+      "contract_name": "MyGovernor",
+      "source_path": "source_contracts/solidity/dao/Governor.sol",
+      "language": "Solidity",
+      "contract_type": "DAO",
+      "split": "train",
+      "halal_compliance_verdict": "pending",
+      "security_audit_status": "pass",
+      "tags": [
+        "governance",
+        "dao",
+        "voting",
+        "oz-governor"
+      ],
+      "fatwa_reference": "AAOIFI Shariah Standard No. 57 – depends on proposal content"
+    },
+    {
+      "contract_name": "MyTimelock",
+      "source_path": "source_contracts/solidity/dao/TimelockController.sol",
+      "language": "Solidity",
+      "contract_type": "DAO",
+      "split": "train",
+      "halal_compliance_verdict": "compliant",
+      "security_audit_status": "pass",
+      "tags": [
+        "timelock",
+        "governance",
+        "dao",
+        "oz-timelock"
+      ],
+      "fatwa_reference": "AAOIFI Shariah Standard No. 57 – neutral technical component"
+    },
+    {
+      "contract_name": "SafeMath",
+      "source_path": "source_contracts/solidity/utils/SafeMath.sol",
+      "language": "Solidity",
+      "contract_type": "Utility",
+      "split": "train",
+      "halal_compliance_verdict": "compliant",
+      "security_audit_status": "pass",
+      "tags": [
+        "library",
+        "math",
+        "safemath",
+        "legacy"
+      ],
+      "fatwa_reference": "N/A – non-financial utility"
+    },
+    {
+      "contract_name": "MerkleProof",
+      "source_path": "source_contracts/solidity/utils/MerkleProof.sol",
+      "language": "Solidity",
+      "contract_type": "Utility",
+      "split": "train",
+      "halal_compliance_verdict": "compliant",
+      "security_audit_status": "pass",
+      "tags": [
+        "library",
+        "merkle",
+        "cryptography"
+      ],
+      "fatwa_reference": "N/A – non-financial utility"
+    },
+    {
+      "contract_name": "ERC20 (Vyper)",
+      "source_path": "source_contracts/vyper/tokens/ERC20.vy",
+      "language": "Vyper",
+      "contract_type": "Token",
+      "split": "train",
+      "halal_compliance_verdict": "pending",
+      "security_audit_status": "pass",
+      "tags": [
+        "erc20",
+        "vyper",
+        "asset-backed-required"
+      ],
+      "fatwa_reference": "AAOIFI Shariah Standard No. 21"
+    },
+    {
+      "contract_name": "EnglishAuction (Vyper)",
+      "source_path": "source_contracts/vyper/auctions/EnglishAuction.vy",
+      "language": "Vyper",
+      "contract_type": "Marketplace",
+      "split": "train",
+      "halal_compliance_verdict": "compliant",
+      "security_audit_status": "warning",
+      "tags": [
+        "auction",
+        "english-auction",
+        "vyper",
+        "sale"
+      ],
+      "fatwa_reference": "AAOIFI Shariah Standard No. 8 (Sale)"
+    },
+    {
+      "contract_name": "spl_token (Solana)",
+      "source_path": "source_contracts/rust/spl-token/lib.rs",
+      "language": "Rust",
+      "contract_type": "Token",
+      "split": "train",
+      "halal_compliance_verdict": "pending",
+      "security_audit_status": "pass",
+      "tags": [
+        "solana",
+        "spl-token",
+        "rust",
+        "placeholder"
+      ],
+      "fatwa_reference": "AAOIFI Shariah Standard No. 21 – depends on actual token"
+    },
+    {
+      "contract_name": "defi_protocol (Rust)",
+      "source_path": "source_contracts/rust/defi-protocol/main.rs",
+      "language": "Rust",
+      "contract_type": "DeFi",
+      "split": "test",
+      "halal_compliance_verdict": "pending",
+      "security_audit_status": "pass",
+      "tags": [
+        "solana",
+        "defi",
+        "rust",
+        "placeholder"
+      ],
+      "fatwa_reference": "N/A – mock contract, no business logic"
+    },
+    {
+      "contract_name": "halal_coin (Sui)",
+      "source_path": "source_contracts/move/sui/coin.move",
+      "language": "Move",
+      "contract_type": "Token",
+      "split": "train",
+      "halal_compliance_verdict": "pending",
+      "security_audit_status": "pass",
+      "tags": [
+        "sui",
+        "coin",
+        "move",
+        "asset-backed-required"
+      ],
+      "fatwa_reference": "AAOIFI Shariah Standard No. 21"
+    },
+    {
+      "contract_name": "token (Aptos)",
+      "source_path": "source_contracts/move/aptos/token.move",
+      "language": "Move",
+      "contract_type": "Token",
+      "split": "train",
+      "halal_compliance_verdict": "pending",
+      "security_audit_status": "pass",
+      "tags": [
+        "aptos",
+        "token",
+        "move",
+        "placeholder"
+      ],
+      "fatwa_reference": "AAOIFI Shariah Standard No. 21"
+    },
+    {
+      "contract_name": "Web3CodersToken",
+      "source_path": "source_contracts/solidity/tokens/ERC20/Web3CodersToken.sol",
+      "language": "Solidity",
+      "contract_type": "Token",
+      "split": "train",
+      "halal_compliance_verdict": "compliant",
+      "security_audit_status": "pass",
+      "tags": [
+        "erc20",
+        "openzeppelin",
+        "ownable",
+        "web3-platform",
+        "utility"
+      ],
+      "fatwa_reference": "AAOIFI Shariah Standard No. 21 (Financial Papers)"
+    },
+    {
+      "contract_name": "FoundryToken",
+      "source_path": "source_contracts/solidity/tokens/ERC20/FoundryToken.sol",
+      "language": "Solidity",
+      "contract_type": "Token",
+      "split": "train",
+      "halal_compliance_verdict": "compliant",
+      "security_audit_status": "pass",
+      "tags": [
+        "erc20",
+        "openzeppelin",
+        "foundry",
+        "web3-platform",
+        "test"
+      ],
+      "fatwa_reference": "AAOIFI Shariah Standard No. 21 (Financial Papers)"
+    },
+    {
+      "contract_name": "Web3CodersStorefront",
+      "source_path": "source_contracts/solidity/defi/marketplace/Web3CodersStorefront.sol",
+      "language": "Solidity",
+      "contract_type": "Ecommerce",
+      "split": "train",
+      "halal_compliance_verdict": "pending",
+      "security_audit_status": "warning",
+      "tags": [
+        "ecommerce",
+        "storefront",
+        "catalog",
+        "marketplace",
+        "native-payment",
+        "erc20-payment",
+        "reentrancy-guard",
+        "pausable",
+        "web3-platform"
+      ],
+      "fatwa_reference": "AAOIFI Shariah Standard No. 8 (Sale) - pending product-level and operational review."
+    }
+  ]
+}
