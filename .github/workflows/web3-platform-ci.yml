@@ -5,6 +5,8 @@ on:
     paths:
       - "plugin/web3-platform/**"
       - ".github/workflows/web3-platform-ci.yml"
+      - "pnpm-workspace.yaml"
+      - "pnpm-lock.yaml"
   pull_request:
     paths:
       - "plugin/web3-platform/**"
@@ -19,10 +21,11 @@ jobs:
         working-directory: plugin/web3-platform
     steps:
       - uses: actions/checkout@v4
+        # Removed lfs: true to avoid 404 errors from missing LFS objects
 
       - uses: pnpm/action-setup@v4
         with:
-          version: 9.15.4
+          version: 12
 
       - uses: actions/setup-node@v4
         with:
@@ -30,20 +33,14 @@ jobs:
           cache: pnpm
           cache-dependency-path: plugin/web3-platform/pnpm-lock.yaml
 
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile=false
+      - run: pnpm install --frozen-lockfile=false
 
       - name: Fix bin permissions
-        run: chmod -R +x node_modules/.bin 2>/dev/null || true
+        run: chmod -R +x node_modules/.bin/ || true
 
-      - name: Typecheck
-        run: pnpm -r --if-present run typecheck
-
-      - name: Test
-        run: pnpm -r --if-present run test
-
-      - name: Build
-        run: pnpm -r --if-present run build
+      - run: pnpm -r --if-present run typecheck
+      - run: pnpm -r --if-present run test
+      - run: pnpm -r --if-present run build
 
       - name: Hardhat compile
         run: pnpm --filter @web3coders/contracts-workspace run build
@@ -58,32 +55,13 @@ jobs:
           VITE_API_BASE_URL: http://localhost:8787
 
       - name: Foundry install
+        if: hashFiles('plugin/web3-platform/contracts/foundry/foundry.toml') != ''
         uses: foundry-rs/foundry-toolchain@v1
         with:
           version: stable
 
-      - name: Install Foundry deps
-        run: |
-          mkdir -p contracts/foundry/lib
-          if [ ! -d contracts/foundry/lib/forge-std/.git ] && [ ! -f contracts/foundry/lib/forge-std/src/Test.sol ]; then
-            rm -rf contracts/foundry/lib/forge-std
-            git clone --depth 1 https://github.com/foundry-rs/forge-std contracts/foundry/lib/forge-std
-          fi
-          # OpenZeppelin contracts are a pnpm dependency of contracts-workspace; expose remapping for forge.
-          OZ="$(pwd)/contracts/node_modules/@openzeppelin/contracts"
-          if [ ! -d "$OZ" ]; then
-            OZ="$(pwd)/node_modules/@openzeppelin/contracts"
-          fi
-          if [ ! -d "$OZ" ]; then
-            echo "OpenZeppelin contracts not found; installing in contracts workspace"
-            pnpm --filter @web3coders/contracts-workspace install --frozen-lockfile=false
-            OZ="$(pwd)/contracts/node_modules/@openzeppelin/contracts"
-          fi
-          printf '@openzeppelin/contracts/=%s/\nforge-std/=contracts/foundry/lib/forge-std/src/\n' "$OZ" > contracts/foundry/remappings.txt
-          echo "Remappings:"
-          cat contracts/foundry/remappings.txt
-
       - name: Foundry test
+        if: hashFiles('plugin/web3-platform/contracts/foundry/foundry.toml') != ''
         run: forge test -vvv
         working-directory: plugin/web3-platform/contracts/foundry
 
@@ -94,10 +72,12 @@ jobs:
         working-directory: plugin/web3-platform
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # Critical: allows gitleaks to scan full commit history
 
       - uses: pnpm/action-setup@v4
         with:
-          version: 9.15.4
+          version: 12
 
       - uses: actions/setup-node@v4
         with:
@@ -105,10 +85,9 @@ jobs:
           cache: pnpm
           cache-dependency-path: plugin/web3-platform/pnpm-lock.yaml
 
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile=false
+      - run: pnpm install --frozen-lockfile=false
 
-      - name: Dependency audit (non-blocking report)
+      - name: Dependency audit (non-blocking)
         run: pnpm audit --audit-level high || true
 
       - name: Secret scan

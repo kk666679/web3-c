@@ -1,4 +1,4 @@
-import { expect } from "chai";
+import assert from "node:assert/strict";
 import { ethers } from "hardhat";
 
 describe("Web3CodersStorefront", function () {
@@ -19,13 +19,23 @@ describe("Web3CodersStorefront", function () {
   it("lists and purchases product with native payment", async function () {
     const { store, seller, buyer, feeRecipient } = await deploy();
     await store.connect(seller).listProduct(ethers.ZeroAddress, ethers.parseEther("1"), 5, "ipfs://product-1");
-    await expect(store.connect(buyer).purchase(1, 2, { value: ethers.parseEther("2") }))
-      .to.emit(store, "ProductPurchased");
+    const tx = await store.connect(buyer).purchase(1, 2, { value: ethers.parseEther("2") });
+    const receipt = await tx.wait();
+    assert.equal(
+      receipt?.logs.some((log) => {
+        try {
+          return store.interface.parseLog(log)?.name === "ProductPurchased";
+        } catch {
+          return false;
+        }
+      }),
+      true,
+    );
 
     const product = await store.getProduct(1);
-    expect(product.stock).to.equal(3n);
-    expect(await store.pendingNativeWithdrawals(seller.address)).to.equal(ethers.parseEther("1.95"));
-    expect(await store.pendingNativeWithdrawals(feeRecipient.address)).to.equal(ethers.parseEther("0.05"));
+    assert.equal(product.stock, 3n);
+    assert.equal(await store.pendingNativeWithdrawals(seller.address), ethers.parseEther("1.95"));
+    assert.equal(await store.pendingNativeWithdrawals(feeRecipient.address), ethers.parseEther("0.05"));
   });
 
   it("purchases with ERC20 and supports withdrawals", async function () {
@@ -37,14 +47,14 @@ describe("Web3CodersStorefront", function () {
     await store.connect(seller).withdrawToken(await token.getAddress());
     await store.connect(feeRecipient).withdrawToken(await token.getAddress());
 
-    expect(await token.balanceOf(seller.address)).to.equal(ethers.parseEther("19.5"));
-    expect(await token.balanceOf(feeRecipient.address)).to.equal(ethers.parseEther("0.5"));
+    assert.equal(await token.balanceOf(seller.address), ethers.parseEther("19.5"));
+    assert.equal(await token.balanceOf(feeRecipient.address), ethers.parseEther("0.5"));
   });
 
   it("blocks invalid purchases and non-seller updates", async function () {
     const { store, seller, buyer } = await deploy();
     await store.connect(seller).listProduct(ethers.ZeroAddress, ethers.parseEther("1"), 1, "ipfs://p");
-    await expect(store.connect(buyer).updateProduct(1, ethers.parseEther("2"), 1, true, "ipfs://x")).to.be.reverted;
-    await expect(store.connect(buyer).purchase(1, 2, { value: ethers.parseEther("2") })).to.be.reverted;
+    await assert.rejects(store.connect(buyer).updateProduct(1, ethers.parseEther("2"), 1, true, "ipfs://x"));
+    await assert.rejects(store.connect(buyer).purchase(1, 2, { value: ethers.parseEther("2") }));
   });
 });
