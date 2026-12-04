@@ -9,9 +9,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          lfs: true
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.12"
+          python-version: "3.14"
           cache: "pip"
           cache-dependency-path: requirements/dev.txt
       - name: Install dependencies
@@ -19,6 +21,7 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install -r requirements/dev.txt
           python -m pip install -r plugin/Web3-Dataset/requirements.txt
+          python -m pip install -r plugin/web3-platform/requirements.txt
       - name: Compile Python
         run: python -m compileall app.py llm_service.py prompts.py config.py mcp_server scripts plugin/Web3-Dataset/dataset.py plugin/Web3-Dataset/scripts
       - name: Seed/migrate data
