@@ -35,3 +35,5 @@ data/exports/
 # Large dataset binaries (keep metadata, ignore payloads)
 data/dataset/*.parquet
 data/dataset/*.jsonl
+.vercel
+

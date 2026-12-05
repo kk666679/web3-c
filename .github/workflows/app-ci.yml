@@ -9,24 +9,28 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-        with:
-          lfs: true
+
       - uses: actions/setup-python@v5
         with:
           python-version: "3.14"
           cache: "pip"
           cache-dependency-path: requirements/dev.txt
+
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
           python -m pip install -r requirements/dev.txt
           python -m pip install -r plugin/Web3-Dataset/requirements.txt
+
       - name: Compile Python
         run: python -m compileall app.py llm_service.py prompts.py config.py mcp_server scripts plugin/Web3-Dataset/dataset.py plugin/Web3-Dataset/scripts
+
       - name: Seed/migrate data
         run: python scripts/seed_data.py
+
       - name: Validate dataset
         run: python plugin/Web3-Dataset/scripts/validate.py --source-root plugin/Web3-Dataset/source_contracts --data-root plugin/Web3-Dataset/data --no-compile --check-metadata --check-duplicates
+
       - name: Pytest
         shell: bash
         run: |
@@ -37,4 +41,4 @@ jobs:
             echo "No tests collected."
             exit 0
           fi
-          exit "$rc" 
+          exit "$rc"

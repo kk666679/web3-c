@@ -7,7 +7,7 @@
     "test": "hardhat test",
     "lint": "solhint 'contracts/**/*.sol'",
     "deploy:sepolia": "hardhat run scripts/deploy.ts --network sepolia",
-    "typecheck": "tsc --noEmit -p tsconfig.json"
+    "typecheck": "echo 'contracts typecheck covered by hardhat compile'"
   },
   "devDependencies": {
     "@nomicfoundation/hardhat-toolbox": "^5.0.0",

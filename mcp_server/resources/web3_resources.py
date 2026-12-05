@@ -5,8 +5,10 @@ from typing import Any
 
 from fastmcp import FastMCP
 
+from mcp_server.agents.registry import list_agents as _list_agents
 from mcp_server.config import settings
 from mcp_server.services.dataset_service import get_dataset_contract_async
+from mcp_server.skills.registry import list_skills as _list_skills
 
 PRINCIPLES: dict[str, dict[str, Any]] = {
     "murabaha": {
@@ -90,7 +92,32 @@ def register_resources(mcp: FastMCP) -> None:
                     "Runtime data is stored locally under data/ by default.",
                     "Set WEB3CODERS_BLOB_PROVIDER=s3 with S3 env vars to use aioboto3-backed blob storage.",
                     "Local file I/O uses aiofiles for non-blocking async access.",
+                    "On serverless/read-only filesystems, storage falls back to a temp data directory.",
                 ],
+            },
+            indent=2,
+        )
+
+    @mcp.resource("web3coders://agents/catalog")
+    def agents_catalog() -> str:
+        agents = _list_agents()
+        return json.dumps(
+            {
+                "count": len(agents),
+                "agents": agents,
+                "usage": "Use list_web3_agents/get_web3_agent/plan_web3_agent_task tools for task-specific planning.",
+            },
+            indent=2,
+        )
+
+    @mcp.resource("web3coders://skills/catalog")
+    def skills_catalog() -> str:
+        skills = _list_skills()
+        return json.dumps(
+            {
+                "count": len(skills),
+                "skills": skills,
+                "usage": "Use list_web3_skills/get_web3_skill tools to load a skill checklist/instructions.",
             },
             indent=2,
         )

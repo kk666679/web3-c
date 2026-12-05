@@ -1,0 +1,2 @@
+# Vercel/runtime dependencies (slim). Full dev env: requirements/dev.txt
+-r requirements/base.txt

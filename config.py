@@ -62,7 +62,7 @@ class Settings:
     base_dir: Path = BASE_DIR
 
     # Storage / data
-    data_dir: Path = _path("WEB3CODERS_DATA_DIR", BASE_DIR / "data")
+    data_dir: Path = _path("WEB3CODERS_DATA_DIR", Path(os.getenv("TMPDIR", "/tmp")) / "web3coders-data" if os.getenv("VERCEL") else BASE_DIR / "data")
     dataset_dir: Path = _path("WEB3CODERS_DATASET_DIR", BASE_DIR / "plugin" / "Web3-Dataset")
     blob_provider: str = os.getenv("WEB3CODERS_BLOB_PROVIDER", os.getenv("BLOB_PROVIDER", "local")).strip().lower()
     s3_bucket: str = os.getenv("WEB3CODERS_S3_BUCKET", os.getenv("S3_BUCKET", "")).strip()
@@ -113,8 +113,13 @@ class Settings:
         object.__setattr__(self, "callback_path", self._norm_path(self.callback_path, "/api/oauth/callback"))
         if not self.redirect_uri:
             object.__setattr__(self, "redirect_uri", f"{self.domain_url}{self.callback_path}")
-        # Ensure base data dir exists
-        self.data_dir.mkdir(parents=True, exist_ok=True)
+        # Ensure base data dir exists (serverless FS may be read-only; fall back to /tmp).
+        try:
+            self.data_dir.mkdir(parents=True, exist_ok=True)
+        except OSError:
+            fallback = Path(os.getenv("TMPDIR", "/tmp")) / "web3coders-data"
+            object.__setattr__(self, "data_dir", fallback)
+            fallback.mkdir(parents=True, exist_ok=True)
 
     @staticmethod
     def _norm_path(value: str, default: str) -> str:

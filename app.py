@@ -54,7 +54,12 @@ except Exception:
         category=DeprecationWarning,
     )
 
+from mcp_server.agents.registry import get_agent as get_mcp_agent
+from mcp_server.agents.registry import list_agents as list_mcp_agents
+from mcp_server.agents.registry import plan_agent_task
 from mcp_server.server import mcp, mcp_app
+from mcp_server.skills.registry import get_skill as get_mcp_skill
+from mcp_server.skills.registry import list_skills as list_mcp_skills
 
 # Re-apply after third-party imports: some deps install broad DeprecationWarning filters.
 try:
@@ -380,7 +385,53 @@ async def mcp_status() -> dict[str, Any]:
         "resources": resources,
         "resource_templates": templates,
         "prompts": prompts,
+        "agents": [a["name"] for a in list_mcp_agents()],
+        "skills": [s["name"] for s in list_mcp_skills()],
     }
+
+
+@app.get("/api/agents")
+async def agents_index() -> dict[str, Any]:
+    """List MCP agents available to Web3Coders."""
+    agents = list_mcp_agents()
+    return {"status": "ok", "count": len(agents), "agents": agents}
+
+
+@app.get("/api/agents/{name}")
+async def agent_detail(name: str) -> dict[str, Any]:
+    agent = get_mcp_agent(name)
+    if agent is None:
+        raise HTTPException(status_code=404, detail=f"Agent not found: {name}")
+    return {"status": "ok", "agent": agent}
+
+
+@app.get("/api/skills")
+async def skills_index() -> dict[str, Any]:
+    """List MCP skills available to Web3Coders."""
+    skills = list_mcp_skills()
+    return {"status": "ok", "count": len(skills), "skills": skills}
+
+
+@app.get("/api/skills/{name}")
+async def skill_detail(name: str) -> dict[str, Any]:
+    skill = get_mcp_skill(name)
+    if skill is None:
+        raise HTTPException(status_code=404, detail=f"Skill not found: {name}")
+    return {"status": "ok", "skill": skill}
+
+
+class AgentPlanRequest(BaseModel):
+    task: Annotated[str, Field(min_length=1, max_length=4000)]
+    agent: str | None = None
+
+
+@app.post("/api/agents/plan")
+async def agent_plan(req: AgentPlanRequest) -> dict[str, Any]:
+    """Return a recommended agent/skills/tools plan for a task."""
+    plan = plan_agent_task(req.task, preferred_agent=req.agent)
+    if not plan.get("ok"):
+        raise HTTPException(status_code=400, detail=plan)
+    return {"status": "ok", **plan}
 
 
 @app.post(WEBHOOK_PATH)

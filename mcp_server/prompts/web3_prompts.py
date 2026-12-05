@@ -2,6 +2,11 @@ from __future__ import annotations
 
 from fastmcp import FastMCP
 
+from mcp_server.agents.registry import get_agent as _get_agent
+from mcp_server.agents.registry import list_agents as _list_agents
+from mcp_server.skills.registry import get_skill as _get_skill
+from mcp_server.skills.registry import list_skills as _list_skills
+
 
 def register_prompts(mcp: FastMCP) -> None:
     @mcp.prompt
@@ -50,3 +55,28 @@ Include:
 - edge case or attack case
 - clear test names
 - minimal setup assumptions"""
+
+    @mcp.prompt
+    def use_web3_agent(task: str, agent: str = "") -> str:
+        """Prompt template that instructs an LLM to use a Web3Coders MCP agent/skills plan."""
+        selected = _get_agent(agent) if agent else None
+        if selected is None:
+            agents = _list_agents()
+            selected = agents[0] if agents else {"name": "solidity-auditor", "skills": [], "tools": []}
+        skills = [s for s in (_get_skill(name) for name in selected.get("skills", [])) if s]
+        return f"""You are operating as the Web3Coders MCP agent: {selected.get('name')}.
+
+Task:
+{task}
+
+Agent spec (JSON):
+{selected}
+
+Relevant skills (JSON):
+{skills}
+
+Instructions:
+1. Follow the agent's guardrails and skill checklists.
+2. Use only the listed MCP tools when tool calls are needed.
+3. Return concrete outputs (findings/plan/code/tests) with assumptions.
+4. For Shariah-related output include: technical reference only, not a fatwa; qualified Shariah review required before deployment."""

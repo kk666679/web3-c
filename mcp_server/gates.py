@@ -17,6 +17,47 @@ class ToolGate:
 
 
 GATE_MATRIX: dict[str, ToolGate] = {
+    # Agent/skill catalog tools
+    "list_web3_agents": ToolGate(
+        tool_name="list_web3_agents",
+        module="mcp_server.agents.registry",
+        status="pass",
+        gates={"G1": "pass", "G4": "pass", "G5": "pass"},
+        mutating=False,
+        llm_backed=False,
+    ),
+    "get_web3_agent": ToolGate(
+        tool_name="get_web3_agent",
+        module="mcp_server.agents.registry",
+        status="pass",
+        gates={"G1": "pass", "G4": "pass", "G5": "pass"},
+        mutating=False,
+        llm_backed=False,
+    ),
+    "plan_web3_agent_task": ToolGate(
+        tool_name="plan_web3_agent_task",
+        module="mcp_server.agents.registry",
+        status="pass",
+        gates={"G1": "pass", "G4": "pass", "G5": "pass"},
+        mutating=False,
+        llm_backed=False,
+    ),
+    "list_web3_skills": ToolGate(
+        tool_name="list_web3_skills",
+        module="mcp_server.skills.registry",
+        status="pass",
+        gates={"G1": "pass", "G4": "pass", "G5": "pass"},
+        mutating=False,
+        llm_backed=False,
+    ),
+    "get_web3_skill": ToolGate(
+        tool_name="get_web3_skill",
+        module="mcp_server.skills.registry",
+        status="pass",
+        gates={"G1": "pass", "G4": "pass", "G5": "pass"},
+        mutating=False,
+        llm_backed=False,
+    ),
     # Web3/domain tools
     "search_web3_contract_dataset": ToolGate(
         tool_name="search_web3_contract_dataset",

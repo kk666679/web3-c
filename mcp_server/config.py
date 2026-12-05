@@ -5,6 +5,8 @@ Backed by the central Web3Coders settings; keeps MCP-specific helpers.
 
 from __future__ import annotations
 
+import os
+
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -20,12 +22,26 @@ DATA_SUBDIRS = ("raw", "processed", "uploads", "embeddings", "cache", "blobs")
 
 
 def ensure_data_dirs(base: Path = DATA_DIR) -> dict[str, Path]:
-    """Create data subdirectories (git-ignored runtime storage)."""
+    """Create data subdirectories (git-ignored runtime storage).
+
+    On read-only/serverless filesystems (e.g. Vercel), falls back to /tmp.
+    """
+    try:
+        base.mkdir(parents=True, exist_ok=True)
+        probe = base / ".writetest"
+        probe.write_text("ok", encoding="utf-8")
+        probe.unlink(missing_ok=True)
+    except OSError:
+        base = Path(os.getenv("TMPDIR", "/tmp")) / "web3coders-data"
+        base.mkdir(parents=True, exist_ok=True)
+
     paths: dict[str, Path] = {"base": base}
-    base.mkdir(parents=True, exist_ok=True)
     for name in DATA_SUBDIRS:
         path = base / name
-        path.mkdir(parents=True, exist_ok=True)
+        try:
+            path.mkdir(parents=True, exist_ok=True)
+        except OSError:
+            pass
         paths[name] = path
     return paths
 
@@ -57,4 +73,10 @@ class MCPSettings:
 
 
 settings = MCPSettings()
-ensure_data_dirs(settings.data_dir)
+try:
+    _actual = ensure_data_dirs(settings.data_dir)
+    # If ensure_data_dirs fell back (e.g. serverless), align settings.data_dir
+    if _actual.get("base") and _actual["base"] != settings.data_dir:
+        object.__setattr__(settings, "data_dir", _actual["base"])
+except OSError:
+    pass
