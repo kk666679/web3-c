@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from Web3Coders.mcp import mcp
+from mcp_server.server import mcp
 from mcp_server.agents.registry import get_agent, list_agents, plan_agent_task
 from mcp_server.skills.registry import get_skill, list_skills
 
