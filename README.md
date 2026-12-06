@@ -10,17 +10,19 @@ license: mit
 short_description: Web3Coders Smart Contract Specialist
 ---
 
-Web3Coders is a FastAPI-backed AI coding assistant tuned for Solidity, DeFi, and Shariah-compliant smart contract design. It now includes a FastMCP Streamable HTTP endpoint so AI agents can discover and call Web3Coders tools/resources/prompts.
+Web3Coders is a FastAPI-backed AI coding assistant tuned for Solidity, DeFi, and Shariah-compliant smart contract design. It includes a FastMCP Streamable HTTP endpoint for agents and an interactive studio UI with AI Elements state-driven panels.
 
 ## Features
 
 - OpenAI-compatible LLM streaming (optional `LLM_API_KEY`; local fallback when unset)
 - SSE chat endpoint for token-by-token responses
+- Interactive studio UI (`/`) with collapsible/resizable panels and AI Elements demo controls (`/api/ui/components`, `/api/ui/demo/*`)
+- AI Elements Python state/logic package (`ai_elements/`) with optional Flet renderers (`flet_app/`)
 - FastMCP Streamable HTTP endpoint at `/mcp` (tools, resources, prompts)
 - MCP webhook and OAuth callback endpoints for integrations
 - Async local file I/O via `aiofiles` and async S3/blob storage via `aioboto3`
 - Security-first Solidity guidance with Shariah-compliance constraints
-- Docker deployment with a lightweight Python backend
+- Docker/Vercel deployment (Python 3.14)
 
 ## Architecture Overview
 
@@ -100,7 +102,8 @@ flowchart TB
 3. Install dependencies: `pip install -r requirements/dev.txt`
 4. Start the app: `python -m uvicorn app:app --host 0.0.0.0 --port 7860`
 5. Open `http://127.0.0.1:7860/` (or `http://localhost:7860/`). `0.0.0.0` is a bind address, not a browser URL.
-6. MCP endpoint: `http://127.0.0.1:7860/mcp` (Streamable HTTP). Status: `http://127.0.0.1:7860/api/mcp/status`.
+6. UI components catalog: `http://127.0.0.1:7860/api/ui/components` (preview: `/ui/components`).
+7. MCP endpoint: `http://127.0.0.1:7860/mcp` (Streamable HTTP). Status: `http://127.0.0.1:7860/api/mcp/status`.
 
 ### Startup Flow
 
@@ -127,15 +130,23 @@ sequenceDiagram
 
 ## Repository Layout
 
-- `app.py` - FastAPI app, SSE chat endpoint, health/config/metrics, MCP mount
+- `app.py` - FastAPI app, SSE chat endpoint, health/config/metrics, MCP mount, AI Elements catalog/demo/action endpoints
+- `api/index.py` - Vercel Python entrypoint (`app`)
+- `index.html` - self-contained studio UI (interactive AI Elements panels, editor/preview/assistant)
+- `index.js`, `style.css` - legacy static assets served for compatibility (`/index.js`, `/style.css`)
 - `llm_service.py` - OpenAI-compatible LLM streaming, `.env` loading, fallback behavior
 - `prompts.py` - Web3Coders system prompt
+- `config.py` - shared runtime configuration
+- `ai_elements/` - pure Python AI Elements state/logic models (no Flet dependency)
+- `flet_app/` - optional Flet desktop renderers for AI Elements (not required by web runtime)
 - `mcp_server/` - FastMCP server, tools, resources, prompts, services
-- `index.html` - self-contained studio UI
-- `favicon.ico` - app favicon
+- `tests/` - pytest smoke/integration tests
+- `docs/REPOSITORY_STRUCTURE.md` - current structure/ownership map
 - `plugin/Web3-Dataset/` - curated smart-contract dataset, metadata, and tooling
-- `configs/` - model/training/inference config artifacts
-- `requirements/` - single required environment (`dev.txt` canonical; aliases included)
+- `plugin/web3-platform/` - web3 platform workspace (contracts/apps/tests)
+- `configs/` - local model/training/inference config artifacts
+- `requirements/` - dependency manifests (`base.txt`, `dev.txt`, aliases)
+- `.github/workflows/` - CI (`app-ci.yml`, `web3-platform-ci.yml`)
 
 ### Repository Map
 
@@ -143,28 +154,36 @@ sequenceDiagram
 graph LR
     Root["Repository Root"]
     Root --> AppPy["app.py"]
+    Root --> Api["api/index.py"]
+    Root --> UI["index.html"]
+    Root --> Legacy["index.js / style.css"]
     Root --> LLMSvc["llm_service.py"]
     Root --> PromptsPy["prompts.py"]
+    Root --> ConfigPy["config.py"]
+    Root --> AI["ai_elements/"]
+    Root --> Flet["flet_app/"]
     Root --> MCPSrv["mcp_server/"]
-    Root --> Index["index.html"]
-    Root --> Favicon["favicon.ico"]
-    Root --> Plugin["plugin/Web3-Dataset/"]
+    Root --> Tests["tests/"]
+    Root --> Docs["docs/"]
+    Root --> Plugin["plugin/"]
     Root --> Configs["configs/"]
     Root --> Reqs["requirements/"]
+    Root --> CI[".github/workflows/"]
 
+    AI --> AIState["state/logic models"]
+    Flet --> FletRenderers["optional desktop renderers"]
     MCPSrv --> Tools["tools"]
     MCPSrv --> Res["resources"]
     MCPSrv --> Prm["prompts"]
     MCPSrv --> Svc["services"]
 
-    Plugin --> Source["source_contracts/"]
-    Plugin --> Data["data/ (parquet)"]
-    Plugin --> Scripts["scripts/ (validate, preprocess)"]
+    Plugin --> Dataset["Web3-Dataset/"]
+    Plugin --> Platform["web3-platform/"]
+    Dataset --> Source["source_contracts/"]
+    Dataset --> Data["data/ (parquet)"]
+    Dataset --> Scripts["scripts/ (validate, preprocess)"]
 
-    Configs --> TrainCfg["training_config.yaml"]
-    Configs --> InferCfg["inference configs"]
-
-    Reqs --> DevTxt["dev.txt (canonical)"]
+    Reqs --> BaseTxt["base.txt / dev.txt"]
 ```
 
 ## MCP (FastMCP)

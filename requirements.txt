@@ -1,11 +1,6 @@
-# Vercel/runtime dependencies (slim). Full dev env: requirements/dev.txt
-# ============================================================================
-# WEB3CODERS REQUIREMENTS - BASE RUNTIME
-# ============================================================================
-# Base runtime included by the required environment (requirements/dev.txt).
-# Install full required env: python -m pip install -r requirements/dev.txt
-
-# Web / API
+# Vercel Python runtime dependencies (self-contained; no -r includes).
+# Vercel's Python builder can fail parsing "-r ..." includes.
+# Source of truth for local/dev: requirements/base.txt
 fastapi>=0.115.0,<1.0.0
 uvicorn[standard]>=0.34.0,<1.0.0
 pydantic>=2.10.0,<3.0.0
@@ -13,43 +8,25 @@ pydantic-settings>=2.6.1
 python-multipart>=0.0.20,<1.0.0
 slowapi>=0.1.9,<1.0.0
 pyyaml==6.0.3
-
-# HTTP client
 httpx>=0.28.0,<1.0.0
-
-# Configuration / serialization
 python-dotenv>=1.0.0,<2.0.0
 orjson>=3.10.0,<4.0.0
-
-# Observability / utilities
 loguru>=0.7.0,<1.0.0
 prometheus-client>=0.21.0,<1.0.0
 rich>=13.9.0,<16.0.0
 click>=8.1.0,<9.0.0
-
-# Security primitives
 cryptography>=44.0.0,<52.0.0
 bcrypt>=4.2.0,<6.0.0
-
-# Typing
 typing-extensions>=4.12.0,<5.0.0
-
-# MCP (MCP SDK v2 + FastMCP 4.x, Python 3.14)
 fastmcp>=4.2.7,<5.0.0
 mcp[cli]>=2.3.0,<3.0.0
-
-# OpenTelemetry (FastAPI 0.165.x native telemetry incompatible with opentelemetry-api>=1.46)
 opentelemetry-api>=1.45.2,<1.46.0
 opentelemetry-sdk>=1.45.2,<1.46.0
 opentelemetry-exporter-otlp-proto-http>=1.45.2,<1.46.0
-
-# Data / task / logging / auth
 celery>=5.4.0,<6.0.0
 redis>=5.0.0,<6.0.0
 structlog>=24.4.0,<25.0.0
 python-jose[cryptography]>=3.3.0,<4.0.0
 passlib[bcrypt]>=1.7.4,<2.0.0
-
-# Async I/O / object storage
 aiofiles==24.1.0
 aioboto3==13.2.0

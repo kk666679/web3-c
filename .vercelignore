@@ -1,12 +1,20 @@
 .venv/
 __pycache__/
 *.pyc
+*.pyo
 .pytest_cache/
 .ruff_cache/
 .git/
+.gitignore
+.github/
 .env
 .env.*
 !.env.example
+.vercel/
+.uvicorn.*.log
+_tmp.txt
+
+# Local/dev artifacts
 data/db/*.sqlite3
 data/uploads/*
 data/exports/*
@@ -14,10 +22,20 @@ data/logs/*
 data/cache/*
 data/blobs/*
 data/embeddings/*
+
+# Large/local-only content
 node_modules/
 plugin/web3-platform/node_modules/
 plugin/web3-platform/**/node_modules/
 plugin/web3-platform/**/dist/
 *.tsbuildinfo
-.uvicorn.*.log
-_tmp.txt
+flet_app/__pycache__/
+ai_elements/__pycache__/
+
+# Tests/docs not needed at runtime
+tests/
+README.md
+Dockerfile
+docker-compose.yml
+configs/
+scripts/

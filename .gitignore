@@ -11,6 +11,8 @@ __pycache__/
 .env
 .env.*
 !.env.example
+.pytest_cache/
+.ruff_cache/
 
 # OS
 .DS_Store
@@ -21,6 +23,9 @@ __pycache__/
 .uvicorn.tee.log
 _tmp.txt
 fix_js.py
+
+# Flet build output
+flet_app/dist/
 
 # Node/TS build artifacts
 node_modules/

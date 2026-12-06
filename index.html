@@ -111,7 +111,34 @@ svg.lucide{width:14px;height:14px;stroke-width:1.75;flex:none}
 }
 
 /* ============ WORKSPACE ============ */
-.workspace{flex:1;display:flex;min-height:0}
+.workspace{flex:1;display:flex;min-height:0;overflow:hidden}
+.panel{min-height:0}
+.panel-body{display:flex;flex-direction:column;min-height:0;flex:1;overflow:hidden}
+.panel-title-btn{
+  display:inline-flex;align-items:center;gap:8px;background:transparent;border:0;color:inherit;
+  font:inherit;font-size:10.5px;text-transform:uppercase;letter-spacing:.08em;cursor:pointer;padding:0;
+}
+.panel-title-btn:hover{color:var(--text)}
+.panel-toggle-icon{width:14px;height:14px;color:var(--muted)}
+.pane-meta{font-size:10px;color:var(--dim);font-family:var(--mono);max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.editor-pane .panel-body,.preview-pane .panel-body,.explorer .panel-body{min-height:0}
+.settings-modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;z-index:60;padding:20px}
+.settings-modal.show{display:flex}
+.settings-card{width:min(560px,100%);background:#0c0c0f;border:1px solid var(--border-strong);border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.55);overflow:hidden}
+.settings-head{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid var(--border)}
+.settings-head h3{margin:0;font-size:14px}
+.settings-body{padding:16px;display:flex;flex-direction:column;gap:14px}
+.settings-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.settings-row label{font-size:12px;color:#d6d6d6}
+.settings-row p{margin:4px 0 0;font-size:11px;color:var(--muted)}
+.switch{position:relative;width:38px;height:22px;flex:none}
+.switch input{opacity:0;width:0;height:0;position:absolute}
+.switch i{position:absolute;inset:0;border-radius:999px;background:#2a2a2a;border:1px solid var(--border);transition:.15s}
+.switch i::after{content:'';position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:.15s}
+.switch input:checked + i{background:#6d5efc;border-color:#6d5efc}
+.switch input:checked + i::after{transform:translateX(16px)}
+.settings-foot{padding:12px 16px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:8px}
+.kbd{font-family:var(--mono);font-size:10px;padding:2px 6px;border-radius:5px;border:1px solid var(--border);background:#111;color:var(--muted)}
 .explorer{
   width:232px;flex:none;display:flex;flex-direction:column;min-height:0;
   border-right:1px solid var(--border);background:var(--panel);
@@ -121,7 +148,7 @@ svg.lucide{width:14px;height:14px;stroke-width:1.75;flex:none}
   padding:0 8px 0 12px;font-size:10.5px;text-transform:uppercase;
   letter-spacing:.08em;color:var(--dim);flex:none;
 }
-.head-actions{display:flex;gap:2px}
+.head-actions{display:flex;gap:2px;align-items:center}
 .ibtn{
   width:24px;height:24px;display:grid;place-items:center;border-radius:6px;
   border:1px solid transparent;background:transparent;color:var(--muted);
@@ -129,6 +156,8 @@ svg.lucide{width:14px;height:14px;stroke-width:1.75;flex:none}
 }
 .ibtn:hover{background:#161616;color:var(--text);border-color:var(--border)}
 .ibtn.active{background:#191919;color:#fff;border-color:var(--border-strong)}
+.ibtn:focus-visible,.btn:focus-visible,.ptab:focus-visible,.panel-title-btn:focus-visible,.ae-inline-toggle:focus-visible,.ae-model-pill:focus-visible,.ae-mic-pill:focus-visible,.ae-attach-pill:focus-visible,.ae-open-chat:focus-visible{outline:1px solid rgba(167,139,250,.7);outline-offset:1px}
+.ibtn:disabled,.btn:disabled{opacity:.45;cursor:not-allowed}
 
 .search-box{
   display:flex;align-items:center;gap:6px;margin:0 8px 6px;padding:0 8px;height:28px;
@@ -165,7 +194,7 @@ svg.lucide{width:14px;height:14px;stroke-width:1.75;flex:none}
 .explorer-foot .right{margin-left:auto;display:flex;align-items:center;gap:6px}
 
 /* ============ CENTER ============ */
-.center{flex:1;display:flex;min-width:0;min-height:0}
+.center{flex:1;display:flex;min-width:0;min-height:0;overflow:hidden}
 .editor-pane{
   width:52%;min-width:260px;flex:none;display:flex;flex-direction:column;
   min-height:0;background:var(--panel);
@@ -173,6 +202,20 @@ svg.lucide{width:14px;height:14px;stroke-width:1.75;flex:none}
 .v-divider{width:5px;flex:none;cursor:col-resize;position:relative;background:transparent}
 .v-divider::before{content:'';position:absolute;left:2px;top:0;bottom:0;width:1px;background:var(--border);transition:background .15s}
 .v-divider:hover::before{background:rgba(167,139,250,.55)}
+.editor-main-head,.preview-main-head{border-bottom:1px solid var(--border);background:#0b0b0b}
+.explorer.collapsed{width:42px !important;min-width:42px;max-width:42px}
+.explorer.collapsed .panel-title-btn span,.explorer.collapsed .head-actions,.explorer.collapsed .panel-body{display:none}
+.explorer.collapsed .pane-head{justify-content:center;padding:0}
+.explorer.collapsed .panel-title-btn{justify-content:center}
+.editor-pane.collapsed,.preview-pane.collapsed{width:42px !important;min-width:42px;max-width:42px;flex:0 0 42px}
+.editor-pane.collapsed .panel-body,.preview-pane.collapsed .panel-body,.editor-pane.collapsed .head-actions .pane-meta,.preview-pane.collapsed .head-actions .pane-meta{display:none}
+.editor-pane.collapsed .pane-head,.preview-pane.collapsed .pane-head{justify-content:center;padding:0;border-bottom:0;height:100%}
+.editor-pane.collapsed .panel-title-btn span,.preview-pane.collapsed .panel-title-btn span{display:none}
+.editor-pane.collapsed .panel-title-btn,.preview-pane.collapsed .panel-title-btn{writing-mode:vertical-rl;transform:rotate(180deg);gap:10px}
+.center.editor-collapsed #vDivider,.center.preview-collapsed #vDivider{display:none}
+.center.editor-collapsed .preview-pane{flex:1 1 auto;width:auto !important;min-width:0}
+.center.preview-collapsed .editor-pane{flex:1 1 auto;width:auto !important;min-width:0}
+.center.editor-collapsed.preview-collapsed .editor-pane,.center.editor-collapsed.preview-collapsed .preview-pane{flex:0 0 42px}
 
 .tabs{
   display:flex;align-items:stretch;height:36px;flex:none;overflow-x:auto;
@@ -273,6 +316,91 @@ pre.code code{font:inherit;background:none;padding:0;border:0}
 #previewFrame.tablet{width:840px;max-width:100%}
 #previewFrame.mobile{width:412px;max-width:100%}
 
+/* ============ AI ELEMENTS DEMO ============ */
+.ae-wrap{flex:1;min-height:0;overflow:auto;padding:16px 16px 24px;background:radial-gradient(circle at 15% 0%, rgba(124,108,255,.10), transparent 45%), #060606}
+.ae-hero{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;margin-bottom:14px;flex-wrap:wrap}
+.ae-eyebrow{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);margin-bottom:4px}
+.ae-title{margin:0;font-size:20px;letter-spacing:-.02em}
+.ae-sub{margin:4px 0 0;color:var(--muted);font-size:12px;max-width:720px}
+.ae-sub code{color:#c9c2ff}
+.ae-hero-actions{display:flex;align-items:center;gap:8px}
+.ae-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.ae-card{background:linear-gradient(180deg,rgba(255,255,255,.03),rgba(255,255,255,.01));border:1px solid var(--border);border-radius:12px;padding:12px;min-width:0;display:flex;flex-direction:column;gap:10px}
+.ae-card-wide{grid-column:1/-1}
+.ae-card-head{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.ae-card-toggle{width:24px;height:24px;display:grid;place-items:center;border-radius:6px;border:1px solid transparent;background:transparent;color:var(--muted);cursor:pointer;flex:none}
+.ae-card-toggle:hover{background:#161616;color:var(--text);border-color:var(--border)}
+.ae-card.collapsed > :not(.ae-card-head){display:none !important}
+.ae-card.collapsed .ae-card-toggle i,.ae-card.collapsed .ae-card-toggle svg{transform:rotate(-90deg)}
+.ae-card-tools{display:flex;align-items:center;gap:6px}
+.ae-name{font-size:13px;font-weight:600}
+.ae-meta{font-size:11px;color:var(--dim);font-family:var(--mono);margin-top:2px}
+.ae-badge{font-size:10px;padding:3px 8px;border-radius:999px;border:1px solid var(--border);color:var(--muted);background:#101010;white-space:nowrap}
+.ae-badge.ok{color:#b9f5d5;border-color:#1f5a42;background:#10261d}
+.ae-badge.warn{color:#ffe7a3;border-color:#6a5a23;background:#2a2412}
+.ae-body{display:flex;flex-direction:column;gap:8px;min-height:0}
+.ae-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:auto}
+.btn.sm{height:26px;padding:0 8px;font-size:11px}
+.ae-reasoning{padding:10px;border-radius:8px;background:#0d0d10;border:1px solid #1f2230}
+.ae-reasoning .head{display:flex;align-items:center;gap:8px;font-size:12px;color:#d9d2ff;margin-bottom:6px}
+.ae-reasoning .body{font-size:12px;color:#cfcfcf;line-height:1.55;white-space:pre-wrap}
+.ae-plan{padding:8px 10px;border-radius:8px;background:#0d1118;border:1px solid #1d2940;font-size:12px}
+.ae-list,.ae-todos,.ae-env,.ae-attachments{display:flex;flex-direction:column;gap:6px}
+.ae-item{display:flex;align-items:center;gap:8px;padding:7px 8px;border-radius:7px;background:rgba(255,255,255,.02);border:1px solid rgba(255,255,255,.04);font-size:12px}
+.ae-item .k{color:var(--muted);font-family:var(--mono);font-size:11px}
+.ae-item .v{margin-left:auto;color:#d7d7d7;font-size:11px}
+.ae-status{font-size:10px;padding:2px 6px;border-radius:999px;border:1px solid var(--border);color:var(--muted)}
+.ae-status.completed{color:#b9f5d5;border-color:#1f5a42;background:#10261d}
+.ae-status.in_progress{color:#ffe7a3;border-color:#6a5a23;background:#2a2412}
+.ae-status.pending{color:#c9d7ee}
+.ae-nav{display:flex;align-items:center;justify-content:center;gap:8px}
+.ae-page{font-size:11px;color:var(--muted);min-width:48px;text-align:center}
+.ae-msg,.ae-citation{padding:10px;border-radius:8px;background:#0d0d0d;border:1px solid var(--border);font-size:12px;line-height:1.55}
+.ae-msg .role{font-size:10px;color:var(--accent);text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px}
+.ae-terminal{margin:0;padding:10px;border-radius:8px;background:#050505;border:1px solid #1b1b1b;color:#b8f0c8;font-size:11px;line-height:1.6;min-height:96px;max-height:160px;overflow:auto}
+.ae-snippet{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:8px;background:#0f0f12;border:1px solid var(--border)}
+.ae-snippet code{font-family:var(--mono);font-size:11px;color:#d8d8d8;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ae-confirm{padding:10px;border-radius:8px;border:1px solid var(--border);background:#0d0d0d;font-size:12px}
+.ae-confirm .state{font-weight:600;margin-bottom:4px}
+.ae-context-row{display:flex;justify-content:space-between;font-size:12px}
+.ae-context-row.muted{color:var(--muted);font-size:11px}
+.ae-bar{height:7px;border-radius:999px;background:rgba(255,255,255,.07);overflow:hidden}
+.ae-bar>i{display:block;height:100%;background:linear-gradient(90deg,#7c6cff,#22d3ee)}
+.ae-label{display:block;font-size:11px;color:var(--muted);margin-bottom:4px}
+.ae-select{width:100%;height:30px;border-radius:7px;border:1px solid var(--border);background:#0f0f0f;color:var(--text);padding:0 8px;font:inherit;font-size:12px}
+.ae-mic-value{font-size:11px;color:var(--muted);margin-top:4px;min-height:16px}
+.ae-catalog{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px}
+.ae-cat{padding:8px 9px;border-radius:8px;background:#0c0c0f;border:1px solid rgba(255,255,255,.05);min-width:0}
+.ae-cat .n{font-size:12px;font-weight:500;color:#ececec}
+.ae-cat .r{font-size:10px;color:var(--dim);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ae-tool,.ae-schema,.ae-pkg,.ae-web,.ae-stack,.ae-chain,.ae-commit,.ae-filetree,.ae-image,.ae-persona,.ae-jsx,.ae-audio,.ae-agent,.ae-codeblock,.ae-sources{padding:10px;border-radius:8px;background:#0d0d0d;border:1px solid var(--border);font-size:12px}
+.ae-tool .row,.ae-pkg .row,.ae-commit .row{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.ae-tool pre,.ae-codeblock pre,.ae-jsx pre,.ae-stack pre{margin:8px 0 0;padding:8px;border-radius:6px;background:#080808;border:1px solid #1b1b1b;overflow:auto;font-size:11px;line-height:1.5}
+.ae-schema .method{display:inline-block;padding:2px 7px;border-radius:999px;background:#1a2238;color:#bcd0ff;font-size:10px;font-family:var(--mono);margin-right:6px}
+.ae-web-bar{display:flex;align-items:center;gap:8px;margin-bottom:8px;color:var(--muted)}
+.ae-web-log{font-family:var(--mono);font-size:11px;color:#b8c4d8;display:flex;flex-direction:column;gap:4px;max-height:110px;overflow:auto}
+.ae-links{display:flex;flex-wrap:wrap;gap:6px}
+.ae-links a{font-size:11px;color:#9db7ff;text-decoration:none;padding:4px 8px;border-radius:999px;background:#10131c;border:1px solid #1f2740}
+.ae-links a:hover{text-decoration:underline}
+.ae-chain-step{display:flex;gap:8px;align-items:flex-start;padding:6px 0;border-bottom:1px dashed rgba(255,255,255,.05)}
+.ae-chain-step:last-child{border-bottom:0}
+.ae-chain-step .dot{margin-top:4px}
+.ae-filetree .tree-row{padding:2px 0;color:#d7d7d7;font-size:11px;font-family:var(--mono)}
+.ae-media-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ae-image img{width:100%;max-height:120px;object-fit:contain;border-radius:6px;background:#050505;border:1px solid #1a1a1a}
+.ae-persona .orb{width:54px;height:54px;border-radius:50%;background:radial-gradient(circle at 30% 30%,#c4b5fd,#5b21b6);box-shadow:0 0 0 6px rgba(124,108,255,.12);margin-bottom:8px}
+.ae-persona .orb.listening{animation:aePulse 1.4s infinite}
+.ae-persona .orb.thinking{background:radial-gradient(circle at 30% 30%,#fde68a,#b45309)}
+.ae-persona .orb.speaking{background:radial-gradient(circle at 30% 30%,#86efac,#15803d);animation:aePulse .8s infinite}
+.ae-persona .orb.asleep{opacity:.45;filter:grayscale(.6)}
+@keyframes aePulse{0%{transform:scale(1)}50%{transform:scale(1.06)}100%{transform:scale(1)}}
+.ae-audio audio{width:100%;height:32px}
+.ae-shimmer-text{display:inline-block;color:#9f93d8;background:linear-gradient(90deg,#6b6b7a 0%,#d7d0ff 50%,#6b6b7a 100%);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:aeShimmer 2s linear infinite}
+@keyframes aeShimmer{from{background-position:200% 0}to{background-position:-200% 0}}
+.ae-agent-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+@media(max-width:1100px){.ae-grid{grid-template-columns:1fr}.ae-card-wide{grid-column:auto}.ae-media-row,.ae-agent-grid{grid-template-columns:1fr}}
+
+
 .console{
   flex:1;overflow:auto;padding:12px 14px;
   font-family:var(--mono);font-size:11.5px;line-height:1.95;color:#9aa4b2;
@@ -294,8 +422,9 @@ pre.code code{font:inherit;background:none;padding:0;border:0}
   flex:none;height:236px;display:flex;flex-direction:column;min-height:0;
   border-top:1px solid var(--border);background:var(--panel);position:relative;
 }
-.composer.collapsed{height:120px !important}
-.composer.collapsed .chat-log{display:none}
+.composer.collapsed{height:42px !important;min-height:42px}
+.composer.collapsed .panel-body,.composer.collapsed .grip{display:none}
+.composer.collapsed .composer-head{border-bottom:0}
 .grip{position:absolute;top:-4px;left:0;right:0;height:9px;cursor:row-resize;z-index:6}
 .grip::after{
   content:'';position:absolute;top:4px;left:50%;transform:translateX(-50%);
@@ -316,6 +445,43 @@ pre.code code{font:inherit;background:none;padding:0;border:0}
   flex:1;min-height:0;overflow:auto;padding:12px 14px;
   display:flex;flex-direction:column;gap:14px;
 }
+.ae-chat-strip{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:8px 12px;border-bottom:1px solid var(--border);background:#090909;flex-wrap:wrap}
+.ae-strip-left,.ae-strip-right{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ae-model-pill,.ae-mic-pill,.ae-attach-pill,.ae-open-chat{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border-radius:999px;border:1px solid var(--border);background:#101010;color:#d8d8d8;font:inherit;font-size:11px;cursor:pointer}
+.ae-model-pill:hover,.ae-mic-pill:hover,.ae-attach-pill:hover,.ae-open-chat:hover{background:#161616;border-color:var(--border-strong)}
+.ae-model-pill img{border-radius:4px;background:#111}
+.ae-context-pill{display:inline-flex;align-items:center;gap:8px;height:28px;padding:0 10px;border-radius:999px;border:1px solid var(--border);background:#101010;font-size:11px;color:#d8d8d8}
+.ae-mini-bar{width:72px;height:5px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden}
+.ae-mini-bar>i{display:block;height:100%;background:linear-gradient(90deg,#7c6cff,#22d3ee)}
+.ae-inline-persona{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 8px;border-radius:999px;border:1px solid var(--border);background:#101010;font-size:10px;color:var(--muted);margin-right:4px}
+.ae-inline-orb{width:10px;height:10px;border-radius:50%;background:#8b5cf6;box-shadow:0 0 0 3px rgba(124,108,255,.12)}
+.ae-inline-orb.listening{animation:aePulse 1.4s infinite}
+.ae-inline-orb.thinking{background:#f59e0b}
+.ae-inline-orb.speaking{background:#34d399;animation:aePulse .8s infinite}
+.ae-inline-orb.asleep{background:#666;opacity:.6}
+.ae-attach-drawer{padding:8px 12px;border-bottom:1px solid var(--border);background:#0b0b0b;display:flex;gap:8px;flex-wrap:wrap}
+.ae-attach-drawer[hidden]{display:none !important}
+.ae-attach-chip{display:inline-flex;align-items:center;gap:6px;padding:5px 8px;border-radius:8px;background:#141414;border:1px solid var(--border);font-size:11px;color:#d6d6d6}
+.ae-inline-status{padding:10px 12px;border-bottom:1px solid var(--border);background:linear-gradient(180deg,#0b0b0f,#090909)}
+.ae-inline-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.ae-inline-card{padding:10px;border-radius:10px;background:#101014;border:1px solid var(--border);min-width:0}
+.ae-inline-head{display:flex;justify-content:space-between;gap:8px;align-items:center;margin-bottom:6px}
+.ae-inline-toggle{display:inline-flex;align-items:center;gap:6px;background:transparent;border:0;color:inherit;padding:0;cursor:pointer;font:inherit}
+.ae-inline-chev{width:13px;height:13px;color:var(--muted);transition:transform .15s ease}
+.collapsible-card.collapsed .ae-inline-chev{transform:rotate(-90deg)}
+.collapsible-card.collapsed .ae-inline-body{display:none}
+.ae-inline-title{font-size:11px;font-weight:600;color:#ececec}
+.ae-inline-body{font-size:11px;color:#cfcfcf;line-height:1.5;max-height:72px;overflow:auto}
+.btn.busy,.ibtn.busy{opacity:.65;pointer-events:none}
+.btn:disabled,.ibtn:disabled{opacity:.45;cursor:not-allowed}
+.ae-inline-persona{cursor:pointer}
+.ae-inline-persona:focus-visible,.ae-context-pill:focus-visible{outline:1px solid rgba(167,139,250,.7);outline-offset:1px}
+.ae-inline-sources{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.ae-source-chip{display:inline-flex;align-items:center;gap:6px;padding:4px 8px;border-radius:999px;background:#11131a;border:1px solid #20263a;color:#c9d7ee;font-size:10px;text-decoration:none}
+.ae-source-chip:hover{border-color:#3a4f7a}
+@media(max-width:1200px){.ae-inline-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){.ae-inline-grid{grid-template-columns:1fr}}
+
 .msg{width:100%;max-width:980px;margin:0 auto}
 .msg-role{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--dim);margin-bottom:4px}
 .msg-role svg.lucide{width:12px;height:12px}
@@ -417,11 +583,11 @@ pre.code code{font:inherit;background:none;padding:0;border:0}
 
     <div class="spacer"></div>
 
-    <button class="btn ghost icon" title="Search"><i data-lucide="search"></i></button>
-    <button class="btn ghost icon" title="Repository"><i data-lucide="github"></i></button>
-    <button class="btn" id="topPreviewBtn"><i data-lucide="monitor-play"></i>Preview</button>
+    <button class="btn ghost icon" id="topSearchBtn" title="Search files"><i data-lucide="search"></i></button>
+    <button class="btn ghost icon" id="repoBtn" title="Open repository"><i data-lucide="github"></i></button>
+    <button class="btn" id="topPreviewBtn" title="Open preview panel"><i data-lucide="monitor-play"></i>Preview</button>
     <button class="btn primary" id="deployBtn"><i data-lucide="rocket"></i>Deploy</button>
-    <button class="btn ghost icon" title="Settings"><i data-lucide="settings"></i></button>
+    <button class="btn ghost icon" id="settingsBtn" title="Settings"><i data-lucide="settings"></i></button>
     <div class="avatar">WC</div>
   </header>
 
@@ -429,26 +595,31 @@ pre.code code{font:inherit;background:none;padding:0;border:0}
   <div class="workspace">
 
     <!-- ---------- EXPLORER ---------- -->
-    <aside class="explorer">
-      <div class="pane-head">
-        <span>Explorer</span>
+    <aside class="explorer panel" id="explorerPanel" data-panel="explorer">
+      <div class="pane-head panel-head">
+        <button class="panel-title-btn" id="explorerToggle" title="Collapse explorer" aria-expanded="true" aria-controls="explorerBody">
+          <i data-lucide="panel-left-close" class="panel-toggle-icon"></i>
+          <span>Explorer</span>
+        </button>
         <div class="head-actions">
-          <button class="ibtn" title="New file"><i data-lucide="file-plus-2"></i></button>
-          <button class="ibtn" title="Refresh"><i data-lucide="refresh-cw"></i></button>
+          <button class="ibtn" id="newFileBtn" title="New file"><i data-lucide="file-plus-2"></i></button>
+          <button class="ibtn" id="refreshTreeBtn" title="Refresh explorer"><i data-lucide="refresh-cw"></i></button>
         </div>
       </div>
 
-      <div class="search-box">
-        <i data-lucide="search"></i>
-        <input id="fileSearch" placeholder="Search files…" autocomplete="off" />
-      </div>
+      <div class="panel-body" id="explorerBody">
+        <div class="search-box">
+          <i data-lucide="search"></i>
+          <input id="fileSearch" placeholder="Search files…" autocomplete="off" />
+        </div>
 
-      <div class="tree" id="tree"></div>
+        <div class="tree" id="tree"></div>
 
-      <div class="explorer-foot">
-        <i data-lucide="git-branch"></i>
-        <span>main</span>
-        <span class="right"><span class="dot green"></span>synced</span>
+        <div class="explorer-foot">
+          <i data-lucide="git-branch"></i>
+          <span>main</span>
+          <span class="right"><span class="dot green"></span>synced</span>
+        </div>
       </div>
     </aside>
 
@@ -456,59 +627,307 @@ pre.code code{font:inherit;background:none;padding:0;border:0}
     <div class="center">
 
       <!-- EDITOR -->
-      <section class="editor-pane" id="editorPane">
-        <div class="tabs" id="editorTabs"></div>
-
-        <div class="pane-subhead">
-          <div class="crumbs" id="crumbs"></div>
+      <section class="editor-pane panel" id="editorPane" data-panel="editor">
+        <div class="pane-head panel-head editor-main-head">
+          <button class="panel-title-btn" id="editorToggle" title="Collapse editor" aria-expanded="true" aria-controls="editorBody">
+            <i data-lucide="panel-bottom-close" class="panel-toggle-icon"></i>
+            <span>Code Editor</span>
+          </button>
           <div class="head-actions">
-            <button class="ibtn" id="toggleEditBtn" title="Edit code"><i data-lucide="pencil"></i></button>
-            <button class="ibtn" id="copyCodeBtn" title="Copy"><i data-lucide="copy"></i></button>
-            <button class="ibtn" id="formatBtn" title="Format"><i data-lucide="wand-2"></i></button>
+            <span class="pane-meta" id="editorActiveFile">contracts/Murabaha.sol</span>
           </div>
         </div>
+        <div class="panel-body" id="editorBody">
+          <div class="tabs" id="editorTabs"></div>
 
-        <div class="editor-body">
-          <div class="code-scroll" id="codeScroll">
-            <div class="code-inner">
-              <div class="gutter" id="gutter"></div>
-              <pre class="code"><code id="codeEl" class="hljs"></code></pre>
+          <div class="pane-subhead">
+            <div class="crumbs" id="crumbs"></div>
+            <div class="head-actions">
+              <button class="ibtn" id="toggleEditBtn" title="Edit code"><i data-lucide="pencil"></i></button>
+              <button class="ibtn" id="copyCodeBtn" title="Copy"><i data-lucide="copy"></i></button>
+              <button class="ibtn" id="formatBtn" title="Format"><i data-lucide="wand-2"></i></button>
             </div>
           </div>
-          <textarea id="codeEdit" class="code-edit" spellcheck="false" hidden></textarea>
-        </div>
 
-        <div class="editor-foot">
-          <span id="langLabel">Solidity</span>
-          <span>UTF-8</span>
-          <span>LF</span>
-          <span class="spacer"></span>
-          <span id="lineCount">0 lines</span>
+          <div class="editor-body">
+            <div class="code-scroll" id="codeScroll">
+              <div class="code-inner">
+                <div class="gutter" id="gutter"></div>
+                <pre class="code"><code id="codeEl" class="hljs"></code></pre>
+              </div>
+            </div>
+            <textarea id="codeEdit" class="code-edit" spellcheck="false" hidden></textarea>
+          </div>
+
+          <div class="editor-foot">
+            <span id="langLabel">Solidity</span>
+            <span>UTF-8</span>
+            <span>LF</span>
+            <span class="spacer"></span>
+            <span id="lineCount">0 lines</span>
+          </div>
         </div>
       </section>
 
       <div class="v-divider" id="vDivider"></div>
 
       <!-- PREVIEW -->
-      <section class="preview-pane">
-        <div class="preview-tabs">
-          <button class="ptab active" data-ptab="preview"><i data-lucide="eye"></i>Preview</button>
-          <button class="ptab" data-ptab="code"><i data-lucide="code-2"></i>Code</button>
-          <button class="ptab" data-ptab="console"><i data-lucide="terminal"></i>Console</button>
-          <div class="spacer"></div>
-          <div class="device-group">
-            <button class="ibtn active" data-device="desktop" title="Desktop"><i data-lucide="monitor"></i></button>
-            <button class="ibtn" data-device="tablet" title="Tablet"><i data-lucide="tablet"></i></button>
-            <button class="ibtn" data-device="mobile" title="Mobile"><i data-lucide="smartphone"></i></button>
+      <section class="preview-pane panel" id="previewPane" data-panel="preview">
+        <div class="pane-head panel-head preview-main-head">
+          <button class="panel-title-btn" id="previewToggle" title="Collapse preview" aria-expanded="true" aria-controls="previewBody">
+            <i data-lucide="panel-bottom-close" class="panel-toggle-icon"></i>
+            <span>Preview</span>
+          </button>
+          <div class="head-actions">
+            <span class="pane-meta" id="previewActiveTab">preview</span>
           </div>
-          <button class="ibtn" id="refreshPreview" title="Refresh preview"><i data-lucide="refresh-cw"></i></button>
-          <button class="ibtn" id="openPreview" title="Open in new tab"><i data-lucide="external-link"></i></button>
         </div>
+        <div class="panel-body" id="previewBody">
+          <div class="preview-tabs">
+            <button class="ptab active" data-ptab="preview"><i data-lucide="eye"></i>Preview</button>
+            <button class="ptab" data-ptab="components"><i data-lucide="layout-grid"></i>AI Elements</button>
+            <button class="ptab" data-ptab="code"><i data-lucide="code-2"></i>Code</button>
+            <button class="ptab" data-ptab="console"><i data-lucide="terminal"></i>Console</button>
+            <div class="spacer"></div>
+            <span class="pill" id="aeSandboxPill" title="Sandbox">sandbox: ready</span>
+            <span class="pill" id="aeTestsPill" title="Test results">tests: 4/4</span>
+            <div class="device-group">
+              <button class="ibtn active" data-device="desktop" title="Desktop"><i data-lucide="monitor"></i></button>
+              <button class="ibtn" data-device="tablet" title="Tablet"><i data-lucide="tablet"></i></button>
+              <button class="ibtn" data-device="mobile" title="Mobile"><i data-lucide="smartphone"></i></button>
+            </div>
+            <button class="ibtn" id="collapseCardsBtn" title="Collapse/expand AI Element cards"><i data-lucide="rows-3"></i></button>
+            <button class="ibtn" id="refreshPreview" title="Refresh preview"><i data-lucide="refresh-cw"></i></button>
+            <button class="ibtn" id="openPreview" title="Open in new tab"><i data-lucide="external-link"></i></button>
+          </div>
 
-        <div class="preview-body">
+          <div class="preview-body">
           <div class="preview-view active" id="view-preview">
             <div class="frame-wrap">
               <iframe id="previewFrame" title="Live preview"></iframe>
+            </div>
+          </div>
+
+          <div class="preview-view" id="view-components">
+            <div class="ae-wrap">
+              <div class="ae-hero">
+                <div>
+                  <div class="ae-eyebrow">AI Elements · live demo</div>
+                  <h2 class="ae-title">Interactive component states</h2>
+                  <p class="ae-sub">Backed by <code>ai_elements</code> state objects via <code>/api/ui/demo/*</code>. Click controls to mutate real Python state.</p>
+                </div>
+                <div class="ae-hero-actions">
+                  <span class="pill" id="aeCount">30 components</span>
+                  <button class="btn" id="aeRefreshBtn"><i data-lucide="refresh-cw"></i>Sync</button>
+                </div>
+              </div>
+
+              <div class="ae-grid">
+                <section class="ae-card">
+                  <div class="ae-card-head"><div><div class="ae-name">Reasoning</div><div class="ae-meta">ReasoningState</div></div><span class="ae-badge" id="aeReasoningBadge">streaming</span></div>
+                  <div class="ae-body" id="aeReasoningBody"></div>
+                  <div class="ae-actions">
+                    <button class="btn sm" data-ae-action="reasoning.toggle">Toggle</button>
+                    <button class="btn sm" data-ae-action="reasoning.finish">Finish</button>
+                    <button class="btn sm" data-ae-action="reasoning.restart">Restart</button>
+                  </div>
+                </section>
+
+                <section class="ae-card">
+                  <div class="ae-card-head"><div><div class="ae-name">Plan / Queue</div><div class="ae-meta">PlanState + QueueState</div></div><span class="ae-badge" id="aeQueueBadge">0 queued</span></div>
+                  <div class="ae-body">
+                    <div class="ae-plan" id="aePlanBox"></div>
+                    <div class="ae-list" id="aeQueueList"></div>
+                    <div class="ae-todos" id="aeTodoList"></div>
+                  </div>
+                  <div class="ae-actions">
+                    <button class="btn sm" data-ae-action="plan.toggle">Plan</button>
+                    <button class="btn sm" data-ae-action="queue.enqueue">Enqueue</button>
+                    <button class="btn sm" data-ae-action="queue.dequeue">Dequeue</button>
+                  </div>
+                </section>
+
+                <section class="ae-card">
+                  <div class="ae-card-head"><div><div class="ae-name">Message branch</div><div class="ae-meta">MessageBranchState</div></div><span class="ae-badge" id="aeMsgBadge">1 of 1</span></div>
+                  <div class="ae-body">
+                    <div class="ae-msg" id="aeMsgBody"></div>
+                    <div class="ae-nav">
+                      <button class="ibtn" data-ae-action="message.prev"><i data-lucide="chevron-left"></i></button>
+                      <span class="ae-page" id="aeMsgPage">1 of 1</span>
+                      <button class="ibtn" data-ae-action="message.next"><i data-lucide="chevron-right"></i></button>
+                    </div>
+                  </div>
+                </section>
+
+                <section class="ae-card">
+                  <div class="ae-card-head"><div><div class="ae-name">Inline citation</div><div class="ae-meta">CitationCarouselState</div></div><span class="ae-badge" id="aeCitBadge">1/1</span></div>
+                  <div class="ae-body">
+                    <div class="ae-citation" id="aeCitationBody"></div>
+                    <div class="ae-nav">
+                      <button class="ibtn" data-ae-action="carousel.prev"><i data-lucide="arrow-left"></i></button>
+                      <span class="ae-page" id="aeCitPage">1/1</span>
+                      <button class="ibtn" data-ae-action="carousel.next"><i data-lucide="arrow-right"></i></button>
+                    </div>
+                  </div>
+                </section>
+
+                <section class="ae-card">
+                  <div class="ae-card-head"><div><div class="ae-name">Terminal / Snippet</div><div class="ae-meta">TerminalState</div></div><span class="ae-badge" id="aeTermBadge">idle</span></div>
+                  <div class="ae-body">
+                    <pre class="ae-terminal" id="aeTerminal"></pre>
+                    <div class="ae-snippet"><code id="aeSnippet">$ forge test -vvv</code><button class="ibtn" id="aeCopySnippet" title="Copy"><i data-lucide="copy"></i></button></div>
+                  </div>
+                  <div class="ae-actions">
+                    <button class="btn sm" data-ae-action="terminal.append">Append</button>
+                    <button class="btn sm" data-ae-action="terminal.stream">Stream</button>
+                    <button class="btn sm" data-ae-action="terminal.clear">Clear</button>
+                  </div>
+                </section>
+
+                <section class="ae-card">
+                  <div class="ae-card-head"><div><div class="ae-name">Confirmation</div><div class="ae-meta">approval state machine</div></div><span class="ae-badge" id="aeConfirmBadge">requested</span></div>
+                  <div class="ae-body" id="aeConfirmBody"></div>
+                  <div class="ae-actions">
+                    <button class="btn sm" data-ae-action="confirmation.set" data-ae-state="approval-requested">Request</button>
+                    <button class="btn sm" data-ae-action="confirmation.set" data-ae-state="approved">Approve</button>
+                    <button class="btn sm" data-ae-action="confirmation.set" data-ae-state="rejected">Reject</button>
+                  </div>
+                </section>
+
+                <section class="ae-card">
+                  <div class="ae-card-head"><div><div class="ae-name">Context / Mic</div><div class="ae-meta">ContextState + MicSelectorState</div></div><span class="ae-badge" id="aeCtxBadge">0 tok</span></div>
+                  <div class="ae-body">
+                    <div class="ae-context">
+                      <div class="ae-context-row"><span>Tokens</span><b id="aeCtxTokens">0</b></div>
+                      <div class="ae-bar"><i id="aeCtxBar" style="width:0%"></i></div>
+                      <div class="ae-context-row muted"><span id="aeCtxPct">0%</span><span id="aeCtxCost">$0.00</span></div>
+                    </div>
+                    <div class="ae-mic">
+                      <label class="ae-label">Microphone</label>
+                      <select id="aeMicSelect" class="ae-select"></select>
+                      <div class="ae-mic-value" id="aeMicValue"></div>
+                    </div>
+                  </div>
+                  <div class="ae-actions">
+                    <button class="btn sm" data-ae-action="context.bump">+tokens</button>
+                    <button class="btn sm" data-ae-action="context.reset">Reset</button>
+                  </div>
+                </section>
+
+                <section class="ae-card">
+                  <div class="ae-card-head"><div><div class="ae-name">Env vars / Attachments</div><div class="ae-meta">EnvVarsState + AttachmentData</div></div><span class="ae-badge" id="aeEnvBadge">masked</span></div>
+                  <div class="ae-body">
+                    <div class="ae-env" id="aeEnvList"></div>
+                    <div class="ae-attachments" id="aeAttachList"></div>
+                  </div>
+                  <div class="ae-actions">
+                    <button class="btn sm" data-ae-action="env.toggle">Reveal/mask</button>
+                  </div>
+                </section>
+
+                <section class="ae-card">
+                  <div class="ae-card-head"><div><div class="ae-name">Tool / Schema / Snippet</div><div class="ae-meta">ToolState + SchemaDisplayData + SnippetState</div></div><span class="ae-badge" id="aeToolBadge">tool</span></div>
+                  <div class="ae-body">
+                    <div class="ae-tool" id="aeToolBody"></div>
+                    <div class="ae-schema" id="aeSchemaBody"></div>
+                    <div class="ae-snippet"><code id="aeSnippet2">$ forge test -vvv</code><button class="ibtn" id="aeCopySnippet2" title="Copy"><i data-lucide="copy"></i></button></div>
+                  </div>
+                  <div class="ae-actions">
+                    <button class="btn sm" data-ae-action="tool.state">Cycle tool state</button>
+                    <button class="btn sm" data-ae-action="schema.method">Cycle method</button>
+                  </div>
+                </section>
+
+                <section class="ae-card">
+                  <div class="ae-card-head"><div><div class="ae-name">Web preview / Stack trace</div><div class="ae-meta">WebPreviewState + parse_stack_trace</div></div><span class="ae-badge" id="aeWebBadge">preview</span></div>
+                  <div class="ae-body">
+                    <div class="ae-web">
+                      <div class="ae-web-bar"><span class="dot green"></span><code id="aeWebUrl">http://localhost:3000</code></div>
+                      <div class="ae-web-log" id="aeWebLog"></div>
+                    </div>
+                    <div class="ae-stack" id="aeStackBody"></div>
+                  </div>
+                  <div class="ae-actions">
+                    <button class="btn sm" data-ae-action="web.open" data-ae-url="http://localhost:3000">Home</button>
+                    <button class="btn sm" data-ae-action="web.open" data-ae-url="http://localhost:3000/api/ui/components">Components</button>
+                    <button class="btn sm" data-ae-action="sandbox.run">Run tests</button>
+                    <button class="btn sm" data-ae-action="web.log">Log</button>
+                  </div>
+                </section>
+
+                <section class="ae-card">
+                  <div class="ae-card-head"><div><div class="ae-name">Sandbox / Test results</div><div class="ae-meta">sandbox + test_results state</div></div><span class="ae-badge ok" id="aeSandboxBadge">ready</span></div>
+                  <div class="ae-body">
+                    <div class="ae-sandbox" id="aeSandboxBody"></div>
+                    <div class="ae-tests" id="aeTestsBody"></div>
+                  </div>
+                  <div class="ae-actions">
+                    <button class="btn sm" data-ae-action="sandbox.run">Run pytest</button>
+                    <button class="btn sm" data-ae-action="sandbox.run" data-ae-cmd="python -m compileall app.py">Compile</button>
+                  </div>
+                </section>
+
+                <section class="ae-card">
+                  <div class="ae-card-head"><div><div class="ae-name">Package / Model / Open in chat</div><div class="ae-meta">PackageInfo + model_selector + open_in_chat</div></div><span class="ae-badge" id="aePkgBadge">pkg</span></div>
+                  <div class="ae-body">
+                    <div class="ae-pkg" id="aePkgBody"></div>
+                    <div class="ae-model" id="aeModelBody"></div>
+                    <div class="ae-links" id="aeOpenInChat"></div>
+                  </div>
+                  <div class="ae-actions">
+                    <button class="btn sm" data-ae-action="package.bump" data-ae-i="0">Patch</button>
+                    <button class="btn sm" data-ae-action="package.bump" data-ae-i="1">Minor</button>
+                    <button class="btn sm" data-ae-action="package.bump" data-ae-i="2">Major</button>
+                    <button class="btn sm" data-ae-action="model.next">Next model</button>
+                  </div>
+                </section>
+
+                <section class="ae-card">
+                  <div class="ae-card-head"><div><div class="ae-name">Chain / Commit / File tree</div><div class="ae-meta">ChainOfThoughtState + CommitData + FileTreeState</div></div><span class="ae-badge" id="aeChainBadge">chain</span></div>
+                  <div class="ae-body">
+                    <div class="ae-chain" id="aeChainBody"></div>
+                    <div class="ae-commit" id="aeCommitBody"></div>
+                    <div class="ae-filetree" id="aeTreeBody"></div>
+                  </div>
+                  <div class="ae-actions">
+                    <button class="btn sm" data-ae-action="chain.advance">Advance step</button>
+                    <button class="btn sm" data-ae-action="chain.reset">Reset</button>
+                  </div>
+                </section>
+
+                <section class="ae-card">
+                  <div class="ae-card-head"><div><div class="ae-name">Image / JSX / Audio / Persona</div><div class="ae-meta">GeneratedImage + JSXPreviewState + audio_src + persona</div></div><span class="ae-badge" id="aeMediaBadge">media</span></div>
+                  <div class="ae-body">
+                    <div class="ae-media-row">
+                      <div class="ae-image" id="aeImageBody"></div>
+                      <div class="ae-persona" id="aePersonaBody"></div>
+                    </div>
+                    <div class="ae-jsx" id="aeJsxBody"></div>
+                    <div class="ae-audio" id="aeAudioBody"></div>
+                    <div class="ae-shimmer" id="aeShimmerBody"><span class="ae-shimmer-text">Generating response…</span></div>
+                  </div>
+                  <div class="ae-actions">
+                    <button class="btn sm" data-ae-action="image.regen">Regen image</button>
+                    <button class="btn sm" data-ae-action="jsx.toggle">Toggle JSX stream</button>
+                    <button class="btn sm" data-ae-action="persona.state">Persona state</button>
+                    <button class="btn sm" data-ae-action="persona.variant">Persona variant</button>
+                  </div>
+                </section>
+
+                <section class="ae-card ae-card-wide">
+                  <div class="ae-card-head"><div><div class="ae-name">Agent / Code block / Sources</div><div class="ae-meta">derive_tool_schema + CodeBlock + sources</div></div><span class="ae-badge" id="aeAgentBadge">agent</span></div>
+                  <div class="ae-body ae-agent-grid">
+                    <div class="ae-agent" id="aeAgentBody"></div>
+                    <div class="ae-codeblock" id="aeCodeBlockBody"></div>
+                    <div class="ae-sources" id="aeSourcesBody"></div>
+                  </div>
+                </section>
+
+                <section class="ae-card ae-card-wide">
+                  <div class="ae-card-head"><div><div class="ae-name">Component catalog</div><div class="ae-meta">all AI Elements from /api/ui/components</div></div><span class="ae-badge ok" id="aeCatalogBadge">live</span></div>
+                  <div class="ae-catalog" id="aeCatalog"></div>
+                </section>
+              </div>
             </div>
           </div>
 
@@ -523,41 +942,130 @@ pre.code code{font:inherit;background:none;padding:0;border:0}
           </div>
         </div>
 
-        <div class="preview-foot">
-          <span class="dot green"></span>
-          <span>localhost:3000</span>
-          <span class="spacer"></span>
-          <span id="deviceLabel">1440 × 900</span>
+          <div class="preview-foot">
+            <span class="dot green"></span>
+            <span>localhost:3000</span>
+            <span class="spacer"></span>
+            <span id="deviceLabel">1440 × 900</span>
+          </div>
         </div>
       </section>
     </div>
   </div>
 
   <!-- ================= COMPOSER ================= -->
-  <section class="composer" id="composer">
+  <section class="composer panel" id="composer" data-panel="assistant">
     <div class="grip" id="composerGrip"></div>
 
-    <div class="composer-head">
+    <div class="composer-head panel-head">
       <div class="ch-left">
+        <button class="panel-title-btn" id="assistantToggle" title="Collapse assistant" aria-expanded="true" aria-controls="assistantBody">
+          <i data-lucide="panel-bottom-close" class="panel-toggle-icon"></i>
+        </button>
         <i data-lucide="sparkles" class="spark"></i>
         <span class="ch-title">Assistant</span>
         <span class="tag sm">web3-coder-1</span>
         <span class="ch-status" id="chStatus"></span>
       </div>
-      <div class="ch-right" style="display:flex;gap:2px">
+      <div class="ch-right" style="display:flex;gap:2px;align-items:center">
+        <div class="ae-inline-persona" id="aePersonaChip" title="Persona state" role="button" tabindex="0">
+          <span class="ae-inline-orb idle" id="aePersonaOrb"></span>
+          <span id="aePersonaLabel">halo · idle</span>
+        </div>
         <button class="ibtn" id="clearChat" title="Clear conversation"><i data-lucide="trash-2"></i></button>
-        <button class="ibtn" id="collapseChat" title="Collapse"><i data-lucide="chevron-down"></i></button>
+        <button class="ibtn" id="collapseChat" title="Collapse assistant" aria-expanded="true" aria-controls="assistantBody"><i data-lucide="chevron-down"></i></button>
       </div>
     </div>
 
-    <div class="chat-log" id="chatLog"></div>
+    <div class="panel-body" id="assistantBody">
+      <div class="ae-chat-strip">
+        <div class="ae-strip-left">
+          <button class="ae-model-pill" id="aeModelPill" type="button" title="Cycle model (model_selector)">
+            <img id="aeModelLogo" src="https://models.dev/logos/openai.svg" alt="" width="14" height="14"/>
+            <span id="aeModelName">gpt-4o</span>
+            <span class="muted" id="aeModelProvider">openai</span>
+          </button>
+          <button class="ae-mic-pill" id="aeMicPill" type="button" title="Select microphone (mic_selector)">
+            <i data-lucide="mic"></i><span id="aeMicLabel">Mic</span>
+          </button>
+          <button class="ae-attach-pill" id="aeAttachPill" type="button" title="Toggle attachments (attachments)">
+            <i data-lucide="paperclip"></i><span id="aeAttachCount">0</span>
+          </button>
+        </div>
+        <div class="ae-strip-right">
+          <div class="ae-context-pill" id="aeContextPill" title="Context usage (context)" role="button" tabindex="0">
+            <span class="muted">ctx</span>
+            <div class="ae-mini-bar"><i id="aeMiniCtxBar" style="width:0%"></i></div>
+            <span id="aeMiniCtx">0%</span>
+          </div>
+          <button class="ae-open-chat" id="aeOpenChatBtn" type="button" title="Open prompt in chat (open_in_chat)">
+            <i data-lucide="external-link"></i><span>Open in chat</span>
+          </button>
+        </div>
+      </div>
+      <div class="ae-attach-drawer" id="aeAttachDrawer" hidden></div>
 
-    <div class="composer-input">
-      <div class="input-shell">
-        <textarea id="prompt" rows="1" placeholder="Describe a change… e.g. “Add a late-fee waiver to Murabaha”"></textarea>
-        <div class="input-actions">
-          <span class="hint">⏎ send · ⇧⏎ newline</span>
-          <button class="btn primary icon sm" id="sendBtn" title="Send"><i data-lucide="arrow-up"></i></button>
+      <div class="ae-inline-status" id="aeInlineStatus">
+        <div class="ae-inline-grid">
+          <section class="ae-inline-card collapsible-card" id="aeInlineReasoning" data-collapsible="reasoning">
+            <div class="ae-inline-head">
+              <button class="ae-inline-toggle" id="reasoningToggle" aria-expanded="true" aria-controls="reasoningBody">
+                <i data-lucide="chevron-down" class="ae-inline-chev"></i>
+                <span class="ae-inline-title">Reasoning</span>
+              </button>
+              <span class="ae-badge" id="aeInlineReasoningBadge">idle</span>
+            </div>
+            <div class="ae-inline-body" id="reasoningBody"><span id="aeInlineReasoningBody">No active reasoning.</span></div>
+          </section>
+          <section class="ae-inline-card collapsible-card" id="aeInlineChain" data-collapsible="chain">
+            <div class="ae-inline-head">
+              <button class="ae-inline-toggle" id="chainToggle" aria-expanded="true" aria-controls="chainBody">
+                <i data-lucide="chevron-down" class="ae-inline-chev"></i>
+                <span class="ae-inline-title">Chain of thought</span>
+              </button>
+              <span class="ae-badge" id="aeInlineChainBadge">0/0</span>
+            </div>
+            <div class="ae-inline-body" id="chainBody"><div id="aeInlineChainBody"></div></div>
+          </section>
+          <section class="ae-inline-card collapsible-card" id="aeInlinePlan" data-collapsible="plan">
+            <div class="ae-inline-head">
+              <button class="ae-inline-toggle" id="planToggle" aria-expanded="true" aria-controls="planBody">
+                <i data-lucide="chevron-down" class="ae-inline-chev"></i>
+                <span class="ae-inline-title">Plan / Queue</span>
+              </button>
+              <span class="ae-badge" id="aeInlinePlanBadge">plan</span>
+            </div>
+            <div class="ae-inline-body" id="planBody"><div id="aeInlinePlanBody"></div></div>
+          </section>
+          <section class="ae-inline-card collapsible-card" id="aeInlineConfirm" data-collapsible="confirmation">
+            <div class="ae-inline-head">
+              <button class="ae-inline-toggle" id="confirmationToggle" aria-expanded="true" aria-controls="confirmationBody">
+                <i data-lucide="chevron-down" class="ae-inline-chev"></i>
+                <span class="ae-inline-title">Confirmation</span>
+              </button>
+              <span class="ae-badge" id="aeInlineConfirmBadge">none</span>
+            </div>
+            <div class="ae-inline-body" id="confirmationBody">
+              <div id="aeInlineConfirmBody"></div>
+              <div class="ae-actions">
+                <button class="btn sm" id="aeInlineApprove">Approve</button>
+                <button class="btn sm" id="aeInlineReject">Reject</button>
+              </div>
+            </div>
+          </section>
+        </div>
+        <div class="ae-inline-sources" id="aeInlineSources"></div>
+      </div>
+
+      <div class="chat-log" id="chatLog"></div>
+
+      <div class="composer-input">
+        <div class="input-shell">
+          <textarea id="prompt" rows="1" placeholder="Describe a change… e.g. “Add a late-fee waiver to Murabaha”"></textarea>
+          <div class="input-actions">
+            <span class="hint">⏎ send · ⇧⏎ newline</span>
+            <button class="btn primary icon sm" id="sendBtn" title="Send"><i data-lucide="arrow-up"></i></button>
+          </div>
         </div>
       </div>
     </div>
@@ -565,6 +1073,48 @@ pre.code code{font:inherit;background:none;padding:0;border:0}
 </div>
 
 <div class="toasts" id="toasts"></div>
+
+<div class="settings-modal" id="settingsModal" aria-hidden="true">
+  <div class="settings-card" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="settings-head">
+      <h3 id="settingsTitle">Studio settings</h3>
+      <button class="ibtn" id="settingsClose" title="Close"><i data-lucide="x"></i></button>
+    </div>
+    <div class="settings-body">
+      <div class="settings-row">
+        <div>
+          <label for="settingAutoPreview">Auto-refresh preview</label>
+          <p>Refresh the dashboard after code or preview actions.</p>
+        </div>
+        <span class="switch"><input type="checkbox" id="settingAutoPreview" checked><i></i></span>
+      </div>
+      <div class="settings-row">
+        <div>
+          <label for="settingSyncDemo">Sync AI Elements state</label>
+          <p>Push file/chat/deploy actions into the AI Elements demo state.</p>
+        </div>
+        <span class="switch"><input type="checkbox" id="settingSyncDemo" checked><i></i></span>
+      </div>
+      <div class="settings-row">
+        <div>
+          <label for="settingCompact">Compact layout</label>
+          <p>Reduce paddings for smaller screens.</p>
+        </div>
+        <span class="switch"><input type="checkbox" id="settingCompact"><i></i></span>
+      </div>
+      <div class="settings-row">
+        <div>
+          <label>Keyboard</label>
+          <p><span class="kbd">Ctrl/Cmd+S</span> save editor · <span class="kbd">Ctrl/Cmd+B</span> explorer · <span class="kbd">Ctrl/Cmd+J</span> assistant</p>
+        </div>
+      </div>
+    </div>
+    <div class="settings-foot">
+      <button class="btn" id="settingsReset">Reset layout</button>
+      <button class="btn primary" id="settingsDone">Done</button>
+    </div>
+  </div>
+</div>
 
 <!-- =========================================================
      DASHBOARD SOURCE (inert template → injected via srcdoc)
@@ -807,7 +1357,8 @@ pre.code code{font:inherit;background:none;padding:0;border:0}
     }, 1200);
   });
 
-  $('connectBtn').addEventListener('click', function(){
+  var connectBtn = $('connectBtn');
+  if (connectBtn) connectBtn.addEventListener('click', function(){
     if (state.connected){
       state.connected = false;
       this.textContent = 'Connect Wallet';
@@ -819,7 +1370,8 @@ pre.code code{font:inherit;background:none;padding:0;border:0}
     toast('Wallet connected on Polygon');
   });
 
-  $('refreshBtn').addEventListener('click', function(){
+  var refreshStateBtn = $('refreshBtn');
+  if (refreshStateBtn) refreshStateBtn.addEventListener('click', function(){
     state.gas = 24 + Math.floor(Math.random() * 18);
     state.block += 1 + Math.floor(Math.random() * 20);
     state.ethPrice = 4100 + Math.floor(Math.random() * 120);
@@ -843,6 +1395,167 @@ const $  = (s, r) => (r || document).querySelector(s);
 const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const refreshIcons = () => { try { lucide.createIcons(); } catch(e){} };
+const SETTINGS_KEY = 'web3coders.studio.settings.v1';
+const LAYOUT_KEY = 'web3coders.studio.layout.v1';
+const DEFAULT_SETTINGS = { autoPreview: true, syncDemo: true, compact: false };
+let settings = { ...DEFAULT_SETTINGS };
+try {
+  const saved = JSON.parse(localStorage.getItem(SETTINGS_KEY) || 'null');
+  if (saved && typeof saved === 'object') settings = { ...DEFAULT_SETTINGS, ...saved };
+} catch (_) {}
+function saveSettings(){
+  try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch (_) {}
+}
+function applySettings(){
+  document.body.classList.toggle('compact-ui', !!settings.compact);
+  const auto = $('#settingAutoPreview'); if (auto) auto.checked = !!settings.autoPreview;
+  const sync = $('#settingSyncDemo'); if (sync) sync.checked = !!settings.syncDemo;
+  const compact = $('#settingCompact'); if (compact) compact.checked = !!settings.compact;
+}
+
+function initAeCardToggles(){
+  const cards = $$('.ae-card');
+  cards.forEach((card, idx) => {
+    if (card.dataset.aePanel) return;
+    const name = (card.querySelector('.ae-name')?.textContent || `card-${idx}`).trim().toLowerCase().replace(/[^a-z0-9]+/g,'-');
+    card.dataset.aePanel = name;
+    const head = card.querySelector('.ae-card-head');
+    if (!head || head.querySelector('.ae-card-toggle')) return;
+    const btn = document.createElement('button');
+    btn.className = 'ae-card-toggle';
+    btn.type = 'button';
+    btn.title = 'Collapse panel';
+    btn.setAttribute('aria-expanded', 'true');
+    btn.innerHTML = '<i data-lucide="chevron-down"></i>';
+    btn.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      const collapsed = card.classList.toggle('collapsed');
+      btn.setAttribute('aria-expanded', String(!collapsed));
+      btn.title = collapsed ? 'Expand panel' : 'Collapse panel';
+      card.dataset.collapsed = collapsed ? '1' : '0';
+      saveAeCardState();
+    });
+    // put toggle at right end
+    let tools = head.querySelector('.ae-card-tools');
+    if (!tools) {
+      tools = document.createElement('div');
+      tools.className = 'ae-card-tools';
+      // move badge(s) into tools
+      const badges = Array.from(head.children).filter(el => el.classList && el.classList.contains('ae-badge'));
+      badges.forEach(b => tools.appendChild(b));
+      head.appendChild(tools);
+    }
+    tools.appendChild(btn);
+  });
+  restoreAeCardState();
+  refreshIcons();
+}
+
+function saveAeCardState(){
+  try {
+    const state = {};
+    $$('.ae-card[data-ae-panel]').forEach(c => { state[c.dataset.aePanel] = c.classList.contains('collapsed'); });
+    localStorage.setItem('web3coders.studio.aeCards.v1', JSON.stringify(state));
+  } catch (_) {}
+}
+function restoreAeCardState(){
+  try {
+    const state = JSON.parse(localStorage.getItem('web3coders.studio.aeCards.v1') || '{}');
+    $$('.ae-card[data-ae-panel]').forEach(card => {
+      const collapsed = !!state[card.dataset.aePanel];
+      card.classList.toggle('collapsed', collapsed);
+      const btn = card.querySelector('.ae-card-toggle');
+      if (btn) { btn.setAttribute('aria-expanded', String(!collapsed)); btn.title = collapsed ? 'Expand panel' : 'Collapse panel'; }
+    });
+  } catch (_) {}
+}
+function setAllAeCards(collapsed){
+  $$('.ae-card[data-ae-panel]').forEach(card => {
+    card.classList.toggle('collapsed', collapsed);
+    const btn = card.querySelector('.ae-card-toggle');
+    if (btn) { btn.setAttribute('aria-expanded', String(!collapsed)); btn.title = collapsed ? 'Expand panel' : 'Collapse panel'; }
+  });
+  saveAeCardState();
+}
+function uid(){ return Math.random().toString(36).slice(2, 10); }
+
+
+/* ------------------------------------------------------------
+   LAYOUT / PANELS
+   ------------------------------------------------------------ */
+const panelState = { explorer:true, editor:true, preview:true, assistant:true, reasoning:true, chain:true, plan:true, confirmation:true };
+try {
+  const saved = JSON.parse(localStorage.getItem(LAYOUT_KEY) || 'null');
+  if (saved && typeof saved === 'object') Object.assign(panelState, saved);
+} catch (_) {}
+function saveLayout(){
+  try { localStorage.setItem(LAYOUT_KEY, JSON.stringify(panelState)); } catch (_) {}
+}
+function setPanelCollapsed(name, collapsed){
+  panelState[name] = !collapsed;
+  if (name === 'explorer') {
+    const p = $('#explorerPanel');
+    p.classList.toggle('collapsed', collapsed);
+    const btn = $('#explorerToggle');
+    btn.setAttribute('aria-expanded', String(!collapsed));
+    btn.title = collapsed ? 'Expand explorer' : 'Collapse explorer';
+    btn.querySelector('i').setAttribute('data-lucide', collapsed ? 'panel-left-open' : 'panel-left-close');
+  }
+  if (name === 'editor' || name === 'preview') {
+    const pane = name === 'editor' ? $('#editorPane') : $('#previewPane');
+    const btn = name === 'editor' ? $('#editorToggle') : $('#previewToggle');
+    pane.classList.toggle('collapsed', collapsed);
+    btn.setAttribute('aria-expanded', String(!collapsed));
+    btn.title = collapsed ? `Expand ${name}` : `Collapse ${name}`;
+    btn.querySelector('i').setAttribute('data-lucide', collapsed ? 'panel-bottom-open' : 'panel-bottom-close');
+    const center = document.querySelector('.center');
+    center.classList.toggle('editor-collapsed', !panelState.editor);
+    center.classList.toggle('preview-collapsed', !panelState.preview);
+    if (!panelState.editor && !panelState.preview) {
+      // keep at least one visible
+      panelState.preview = true;
+      $('#previewPane').classList.remove('collapsed');
+      $('#previewToggle').setAttribute('aria-expanded', 'true');
+      center.classList.remove('preview-collapsed');
+    }
+  }
+  if (name === 'assistant') {
+    const c = $('#composer');
+    c.classList.toggle('collapsed', collapsed);
+    $('#assistantToggle').setAttribute('aria-expanded', String(!collapsed));
+    $('#collapseChat').setAttribute('aria-expanded', String(!collapsed));
+    $('#collapseChat').title = collapsed ? 'Expand assistant' : 'Collapse assistant';
+    $('#assistantToggle').title = collapsed ? 'Expand assistant' : 'Collapse assistant';
+    $('#collapseChat').innerHTML = `<i data-lucide="${collapsed ? 'chevron-up' : 'chevron-down'}"></i>`;
+  }
+  if (['reasoning','chain','plan','confirmation'].includes(name)) {
+    const card = document.querySelector(`[data-collapsible="${name}"]`);
+    if (card) {
+      card.classList.toggle('collapsed', collapsed);
+      const btn = card.querySelector('.ae-inline-toggle');
+      if (btn) btn.setAttribute('aria-expanded', String(!collapsed));
+    }
+  }
+  saveLayout();
+  refreshIcons();
+}
+function togglePanel(name){
+  const collapsed = !!panelState[name];
+  setPanelCollapsed(name, collapsed);
+}
+function applyLayout(){
+  ['explorer','editor','preview','assistant','reasoning','chain','plan','confirmation'].forEach(name => {
+    const expanded = panelState[name] !== false;
+    setPanelCollapsed(name, !expanded);
+  });
+  // ensure editor width sane
+  const pane = $('#editorPane');
+  if (pane.style.width) {
+    const w = parseInt(pane.style.width, 10);
+    if (!Number.isFinite(w) || w < 260) pane.style.width = '';
+  }
+}
 
 /* ------------------------------------------------------------
    PROJECT FILES
@@ -1162,9 +1875,34 @@ function openFile(path){
   codeEdit.hidden = true;
   codeScroll.style.display = '';
   $('#toggleEditBtn').classList.remove('active');
+  $('#toggleEditBtn').title = 'Edit code';
   renderTabs();
   renderCode();
   renderTree($('#fileSearch').value.trim());
+  syncAeFileContext();
+}
+
+function syncAeFileContext(){
+  if (!settings.syncDemo) return;
+  const file = FILES[activeFile];
+  if (!file) return;
+  const code = String(file.content || '');
+  fetch('/api/ui/demo/action', {
+    method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({action:'file.select', path: activeFile})
+  }).catch(()=>{});
+  fetch('/api/ui/demo/action', {
+    method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({action:'code.set', file: activeFile, language: file.lang || 'text', code})
+  }).catch(()=>{});
+  fetch('/api/ui/demo/action', {
+    method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({action:'snippet.set', code: (code.split('\n').find(l=>l.trim()) || activeFile).trim().slice(0,90), prefix: activeFile.endsWith('.sol') ? 'sol' : '$'})
+  }).catch(()=>{});
+  fetch('/api/ui/demo/action', {
+    method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({action:'web.url', url: location.origin + '/?file=' + encodeURIComponent(activeFile)})
+  }).catch(()=>{});
 }
 
 function renderTabs(){
@@ -1227,6 +1965,8 @@ function renderCode(){
       ? `<b>${part}</b>`
       : `${part}<span class="sep">/</span>`
   ).join('');
+  const meta = $('#editorActiveFile');
+  if (meta) meta.textContent = activeFile;
 
   codeScroll.scrollTop = 0;
   codeScroll.scrollLeft = 0;
@@ -1239,15 +1979,19 @@ $('#toggleEditBtn').onclick = function(){
     codeEdit.hidden = false;
     codeScroll.style.display = 'none';
     this.classList.add('active');
+    this.title = 'Save code';
     codeEdit.focus();
   } else {
     FILES[activeFile].content = codeEdit.value;
     codeEdit.hidden = true;
     codeScroll.style.display = '';
     this.classList.remove('active');
+    this.title = 'Edit code';
     renderCode();
     toast('Saved ' + activeFile);
     logLine('saved ' + activeFile, 'ok');
+    syncAeFileContext();
+    if (settings.autoPreview && activeFile === 'app/dashboard.html') refreshPreview(true);
   }
 };
 
@@ -1261,25 +2005,84 @@ codeEdit.addEventListener('keydown', e => {
 });
 
 document.addEventListener('keydown', e => {
-  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 's'){
+  const mod = e.metaKey || e.ctrlKey;
+  if (mod && e.key.toLowerCase() === 's'){
     e.preventDefault();
     if (editing) $('#toggleEditBtn').click();
-    else toast('Nothing to save');
+    else { toast('Saved ' + activeFile); logLine('saved ' + activeFile, 'ok'); }
+  }
+  if (mod && e.key.toLowerCase() === 'b'){
+    e.preventDefault();
+    togglePanel('explorer');
+  }
+  if (mod && e.key.toLowerCase() === 'j'){
+    e.preventDefault();
+    togglePanel('assistant');
+  }
+  if (mod && (e.key === '/' || e.key.toLowerCase() === 'k')) {
+    e.preventDefault();
+    setPanelCollapsed('explorer', false);
+    $('#fileSearch').focus();
+    $('#fileSearch').select();
+  }
+  if (e.key === 'Escape') {
+    closeSettings();
   }
 });
 
-$('#copyCodeBtn').onclick = () => {
-  navigator.clipboard.writeText(FILES[activeFile].content)
-    .then(() => toast('Copied ' + activeFile))
-    .catch(() => toast('Copy failed', 'warn'));
+$('#copyCodeBtn').onclick = async () => {
+  const btn = $('#copyCodeBtn');
+  btn.disabled = true;
+  try {
+    await navigator.clipboard.writeText(FILES[activeFile].content);
+    toast('Copied ' + activeFile);
+    if (settings.syncDemo) {
+      await aeAction('snippet.copy', {}).catch(()=>{});
+      await aeAction('tool.set', {state:'output-available', type:'tool-copy', input:{file: activeFile}, output:{copied:true}}).catch(()=>{});
+    }
+  } catch (_) {
+    toast('Copy failed', 'warn');
+  } finally {
+    btn.disabled = false;
+  }
 };
 
-$('#formatBtn').onclick = () => {
-  toast('Formatted with forge fmt');
-  logLine('forge fmt ' + activeFile, 'ok');
+$('#formatBtn').onclick = async () => {
+  const btn = $('#formatBtn');
+  btn.disabled = true;
+  try {
+    const file = FILES[activeFile];
+    if (!file) return;
+    if (file.lang === 'solidity' || file.lang === 'javascript' || file.lang === 'markdown' || file.lang === 'xml') {
+      file.content = file.content
+        .replace(/[ \t]+$/gm, '')
+        .replace(/\n{3,}/g, '\n\n')
+        .trimEnd() + '\n';
+      if (editing) codeEdit.value = file.content;
+      renderCode();
+      toast('Formatted ' + activeFile);
+      logLine('formatted ' + activeFile, 'ok');
+      if (settings.syncDemo) {
+        await aeAction('tool.set', {state:'output-available', type:'tool-format', input:{file: activeFile}, output:{ok:true}}).catch(()=>{});
+        await aeAction('terminal.append', {text:`$ format ${activeFile}\nFormatted ${activeFile}\n`}).catch(()=>{});
+      }
+      syncAeFileContext();
+    } else {
+      toast('No formatter for this file type', 'warn');
+    }
+  } finally {
+    btn.disabled = false;
+  }
 };
 
 $('#fileSearch').addEventListener('input', e => renderTree(e.target.value.trim()));
+$('#fileSearch').addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    e.target.value = '';
+    renderTree('');
+    e.target.blur();
+  }
+});
 
 /* ------------------------------------------------------------
    PREVIEW
@@ -1317,6 +2120,7 @@ $$('.ptab').forEach(btn => {
     $('#view-' + btn.dataset.ptab).classList.add('active');
     if (btn.dataset.ptab === 'code') renderPreviewCode();
     if (btn.dataset.ptab === 'console') renderConsole();
+    if (btn.dataset.ptab === 'components') initAeDemo(false);
   };
 });
 
@@ -1331,6 +2135,13 @@ $$('[data-device]').forEach(btn => {
 });
 
 $('#refreshPreview').onclick = () => refreshPreview(false);
+let _cardsCollapsed = false;
+$('#collapseCardsBtn').onclick = () => {
+  _cardsCollapsed = !_cardsCollapsed;
+  setAllAeCards(_cardsCollapsed);
+  $('#collapseCardsBtn').title = _cardsCollapsed ? 'Expand AI Element cards' : 'Collapse AI Element cards';
+  toast(_cardsCollapsed ? 'AI Element cards collapsed' : 'AI Element cards expanded');
+};
 
 $('#openPreview').onclick = () => {
   const win = window.open('', '_blank');
@@ -1344,9 +2155,372 @@ $('#openPreview').onclick = () => {
 };
 
 $('#topPreviewBtn').onclick = () => {
+  setPanelCollapsed('preview', false);
   $('[data-ptab="preview"]').click();
   refreshPreview(false);
+  initAeDemo(true).catch(()=>{});
 };
+
+/* ------------------------------------------------------------
+   AI ELEMENTS — interactive demo (backed by /api/ui/demo/*)
+   ------------------------------------------------------------ */
+const ae = {
+  state: null,
+  catalog: null,
+  loaded: false,
+  messages: [
+    { role: 'user',      text: 'Port the remaining AI Elements and make them interactive in the app.' },
+    { role: 'assistant', text: 'I will expose real state objects through API actions and render them as live UI controls.' },
+    { role: 'assistant', text: 'Done: the components now mutate server-side state (reasoning, queue, terminal, confirmation, context, etc.).' },
+  ],
+  citations: [
+    { host: 'a.com', title: 'AI Elements state model', snippet: 'State objects keep rendering deterministic and testable.' },
+    { host: 'b.com', title: 'Flet renderer mapping', snippet: 'Python state can be rendered in web or Flet surfaces.' },
+    { host: 'docs.local', title: 'FastAPI integration', snippet: 'The catalog and demo endpoints expose component behavior to the UI.' },
+  ],
+};
+
+function esc(s){ return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
+
+async function aeFetchState(){
+  const r = await fetch('/api/ui/demo/state', { cache: 'no-store' });
+  if (!r.ok) throw new Error('demo state ' + r.status);
+  ae.state = await r.json();
+  return ae.state;
+}
+
+async function aeAction(action, payload){
+  const r = await fetch('/api/ui/demo/action', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ action, ...(payload || {}) })
+  });
+  const data = await r.json();
+  if (!r.ok || data.ok === false) throw new Error(data.error || ('action ' + r.status));
+  ae.state = data.state;
+  renderAe();
+  logLine(`ai-elements action ${action}`, 'ok');
+  return data;
+}
+window.aeAction = aeAction;
+
+function aeSetBadge(id, text, cls){
+  const el = $(id);
+  if (!el) return;
+  el.textContent = text;
+  el.className = 'ae-badge' + (cls ? ' ' + cls : '');
+}
+
+function renderAe(){
+  const s = ae.state;
+  if (!s) return;
+
+  // Reasoning
+  aeSetBadge('#aeReasoningBadge', s.reasoning.is_streaming ? 'streaming' : 'done', s.reasoning.is_streaming ? 'warn' : 'ok');
+  $('#aeReasoningBody').innerHTML =
+    `<div class="ae-reasoning"><div class="head"><span class="dot ${s.reasoning.is_streaming ? 'amber' : 'green'}"></span>${s.reasoning.is_open ? 'Thinking…' : 'Collapsed'}</div>` +
+    `<div class="body">${esc(s.reasoning.is_open ? s.reasoning.content : '(collapsed)')}</div></div>`;
+
+  // Plan / Queue
+  aeSetBadge('#aeQueueBadge', `${s.queue.count} queued`, s.queue.count ? 'warn' : 'ok');
+  $('#aePlanBox').innerHTML = `<div style="display:flex;justify-content:space-between;gap:8px"><b>Plan</b><span class="muted">${s.plan.is_streaming ? 'generating…' : 'ready'} · ${s.plan.is_open ? 'open' : 'closed'}</span></div>` +
+    `<div class="muted" style="margin-top:4px">${s.plan.is_open ? '1. Port elements  2. Wire UI  3. Verify endpoints' : 'Plan collapsed.'}</div>`;
+  $('#aeQueueList').innerHTML = (s.queue.messages.length ? s.queue.messages : [{text:'(empty queue)'}]).map((m,i)=>
+    `<div class="ae-item"><span class="k">#${i+1}</span><span>${esc(m.text)}</span></div>`).join('');
+  $('#aeTodoList').innerHTML = s.queue.todos.map((t,i)=>
+    `<div class="ae-item"><span class="ae-status ${esc(t.status)}">${esc(t.status)}</span><span>${esc(t.title)}</span><button class="ibtn" data-ae-todo="${i}" title="Cycle status"><i data-lucide="check-circle-2"></i></button></div>`
+  ).join('');
+
+  // Message branch
+  const msg = ae.messages[s.message.index] || ae.messages[0];
+  aeSetBadge('#aeMsgBadge', s.message.page, '');
+  $('#aeMsgPage').textContent = s.message.page;
+  $('#aeMsgBody').innerHTML = `<div class="role">${esc(msg.role)}</div><div>${esc(msg.text)}</div>`;
+
+  // Citation carousel
+  const cit = ae.citations[s.carousel.index] || ae.citations[0];
+  aeSetBadge('#aeCitBadge', s.carousel.label, '');
+  $('#aeCitPage').textContent = s.carousel.label;
+  $('#aeCitationBody').innerHTML = `<div style="display:flex;justify-content:space-between;gap:8px;margin-bottom:6px"><b>${esc(cit.title)}</b><span class="tag sm">${esc(cit.host)}</span></div><div class="muted">${esc(cit.snippet)}</div>`;
+
+  // Terminal
+  aeSetBadge('#aeTermBadge', s.terminal.is_streaming ? 'streaming' : s.terminal.status, s.terminal.is_streaming ? 'warn' : 'ok');
+  $('#aeTerminal').textContent = s.terminal.output || '(empty)';
+  $('#aeSnippet').textContent = (s.snippet.prefix ? s.snippet.prefix + ' ' : '') + s.snippet.code;
+
+  // Confirmation
+  const cstate = s.confirmation.state;
+  aeSetBadge('#aeConfirmBadge', cstate.replace('approval-',''), cstate === 'approved' ? 'ok' : cstate === 'rejected' ? 'warn' : '');
+  const confirmMap = {
+    'approval-requested': ['Approval requested', 'The agent wants to deploy the contract. Approve or reject.'],
+    'approved': ['Approved', 'Action approved. Execution may proceed.'],
+    'rejected': ['Rejected', 'Action rejected. The agent should ask for new instructions.'],
+  };
+  const cm = confirmMap[cstate] || confirmMap['approval-requested'];
+  $('#aeConfirmBody').innerHTML = `<div class="ae-confirm"><div class="state">${esc(cm[0])}</div><div class="muted">${esc(cm[1])}</div></div>`;
+
+  // Context
+  const pct = Math.max(0, Math.min(100, Number(s.context.percent || 0)));
+  aeSetBadge('#aeCtxBadge', `${s.context.total} tok`, pct > 80 ? 'warn' : '');
+  $('#aeCtxTokens').textContent = String(s.context.total);
+  $('#aeCtxBar').style.width = pct + '%';
+  $('#aeCtxPct').textContent = pct.toFixed(1) + '% used';
+  $('#aeCtxCost').textContent = '$' + Number(s.context.cost || 0).toFixed(4);
+
+  // Mic
+  const sel = $('#aeMicSelect');
+  const current = s.mic.value || '';
+  sel.innerHTML = `<option value="">Select microphone…</option>` + s.mic.devices.map(d =>
+    `<option value="${esc(d.device_id)}" ${d.device_id===current?'selected':''}>${esc(d.label)}</option>`
+  ).join('');
+  $('#aeMicValue').innerHTML = s.mic.value ? `Selected: <code>${esc(s.mic.display)}</code>` : '<span class="muted">No microphone selected (stateful).</span>';
+
+  // Env
+  aeSetBadge('#aeEnvBadge', s.env.show_values ? 'visible' : 'masked', s.env.show_values ? 'warn' : '');
+  $('#aeEnvList').innerHTML = Object.entries(s.env.values || {}).map(([k,v]) =>
+    `<div class="ae-item"><span class="k">${esc(k)}</span><span class="v"><code>${esc(v)}</code></span></div>`
+  ).join('');
+
+  // Attachments (server-backed AttachmentData)
+  const iconFor = (cat) => ({image:'image',video:'video',audio:'music',document:'file-text',source:'book-open',unknown:'paperclip'}[cat] || 'paperclip');
+  $('#aeAttachList').innerHTML = (s.attachments || []).map(a =>
+    `<div class="ae-item"><i data-lucide="${iconFor(a.category)}" style="width:14px;height:14px;color:var(--muted)"></i><span>${esc(a.name)}</span><span class="v">${esc(a.label || a.category)}</span></div>`
+  ).join('');
+
+  // Tool / schema / snippet
+  const tool = s.tool || {};
+  aeSetBadge('#aeToolBadge', tool.state || 'tool', tool.state === 'output-available' ? 'ok' : tool.state === 'output-error' ? 'warn' : '');
+  $('#aeToolBody').innerHTML = `<div class="row"><b>${esc(tool.name || 'tool')}</b><span class="ae-status ${esc(tool.state||'')}">${esc(tool.state||'')}</span></div><div class="muted" style="margin-top:4px">${esc(tool.type||'')}</div><pre>${esc(JSON.stringify({input:tool.input, output:tool.output}, null, 2))}</pre>`;
+  const schema = s.schema || {parameters:[], response_fields:[]};
+  $('#aeSchemaBody').innerHTML = `<div><span class="method">${esc(schema.method||'')}</span><code>${esc(schema.path||'')}</code></div><div class="muted" style="margin-top:6px">${esc(schema.description||'')}</div><div class="muted" style="margin-top:6px">params: ${(schema.parameters||[]).length} · response: ${(schema.response_fields||[]).length}</div>`;
+  $('#aeSnippet2').textContent = (s.snippet?.prefix ? s.snippet.prefix + ' ' : '') + (s.snippet?.code || '');
+
+  // Web preview / stack trace / sandbox / tests
+  const web = s.web_preview || {logs:[]};
+  aeSetBadge('#aeWebBadge', web.console_open ? 'console' : 'preview', '');
+  $('#aeWebUrl').textContent = web.url || '';
+  const logs = (web.logs||[]).map(l => `<div><span class="muted">[${esc(l.ts)}]</span> <span class="${esc(l.level)}">${esc(l.level)}</span> ${esc(l.message)}</div>`);
+  const tr = s.test_results || {};
+  const sbx = s.sandbox || {};
+  logs.push(`<div><span class="muted">[tests]</span> <span class="${tr.failed ? 'warn':'ok'}">${esc(tr.status||'')}</span> ${esc(String(tr.passed??0))}/${esc(String(tr.total??0))} passed · ${esc(tr.last_run||'')}</div>`);
+  logs.push(`<div><span class="muted">[sandbox]</span> <span class="${sbx.status==='ready'?'ok':'warn'}">${esc(sbx.status||'')}</span> ${esc(sbx.runtime||'')} :${esc(String(sbx.port||''))}</div>`);
+  $('#aeWebLog').innerHTML = logs.join('') || '<div class="muted">(no logs)</div>';
+  const st = s.stack_trace || {frames:[]};
+  const frames = (st.frames && st.frames.length) ? st.frames : ['No stack frames'];
+  $('#aeStackBody').innerHTML = `<div style="color:${(st.frames && st.frames.length) ? '#ffb4ae' : '#8ee6a0'};margin-bottom:6px">${esc(st.error||'No runtime errors')}</div><pre>${esc(frames.join('\n'))}</pre>`;
+  aeSetBadge('#aeSandboxBadge', sbx.status || 'ready', sbx.status === 'ready' ? 'ok' : 'warn');
+  $('#aeSandboxBody').innerHTML = `<div class="row"><b>Sandbox</b><span class="ae-status ${esc(sbx.status||'')}">${esc(sbx.status||'')}</span></div><div class="muted" style="margin-top:6px">runtime: ${esc(sbx.runtime||'')} · port: ${esc(String(sbx.port||''))}</div>`;
+  $('#aeTestsBody').innerHTML = `<div class="row" style="margin-top:8px"><b>Test results</b><span class="ae-status ${tr.failed ? 'pending':'completed'}">${esc(tr.status||'')}</span></div><div class="muted" style="margin-top:6px">${esc(String(tr.passed??0))}/${esc(String(tr.total??0))} passed · ${esc(tr.last_run||'')}</div><div class="muted" style="margin-top:4px">${esc(tr.output||'')}</div>`;
+
+  // Package / model / open-in-chat
+  const pkg = s.package || {};
+  aeSetBadge('#aePkgBadge', pkg.change_type || 'pkg', '');
+  $('#aePkgBody').innerHTML = `<div class="row"><b>${esc(pkg.name||'')}</b><span class="ae-status ${esc(pkg.change_type||'')}">${esc(pkg.change_type||'')}</span></div><div class="muted" style="margin-top:6px">${esc(pkg.current_version||'')} → <b style="color:#ececec">${esc(pkg.new_version||'')}</b></div><div class="muted" style="margin-top:4px">${esc(pkg.description||'')}</div>`;
+  const model = s.model || {};
+  $('#aeModelBody').innerHTML = `<div class="row"><div style="display:flex;align-items:center;gap:8px"><img src="${esc(model.logo||'')}" alt="" width="18" height="18" style="border-radius:4px;background:#111"/><div><div><b>${esc(model.model||'')}</b></div><div class="muted">${esc(model.provider||'')}</div></div></div><span class="tag sm">model_selector</span></div>`;
+  const links = (s.open_in_chat?.providers || []);
+  $('#aeOpenInChat').innerHTML = links.slice(0,5).map(([id,label,url]) => `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(label||id)}</a>`).join('');
+
+  // Chain / commit / file tree
+  const chain = s.chain || [];
+  aeSetBadge('#aeChainBadge', `${chain.filter(x=>x.status==='complete').length}/${chain.length}`, '');
+  $('#aeChainBody').innerHTML = chain.map(step => `<div class="ae-chain-step"><span class="dot ${step.status==='complete'?'green':step.status==='active'?'amber':''}" style="${step.status==='pending'?'background:#444;box-shadow:none':''}"></span><div><div><b>${esc(step.label)}</b> <span class="ae-status ${esc(step.status)}">${esc(step.status)}</span></div><div class="muted">${esc(step.description||'')}</div></div></div>`).join('');
+  const commit = s.commit || {files:[]};
+  $('#aeCommitBody').innerHTML = `<div class="row"><code>${esc((commit.hash||'').slice(0,7))}</code><span class="muted">${esc(commit.author||'')}</span></div><div style="margin-top:6px">${esc(commit.message||'')}</div><div class="muted" style="margin-top:6px">${(commit.files||[]).map(f=>`${esc(f.status)} ${esc(f.path)}`).join(' · ')}</div>`;
+  const tree = s.file_tree || {expanded:[], selected:''};
+  const files = [
+    'contracts/Murabaha.sol','contracts/Mudarabah.sol','contracts/Escrow.sol',
+    'scripts/deploy.js','scripts/test.js','app/dashboard.html','README.md'
+  ];
+  $('#aeTreeBody').innerHTML = files.map(p => {
+    const name = p.split('/').pop();
+    const active = tree.selected === p;
+    return `<div class="tree-row" style="padding:4px 0;cursor:pointer;${active?'color:#fff;font-weight:600':''}" data-ae-open-file="${esc(p)}">${active?'▸ ':'  '}📄 ${esc(name)} <span class="muted" style="margin-left:auto">${esc(p.split('/')[0])}</span></div>`;
+  }).join('') + `<div class="muted" style="margin-top:8px">selected: <code>${esc(tree.selected||'')}</code></div>`;
+
+  // Image / JSX / audio / persona / shimmer
+  const img = s.image || {};
+  $('#aeImageBody').innerHTML = `<img src="${esc(img.src||'')}" alt="${esc(img.alt||'generated')}"/><div class="muted" style="margin-top:6px">${esc(img.alt||'')} · GeneratedImage</div>`;
+  const persona = s.persona || {variant:'halo', state:'idle', inputs:{}};
+  aeSetBadge('#aeMediaBadge', persona.state || 'media', persona.state === 'speaking' ? 'ok' : persona.state === 'thinking' ? 'warn' : '');
+  $('#aePersonaBody').innerHTML = `<div class="orb ${esc(persona.state||'idle')}"></div><div><b>${esc(persona.variant||'')}</b></div><div class="muted">state: ${esc(persona.state||'')}</div><div class="muted">${esc(Object.entries(persona.inputs||{}).filter(([,v])=>v).map(([k])=>k).join(', ')||'idle')}</div>`;
+  const jsx = s.jsx_preview || {};
+  $('#aeJsxBody').innerHTML = `<div class="row"><b>JSXPreview</b><span class="ae-status ${jsx.is_streaming?'in_progress':'completed'}">${jsx.is_streaming?'streaming':'complete'}</span></div><pre>${esc(jsx.processed||'')}</pre>`;
+  const audio = s.audio || {};
+  $('#aeAudioBody').innerHTML = `<div class="muted" style="margin-bottom:6px">audio_player + media_src</div><audio controls src="${esc(audio.src||'')}"></audio>`;
+  const shim = s.shimmer || {};
+  $('#aeShimmerBody').innerHTML = `<span class="ae-shimmer-text">${esc(shim.text || 'Generating response…')}</span><div class="muted" style="margin-top:6px">spread: ${esc(String(shim.spread ?? ''))}</div>`;
+
+  // Agent / code block / sources
+  const agent = s.agent || {};
+  $('#aeAgentBody').innerHTML = `<div class="row"><b>Agent</b><span class="tag sm">${esc(agent.tool||'')}</span></div><div class="muted" style="margin-top:6px">schema keys: ${esc((agent.schema_keys||[]).join(', ')||'(none)')}</div><pre>${esc(JSON.stringify(agent, null, 2))}</pre>`;
+  const cb = s.code_block || {};
+  $('#aeCodeBlockBody').innerHTML = `<div class="row"><b>CodeBlock</b><span class="tag sm">${esc(cb.language||'text')}</span></div><div class="muted" style="margin:6px 0">${esc(cb.file||activeFile||'')}</div><pre><code>${esc(cb.code||'')}</code></pre>`;
+  const sources = s.sources || [];
+  $('#aeSourcesBody').innerHTML = `<div class="row"><b>Sources</b><span class="muted">${sources.length}</span></div>` + sources.map(src => `<div class="ae-item" style="margin-top:6px"><span>${esc(src.title)}</span><a href="${esc(src.url)}" target="_blank" rel="noopener noreferrer" style="margin-left:auto;color:#9db7ff;font-size:11px">${esc(src.host)}</a></div>`).join('');
+
+  // Integrated composer strip (model_selector, mic_selector, attachments, context, persona)
+  const modelInfo = s.model || {};
+  const modelLogo = $('#aeModelLogo');
+  if (modelLogo) modelLogo.src = modelInfo.logo || 'https://models.dev/logos/openai.svg';
+  const modelName = $('#aeModelName'); if (modelName) modelName.textContent = modelInfo.model || 'model';
+  const modelProvider = $('#aeModelProvider'); if (modelProvider) modelProvider.textContent = modelInfo.provider || '';
+  const micLabel = $('#aeMicLabel');
+  if (micLabel) micLabel.textContent = s.mic?.value ? (s.mic.display || 'Mic selected') : 'Select mic';
+  const attachCount = $('#aeAttachCount'); if (attachCount) attachCount.textContent = String((s.attachments || []).length);
+  const drawer = $('#aeAttachDrawer');
+  if (drawer) drawer.innerHTML = (s.attachments || []).map(a => `<span class="ae-attach-chip"><i data-lucide="${iconFor(a.category)}" style="width:12px;height:12px"></i>${esc(a.name)} <span class="muted">${esc(a.label||'')}</span></span>`).join('') || '<span class="muted">No attachments</span>';
+  const miniCtx = $('#aeMiniCtx'); if (miniCtx) miniCtx.textContent = `${pct.toFixed(0)}%`;
+  const miniBar = $('#aeMiniCtxBar'); if (miniBar) miniBar.style.width = pct + '%';
+  const orb = $('#aePersonaOrb');
+  if (orb) orb.className = `ae-inline-orb ${esc((s.persona?.state)||'idle')}`;
+  const personaLabel = $('#aePersonaLabel');
+  if (personaLabel) personaLabel.textContent = `${esc((s.persona?.variant)||'halo')} · ${esc((s.persona?.state)||'idle')}`;
+  const sb = $('#aeSandboxPill'); if (sb) sb.textContent = `sandbox: ${(s.sandbox?.status)||'ready'}`;
+  const tp = $('#aeTestsPill'); if (tp) tp.textContent = `tests: ${(s.test_results?.passed ?? 0)}/${(s.test_results?.total ?? 0)}`;
+
+  // Inline live status cards
+  aeSetBadge('#aeInlineReasoningBadge', s.reasoning.is_streaming ? 'streaming' : 'ready', s.reasoning.is_streaming ? 'warn' : 'ok');
+  $('#aeInlineReasoningBody').innerHTML = esc(s.reasoning.is_open ? s.reasoning.content : '(collapsed)');
+  const chainDone = (s.chain||[]).filter(x=>x.status==='complete').length;
+  aeSetBadge('#aeInlineChainBadge', `${chainDone}/${(s.chain||[]).length}`, chainDone === (s.chain||[]).length ? 'ok' : 'warn');
+  $('#aeInlineChainBody').innerHTML = (s.chain||[]).map(step => `<div><span class="ae-status ${esc(step.status)}">${esc(step.status)}</span> ${esc(step.label)}</div>`).join('');
+  aeSetBadge('#aeInlinePlanBadge', s.plan.is_streaming ? 'generating' : `${s.queue.count} queued`, s.queue.count ? 'warn' : 'ok');
+  $('#aeInlinePlanBody').innerHTML = `<div>${esc(s.plan.is_open ? '1) Port elements  2) Wire UI  3) Verify' : 'Plan collapsed')}</div><div class="muted" style="margin-top:4px">queue: ${esc(String(s.queue.count))} · todos: ${esc(String((s.queue.todos||[]).length))}</div>`;
+  const cst = s.confirmation?.state || 'approval-requested';
+  aeSetBadge('#aeInlineConfirmBadge', cst.replace('approval-',''), cst==='approved'?'ok':cst==='rejected'?'warn':'');
+  $('#aeInlineConfirmBody').innerHTML = `<div><b>${esc(cst)}</b></div><div class="muted">Deploy / apply action requires explicit confirmation.</div>`;
+  $('#aeInlineSources').innerHTML = (s.sources||[]).map(src => `<a class="ae-source-chip" href="${esc(src.url)}" target="_blank" rel="noopener noreferrer"><i data-lucide="link" style="width:11px;height:11px"></i>${esc(src.host)} · ${esc(src.title)}</a>`).join('');
+
+  refreshIcons();
+}
+
+async function loadAeCatalog(){
+  try {
+    const r = await fetch('/api/ui/components', { cache: 'no-store' });
+    if (!r.ok) throw new Error('catalog ' + r.status);
+    ae.catalog = await r.json();
+    const items = ae.catalog.components || [];
+    $('#aeCount').textContent = `${items.length} components`;
+    $('#aeCatalog').innerHTML = items.map(c =>
+      `<div class="ae-cat"><div class="n">${esc(c.name)}</div><div class="r" title="${esc(c.state || '')}">${esc(c.renderer || '')}</div></div>`
+    ).join('');
+  } catch (e) {
+    $('#aeCatalog').innerHTML = `<div class="muted">Catalog unavailable: ${esc(e.message)}</div>`;
+  }
+}
+
+async function initAeDemo(force){
+  if (ae.loaded && !force) { renderAe(); return; }
+  try {
+    await Promise.all([aeFetchState(), loadAeCatalog()]);
+    ae.loaded = true;
+    renderAe();
+    initAeCardToggles();
+    logLine('ai elements demo synced', 'ok');
+  } catch (e) {
+    logLine('ai elements demo unavailable: ' + (e && e.message ? e.message : e), 'warn');
+    const body = $('#aeReasoningBody');
+    if (body) body.innerHTML = `<div class="muted">Demo unavailable: ${esc(e.message)}</div>`;
+  }
+}
+
+document.addEventListener('click', async (e) => {
+  const openFileBtn = e.target.closest('[data-ae-open-file]');
+  if (openFileBtn) {
+    const p = openFileBtn.dataset.aeOpenFile;
+    if (p) openFile(p);
+    return;
+  }
+  const todoBtn = e.target.closest('[data-ae-todo]');
+  if (todoBtn){
+    try { await aeAction('queue.todo.next', { index: Number(todoBtn.dataset.aeTodo) }); }
+    catch (err) { toast(err.message, 'warn'); }
+    return;
+  }
+  const btn = e.target.closest('[data-ae-action]');
+  if (!btn) return;
+  const action = btn.dataset.aeAction;
+  const payload = {};
+  if (action === 'confirmation.set') payload.state = btn.dataset.aeState;
+  if (action === 'terminal.append') payload.text = `$ echo ${new Date().toLocaleTimeString()}\n${new Date().toLocaleTimeString()}\n`;
+  if (action === 'queue.enqueue') payload.text = `Review component #${(ae.state?.queue?.count || 0) + 1}`;
+  if (action === 'web.open') payload.url = btn.dataset.aeUrl;
+  if (action === 'web.log') { payload.level = 'warn'; payload.message = 'manual log event'; }
+  if (action === 'package.bump') payload.i = Number(btn.dataset.aeI || 0);
+  if (action === 'sandbox.run') payload.command = btn.dataset.aeCmd || 'pytest -q';
+  if (action === 'snippet.copy') {
+    try { await navigator.clipboard.writeText($('#aeSnippet2')?.textContent || $('#aeSnippet')?.textContent || ''); toast('Snippet copied'); } catch {}
+  }
+  try {
+    await aeAction(action, payload);
+    if (action === 'terminal.append' || action === 'terminal.clear' || action === 'terminal.stream') renderConsole();
+  } catch (err) {
+    toast(err.message || 'Action failed', 'warn');
+    logLine('ai-elements action failed: ' + (err && err.message ? err.message : err), 'warn');
+  }
+});
+
+$('#aeMicSelect').addEventListener('change', async (e) => {
+  const value = e.target.value;
+  if (!value) return;
+  try { await aeAction('mic.select', { value }); toast('Microphone selected'); }
+  catch (err) { toast(err.message, 'warn'); }
+});
+
+$('#aeRefreshBtn').onclick = async () => {
+  const btn = $('#aeRefreshBtn');
+  btn.disabled = true;
+  try { await initAeDemo(true); toast('AI Elements synced'); }
+  finally { btn.disabled = false; }
+};
+
+$('#aeModelPill').onclick = async () => {
+  const btn = $('#aeModelPill');
+  btn.disabled = true;
+  try { await aeAction('model.next', {}); toast('Model switched'); }
+  catch(e){ toast(e.message,'warn'); }
+  finally { btn.disabled = false; }
+};
+$('#aeMicPill').onclick = async () => {
+  const s = ae.state?.mic;
+  const next = s?.value === 'usb-1' ? 'default' : 'usb-1';
+  try {
+    await aeAction('mic.select', { value: next });
+    $('#aeMicLabel').textContent = next === 'usb-1' ? 'USB Mic' : 'MacBook Mic';
+    toast('Microphone selected');
+  } catch(e){ toast(e.message,'warn'); }
+};
+$('#aeAttachPill').onclick = () => {
+  const d = $('#aeAttachDrawer');
+  d.hidden = !d.hidden;
+  $('#aeAttachPill').classList.toggle('active', !d.hidden);
+};
+$('#aeOpenChatBtn').onclick = () => {
+  const text = ($('#prompt')?.value || 'Explain this Murabaha contract').trim();
+  const links = ae.state?.open_in_chat?.providers || [];
+  const chatgpt = links.find(x => x[0] === 'chatgpt') || links[0];
+  const url = (chatgpt && chatgpt[2]) || `https://chatgpt.com/?q=${encodeURIComponent(text)}`;
+  window.open(url, '_blank', 'noopener,noreferrer');
+  logLine('opened prompt in external chat', 'dim');
+};
+const inlineApprove = $('#aeInlineApprove');
+if (inlineApprove) inlineApprove.onclick = async () => { try { await aeAction('confirmation.set', {state:'approved'}); toast('Approved'); } catch(e){ toast(e.message,'warn'); } };
+const inlineReject = $('#aeInlineReject');
+if (inlineReject) inlineReject.onclick = async () => { try { await aeAction('confirmation.set', {state:'rejected'}); toast('Rejected'); } catch(e){ toast(e.message,'warn'); } };
+
+$('#aeCopySnippet').onclick = async () => {
+  const text = $('#aeSnippet').textContent || '';
+  try { await navigator.clipboard.writeText(text); await aeAction('snippet.copy', {}); toast('Snippet copied'); }
+  catch { toast('Copy failed', 'warn'); }
+};
+const copy2 = $('#aeCopySnippet2');
+if (copy2) copy2.onclick = async () => {
+  const text = $('#aeSnippet2').textContent || '';
+  try { await navigator.clipboard.writeText(text); await aeAction('snippet.copy', {}); toast('Snippet copied'); }
+  catch { toast('Copy failed', 'warn'); }
+};
+
 
 /* ------------------------------------------------------------
    CONSOLE
@@ -1428,10 +2602,32 @@ function scrollChat(){
   chatLog.scrollTop = chatLog.scrollHeight;
 }
 
+async function aeSync(action, payload){
+  if (!settings.syncDemo) return;
+  try {
+    const r = await fetch('/api/ui/demo/action', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({action, ...(payload||{})})
+    });
+    const data = await r.json();
+    if (r.ok && data && data.state) { ae.state = data.state; renderAe(); }
+  } catch (_) {}
+}
+
 function setBusy(next, label){
   busy = next;
   sendBtn.disabled = next;
   chStatus.textContent = next ? (label || 'generating…') : '';
+  if (next) {
+    aeSync('persona.set', {state:'thinking'});
+    aeSync('reasoning.set', {streaming:true, content:'Analyzing prompt and planning code changes…'});
+    aeSync('tool.set', {state:'input-streaming', type:'tool-chat', input:{prompt: (promptEl?.value||'').slice(0,80)}, output:{}});
+    aeSync('confirmation.set', {state:'approval-requested'});
+  } else {
+    aeSync('persona.set', {state:'idle'});
+    aeSync('reasoning.set', {streaming:false, content:'Response ready. Applied available code blocks and updated preview/state.'});
+    aeSync('tool.set', {state:'output-available'});
+  }
 }
 
 function renderMd(text){
@@ -1951,6 +3147,14 @@ async function send(){
   if (usedApi) applyGeneratedCode(full, text);
   pushHistory('user', text);
   pushHistory('assistant', full);
+  if (settings.syncDemo) {
+    try {
+      await aeAction('context.bump', {});
+      await aeAction('chain.advance', {});
+      await aeAction('terminal.append', {text: `$ chat: ${text.slice(0,48)}\nok\n`});
+      await aeAction('web.log', {level:'log', message:`chat completed (${usedApi ? 'api' : 'local'})`});
+    } catch (_) {}
+  }
 
   setBusy(false);
   promptEl.focus();
@@ -1981,34 +3185,136 @@ $('#clearChat').onclick = () => {
 };
 
 $('#collapseChat').onclick = function(){
-  const composer = $('#composer');
-  composer.classList.toggle('collapsed');
-  const collapsed = composer.classList.contains('collapsed');
-  this.innerHTML = `<i data-lucide="${collapsed ? 'chevron-up' : 'chevron-down'}"></i>`;
-  refreshIcons();
+  togglePanel('assistant');
 };
+
+function openSettings(){
+  $('#settingsModal').classList.add('show');
+  $('#settingsModal').setAttribute('aria-hidden','false');
+}
+function closeSettings(){
+  $('#settingsModal').classList.remove('show');
+  $('#settingsModal').setAttribute('aria-hidden','true');
+}
+function resetLayout(){
+  panelState.explorer=true; panelState.editor=true; panelState.preview=true; panelState.assistant=true;
+  panelState.reasoning=true; panelState.chain=true; panelState.plan=true; panelState.confirmation=true;
+  const pane = $('#editorPane'); pane.style.width=''; pane.style.flex='';
+  const composer = $('#composer'); composer.style.height='';
+  applyLayout();
+  saveLayout();
+  toast('Layout reset');
+}
+function createNewFile(){
+  const name = prompt('New file name (e.g. contracts/NewContract.sol):', 'contracts/NewContract.sol');
+  if (!name) return;
+  const clean = name.trim().replace(/\\/g,'/');
+  if (!clean) return;
+  if (FILES[clean]) { openFile(clean); toast('File already exists'); return; }
+  const ext = clean.split('.').pop().toLowerCase();
+  const lang = ext === 'sol' ? 'solidity' : ext === 'js' ? 'javascript' : ext === 'ts' ? 'typescript' : ext === 'html' ? 'xml' : ext === 'md' ? 'markdown' : ext === 'json' ? 'json' : 'text';
+  const scaffold = ext === 'sol'
+    ? `// SPDX-License-Identifier: MIT\npragma solidity ^0.8.20;\n\ncontract ${clean.split('/').pop().replace(/[^A-Za-z0-9_]/g,'').replace(/^[0-9]/,'C$&') || 'NewContract'} {\n    // TODO\n}\n`
+    : ext === 'js' ? `// ${clean}\n\nexport function main() {\n  console.log("hello");\n}\n`
+    : ext === 'md' ? `# ${clean.split('/').pop()}\n`
+    : '';
+  FILES[clean] = { lang, content: scaffold };
+  openFile(clean);
+  toast('Created ' + clean);
+  logLine('created ' + clean, 'ok');
+  if (settings.syncDemo) aeAction('terminal.append', {text:`$ touch ${clean}\ncreated ${clean}\n`}).catch(()=>{});
+}
+$('#settingsClose').onclick = closeSettings;
+$('#settingsDone').onclick = closeSettings;
+$('#settingsModal').addEventListener('click', (e) => { if (e.target === $('#settingsModal')) closeSettings(); });
+$('#settingsReset').onclick = resetLayout;
+$('#settingAutoPreview').addEventListener('change', e => { settings.autoPreview = e.target.checked; saveSettings(); toast(settings.autoPreview ? 'Auto-preview enabled' : 'Auto-preview disabled'); });
+$('#settingSyncDemo').addEventListener('change', e => { settings.syncDemo = e.target.checked; saveSettings(); toast(settings.syncDemo ? 'AI Elements sync enabled' : 'AI Elements sync disabled'); });
+$('#settingCompact').addEventListener('change', e => { settings.compact = e.target.checked; applySettings(); saveSettings(); });
+
 
 /* ------------------------------------------------------------
    TOPBAR ACTIONS
    ------------------------------------------------------------ */
-$('#deployBtn').onclick = function(){
+$('#deployBtn').onclick = async function(){
   const pill = $('#deployStatus');
   const btn = this;
   btn.disabled = true;
+  btn.classList.add('busy');
   pill.classList.add('busy');
   pill.innerHTML = '<span class="dot amber"></span>Deploying…';
-  logLine('deploy → polygon-amoy', 'warn');
-
-  setTimeout(() => {
+  logLine(`deploy → polygon-amoy (${activeFile})`, 'warn');
+  if (settings.syncDemo) {
+    await aeAction('confirmation.set', {state:'approval-requested'}).catch(()=>{});
+    await aeAction('tool.set', {state:'input-available', type:'tool-deploy', input:{network:'polygon-amoy', file: activeFile}, output:{}}).catch(()=>{});
+    await aeAction('terminal.append', {text:`$ deploy --network polygon-amoy ${activeFile}\nsubmitting transaction...\n`}).catch(()=>{});
+  }
+  try {
+    const r = await fetch('/api/actions/deploy', {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ network:'polygon-amoy', file: activeFile })
+    });
+    const data = await r.json();
+    if (!r.ok || !data.ok) throw new Error(data.error || 'Deploy failed');
     pill.classList.remove('busy');
     pill.innerHTML = '<span class="dot green"></span>Deployed';
+    toast(`Deployed ${activeFile} to Polygon Amoy`);
+    logLine(`deployment confirmed in block ${data.block} (${data.tx.slice(0,10)}…)`, 'ok');
+    if (settings.syncDemo) {
+      await aeAction('confirmation.set', {state:'approved'}).catch(()=>{});
+      await aeAction('tool.set', {state:'output-available', type:'tool-deploy', input:{network:'polygon-amoy', file: activeFile}, output:{tx:data.tx, block:data.block, artifact:data.artifact}}).catch(()=>{});
+      await aeAction('terminal.append', {text:`confirmed block ${data.block}\nartifact: ${data.artifact}\n`}).catch(()=>{});
+      await aeAction('chain.advance', {}).catch(()=>{});
+    }
+  } catch (err) {
+    pill.classList.remove('busy');
+    pill.innerHTML = '<span class="dot amber"></span>Deploy failed';
+    toast(err.message || 'Deploy failed', 'warn');
+    logLine(`deploy failed: ${err.message || err}`, 'warn');
+    if (settings.syncDemo) {
+      await aeAction('confirmation.set', {state:'rejected'}).catch(()=>{});
+      await aeAction('tool.set', {state:'output-error', type:'tool-deploy', input:{network:'polygon-amoy', file: activeFile}, output:{error:String(err.message||err)}}).catch(()=>{});
+    }
+  } finally {
     btn.disabled = false;
-    toast('Deployed to Polygon Amoy');
-    logLine('deployment confirmed in block 12,847,402', 'ok');
-  }, 1800);
+    btn.classList.remove('busy');
+  }
 };
 
-$('#projectBtn').onclick = () => toast('murabaha-defi · main branch');
+$('#projectBtn').onclick = async () => {
+  try {
+    await navigator.clipboard.writeText('murabaha-defi');
+    toast('Project name copied: murabaha-defi');
+  } catch {
+    toast('murabaha-defi · main branch');
+  }
+};
+
+$('#topSearchBtn').onclick = () => {
+  setPanelCollapsed('explorer', false);
+  $('#fileSearch').focus();
+  $('#fileSearch').select();
+};
+$('#repoBtn').onclick = () => window.open('https://github.com/kk666679/web3-c', '_blank', 'noopener,noreferrer');
+$('#settingsBtn').onclick = () => openSettings();
+$('#newFileBtn').onclick = () => createNewFile();
+$('#refreshTreeBtn').onclick = () => { renderTree($('#fileSearch').value.trim()); toast('Explorer refreshed'); logLine('explorer refreshed', 'dim'); };
+
+$('#explorerToggle').onclick = () => togglePanel('explorer');
+$('#editorToggle').onclick = () => togglePanel('editor');
+$('#previewToggle').onclick = () => togglePanel('preview');
+$('#assistantToggle').onclick = () => togglePanel('assistant');
+$('#reasoningToggle').onclick = () => togglePanel('reasoning');
+$('#chainToggle').onclick = () => togglePanel('chain');
+$('#planToggle').onclick = () => togglePanel('plan');
+$('#confirmationToggle').onclick = () => togglePanel('confirmation');
+
+$('#aePersonaChip').onclick = async () => { try { await aeAction('persona.state', {}); } catch(e){ toast(e.message,'warn'); } };
+$('#aePersonaChip').onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('#aePersonaChip').click(); } };
+$('#aeContextPill').onclick = async () => { try { await aeAction('context.bump', {}); toast('Context updated'); } catch(e){ toast(e.message,'warn'); } };
+$('#aeContextPill').onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('#aeContextPill').click(); } };
+
 
 /* ------------------------------------------------------------
    RESIZERS
@@ -2016,17 +3322,20 @@ $('#projectBtn').onclick = () => toast('murabaha-defi · main branch');
 (function verticalResize(){
   const divider = $('#vDivider');
   const pane = $('#editorPane');
-
+  const center = document.querySelector('.center');
   divider.addEventListener('pointerdown', e => {
+    if (!panelState.editor || !panelState.preview) return;
     e.preventDefault();
     const startX = e.clientX;
     const startW = pane.getBoundingClientRect().width;
-    const parentW = pane.parentElement.getBoundingClientRect().width;
+    const parentW = center.getBoundingClientRect().width;
     divider.setPointerCapture(e.pointerId);
     document.body.style.cursor = 'col-resize';
 
     const onMove = ev => {
-      const w = Math.min(Math.max(startW + (ev.clientX - startX), 260), parentW - 300);
+      const min = 260;
+      const max = Math.max(min, parentW - 300);
+      const w = Math.min(Math.max(startW + (ev.clientX - startX), min), max);
       pane.style.flex = 'none';
       pane.style.width = w + 'px';
     };
@@ -2038,6 +3347,13 @@ $('#projectBtn').onclick = () => toast('murabaha-defi · main branch');
     divider.addEventListener('pointermove', onMove);
     divider.addEventListener('pointerup', onUp);
   });
+  window.addEventListener('resize', () => {
+    if (!pane.style.width || !panelState.editor || !panelState.preview) return;
+    const parentW = center.getBoundingClientRect().width;
+    const w = parseInt(pane.style.width, 10);
+    const max = Math.max(260, parentW - 300);
+    if (Number.isFinite(w) && w > max) pane.style.width = max + 'px';
+  });
 })();
 
 (function composerResize(){
@@ -2045,6 +3361,7 @@ $('#projectBtn').onclick = () => toast('murabaha-defi · main branch');
   const composer = $('#composer');
 
   grip.addEventListener('pointerdown', e => {
+    if (!panelState.assistant) return;
     e.preventDefault();
     const startY = e.clientY;
     const startH = composer.getBoundingClientRect().height;
@@ -2052,7 +3369,7 @@ $('#projectBtn').onclick = () => toast('murabaha-defi · main branch');
     document.body.style.cursor = 'row-resize';
 
     const onMove = ev => {
-      const h = Math.min(Math.max(startH + (startY - ev.clientY), 120), window.innerHeight * 0.72);
+      const h = Math.min(Math.max(startH + (startY - ev.clientY), 140), window.innerHeight * 0.72);
       composer.style.height = h + 'px';
     };
     const onUp = () => {
@@ -2063,7 +3380,24 @@ $('#projectBtn').onclick = () => toast('murabaha-defi · main branch');
     grip.addEventListener('pointermove', onMove);
     grip.addEventListener('pointerup', onUp);
   });
+  window.addEventListener('resize', () => {
+    if (!panelState.assistant) return;
+    const h = parseInt(composer.style.height, 10);
+    const max = Math.floor(window.innerHeight * 0.72);
+    if (Number.isFinite(h) && h > max) composer.style.height = max + 'px';
+  });
 })();
+
+function setBtnBusy(btn, busy, label, busyLabel){
+  if (!btn) return;
+  btn.disabled = !!busy;
+  btn.classList.toggle('busy', !!busy);
+  if (label !== undefined) {
+    if (!btn.dataset.label) btn.dataset.label = label;
+    btn.innerHTML = busy ? `<i data-lucide="loader-2" class="spin"></i>${busyLabel || label}` : btn.dataset.html || btn.innerHTML;
+  }
+}
+
 
 async function loadMcpStatus(){
   const badge = $('#mcpBadge');
@@ -2086,6 +3420,8 @@ async function loadMcpStatus(){
    ------------------------------------------------------------ */
 function boot(){
   refreshIcons();
+  applySettings();
+  applyLayout();
 
   renderTree('');
   renderTabs();
@@ -2101,6 +3437,8 @@ function boot(){
 
   refreshPreview(true);
   loadMcpStatus();
+  initAeDemo(true).catch(()=>{});
+  syncAeFileContext();
   setTimeout(() => logLine('preview connected', 'ok'), 400);
 }
 

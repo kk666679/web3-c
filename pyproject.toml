@@ -1,12 +1,14 @@
 [project]
 name = "ai-elements-py"
 version = "0.1.0"
-description = "Python port of the AI Elements component logic + Flet widgets"
+description = "Python port of AI Elements component logic + optional Flet widgets"
 requires-python = ">=3.10"
-dependencies = ["flet>=0.24.0"]
+dependencies = []
 
 [project.optional-dependencies]
+desktop = ["flet>=0.24.0"]
 dev = ["pytest>=7.0"]
+highlight = ["pygments>=2.17"]
 
 [build-system]
 requires = ["hatchling"]
