@@ -39,6 +39,12 @@ from slowapi.util import get_remote_address
 from starlette.middleware.base import BaseHTTPMiddleware, RequestResponseEndpoint
 from starlette.responses import Response
 
+from ai_elements.file_tree import FileTreeState
+from ai_elements.reasoning import ReasoningState
+from flet_app.file_tree import FileTree, FileTreeFolder, FileTreeFile
+from flet_app.reasoning import Reasoning
+from flet_app.tool import Tool
+
 from config import settings
 from llm_service import MODEL_ID, WEB3_CODER_SYSTEM_PROMPT, stream_chat
 
