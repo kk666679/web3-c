@@ -1,0 +1,51 @@
+{% extends "layouts/base.html" %}
+{% block content %}
+<section class="card">
+  <div class="card-head">
+    <div><h2>Repositories</h2><p>Real git scan under <code>{{ workspace }}</code> (no fake data).</p></div>
+    <a class="btn ghost" href="/api/repositories" target="_blank" rel="noreferrer"><i data-lucide="json"></i>API</a>
+  </div>
+  <div class="card-body">
+    {% if repos %}
+      <div class="stack">
+      {% for r in repos %}
+        <div class="card" style="box-shadow:none">
+          <div class="card-body">
+            <div style="display:flex;justify-content:space-between;gap:12px;align-items:flex-start">
+              <div>
+                <div class="item-title" style="font-size:16px">{{ r.name }}</div>
+                <div class="item-sub" style="margin-top:6px"><code>{{ r.path }}</code></div>
+              </div>
+              {% if r.dirty %}<span class="badge warn">dirty</span>{% else %}<span class="badge ok">clean</span>{% endif %}
+            </div>
+            <div class="kv" style="margin-top:12px">
+              <div class="k">Branch</div><div class="v"><code>{{ r.branch }}</code></div>
+              <div class="k">HEAD</div><div class="v"><code>{{ r.head }}</code></div>
+              <div class="k">Remote</div><div class="v"><code>{{ r.remote_url or '—' }}</code></div>
+            </div>
+            <div style="margin-top:12px">
+              <div class="muted" style="font-size:12px;margin-bottom:6px">Recent commits</div>
+              {% if r.commits %}
+                <pre class="code" style="margin:0">{% for c in r.commits %}{{ c }}
+{% endfor %}</pre>
+              {% else %}
+                <div class="muted">No commits found.</div>
+              {% endif %}
+            </div>
+            {% if r.changed_files %}
+            <div style="margin-top:12px">
+              <div class="muted" style="font-size:12px;margin-bottom:6px">Changed files</div>
+              <pre class="code" style="margin:0">{% for f in r.changed_files %}{{ f }}
+{% endfor %}</pre>
+            </div>
+            {% endif %}
+          </div>
+        </div>
+      {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty">No git repositories found under <code>{{ workspace }}</code>.</div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

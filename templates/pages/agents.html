@@ -1,0 +1,69 @@
+{% extends "layouts/base.html" %}
+{% block content %}
+<section class="grid cols-2">
+  <div class="card">
+    <div class="card-head">
+      <div><h2>Agent execution (chat)</h2><p>Real execution via <code>/api/agents/chat/execute</code> when an LLM provider is configured.</p></div>
+      {% if llm.configured %}<span class="badge ok">{{ llm.provider }}</span>{% else %}<span class="badge warn">not configured</span>{% endif %}
+    </div>
+    <div class="card-body">
+      {% if not llm.configured %}
+      <div class="notice" style="margin-bottom:14px">No real LLM provider configured. {{ llm.reason }} <a href="/integrations" style="color:var(--accent)">Configure integrations</a>.</div>
+      {% endif %}
+      <div class="field"><label>Prompt</label><textarea class="input" id="agentPrompt" rows="7" placeholder="Ask the chat agent to plan or generate code...">Review this repo's FastAPI/MCP architecture and suggest one safe next improvement.</textarea></div>
+      <div class="toolbar">
+        <button class="btn primary" id="agentRunBtn" type="button"><i data-lucide="play"></i>Run agent</button>
+        <span class="badge" id="agentRunStatus">Idle</span>
+      </div>
+      <pre class="code" id="agentOut" style="margin-top:14px;min-height:180px;white-space:pre-wrap"></pre>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><div><h2>MCP agents</h2><p>Agent roles registered in <code>mcp_server/agents/registry.py</code>.</p></div><a class="btn ghost" href="/api/agents" target="_blank" rel="noreferrer"><i data-lucide="json"></i>API</a></div>
+    <div class="card-body">
+      {% if agents %}
+      <div class="list">
+        {% for a in agents %}
+        <div class="list-item">
+          <div>
+            <div class="item-title" style="font-size:15px">{{ a.name }}</div>
+            <div class="item-sub" style="margin-top:4px">{{ a.description }}</div>
+            <div class="toolbar" style="margin-top:8px">{% for s in a.skills or [] %}<span class="pill">{{ s }}</span>{% endfor %}</div>
+          </div>
+          <span class="badge ok">available</span>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="empty">No agents registered.</div>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}
+<script>
+const runBtn = document.getElementById('agentRunBtn');
+runBtn?.addEventListener('click', async () => {
+  const prompt = document.getElementById('agentPrompt').value.trim();
+  const out = document.getElementById('agentOut');
+  const status = document.getElementById('agentRunStatus');
+  if (!prompt) return;
+  runBtn.disabled = true; status.textContent = 'Running...'; status.className = 'badge warn'; out.textContent = '';
+  try {
+    const res = await fetch('/api/agents/chat/execute', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ prompt })
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.detail || ('Request failed: ' + res.status));
+    out.textContent = data.content || JSON.stringify(data, null, 2);
+    status.textContent = 'Done'; status.className = 'badge ok';
+  } catch (e) {
+    out.textContent = String(e.message || e);
+    status.textContent = 'Error'; status.className = 'badge err';
+  } finally { runBtn.disabled = false; }
+});
+</script>
+{% endblock %}

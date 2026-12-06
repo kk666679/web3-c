@@ -1,0 +1,31 @@
+{% extends "layouts/base.html" %}
+{% block content %}
+<section class="split">
+  <div class="card">
+    <div class="card-head"><div><h2>Studio preferences</h2><p>Saved in browser localStorage (same device/browser).</p></div></div>
+    <div class="card-body">
+      <form data-local-save="web3coders.pageSettings">
+        <div class="field"><label><input type="checkbox" name="autoPreview" checked> Auto-refresh preview</label></div>
+        <div class="field"><label><input type="checkbox" name="syncDemo" checked> Sync AI Elements demo state</label></div>
+        <div class="field"><label><input type="checkbox" name="compact"> Compact UI</label></div>
+        <div class="toolbar"><button class="btn primary" type="submit">Save preferences</button><a class="btn ghost" href="/">Open Studio</a></div>
+        <div data-save-status class="muted" style="margin-top:12px"></div>
+      </form>
+      <div class="notice" style="margin-top:14px">Main studio settings are also available inside <a href="/" style="color:var(--accent)">/</a> via the Settings modal and are stored under the existing studio keys.</div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-head"><div><h2>Runtime configuration</h2><p>Read-only server configuration (no secrets).</p></div></div>
+    <div class="card-body">
+      <div class="kv">
+        <div class="k">Model</div><div class="v"><code>{{ runtime.model }}</code></div>
+        <div class="k">LLM configured</div><div class="v">{{ runtime.llm_configured }}</div>
+        <div class="k">AI SDK enabled</div><div class="v">{{ runtime.ai_sdk_enabled }}</div>
+        <div class="k">AI SDK provider</div><div class="v">{{ runtime.ai_sdk_provider }}</div>
+        <div class="k">MCP path</div><div class="v"><code>{{ runtime.mcp_path }}</code></div>
+        <div class="k">Domain URL</div><div class="v"><code>{{ runtime.domain_url }}</code></div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

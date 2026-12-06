@@ -1,0 +1,14 @@
+{% extends "layouts/base.html" %}
+{% block content %}
+<section class="card">
+  <div class="card-head"><div><h2>OAuth callback received</h2><p>This endpoint exists for MCP/OAuth integrations.</p></div><a class="btn" href="/integrations">Integrations</a></div>
+  <div class="card-body">
+    <div class="kv">
+      <div class="k">Status</div><div class="v">{{ payload.status }}</div>
+      <div class="k">Code</div><div class="v"><code>{{ payload.code or '—' }}</code></div>
+      <div class="k">State</div><div class="v"><code>{{ payload.state or '—' }}</code></div>
+    </div>
+    <div class="notice" style="margin-top:16px">{{ payload.message }}</div>
+  </div>
+</section>
+{% endblock %}

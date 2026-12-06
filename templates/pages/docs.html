@@ -1,0 +1,31 @@
+{% extends "layouts/base.html" %}
+{% block content %}
+<section class="grid cols-2">
+  <div class="card">
+    <div class="card-head"><div><h2>Project docs</h2><p>Markdown documents found in <code>docs/</code>.</p></div></div>
+    <div class="card-body">
+      {% if docs %}
+      <div class="list">
+        {% for d in docs %}
+        <div class="list-item"><div><div class="item-title">{{ d.name }}</div><div class="item-sub"><code>{{ d.path }}</code></div></div><span class="badge">file</span></div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="empty">No docs found.</div>
+      {% endif %}
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-head"><div><h2>Quick references</h2><p>Useful runtime endpoints and pages.</p></div></div>
+    <div class="card-body stack">
+      <a class="link-card" href="/api-health"><strong>Health page</strong><span>Live system status · <code>/api-health</code></span></a>
+      <a class="link-card" href="/api/health"><strong>Health endpoint</strong><span><code>/api/health</code></span></a>
+      <a class="link-card" href="/api/config"><strong>Config endpoint</strong><span><code>/api/config</code></span></a>
+      <a class="link-card" href="/api/ui/components"><strong>AI Elements catalog</strong><span><code>/api/ui/components</code></span></a>
+      <a class="link-card" href="/mcp"><strong>MCP page</strong><span><code>/mcp</code></span></a>
+      <a class="link-card" href="/playground"><strong>Playground</strong><span>Live chat/SSE test surface.</span></a>
+      <div class="notice">Markdown rendering is kept simple (file listing) to avoid unsafe raw HTML rendering. Open files in the editor/repo for full content.</div>
+    </div>
+  </div>
+</section>
+{% endblock %}

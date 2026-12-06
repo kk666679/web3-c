@@ -1,0 +1,72 @@
+{% extends "layouts/base.html" %}
+{% block content %}
+<section class="grid cols-4">
+  <div class="card stat"><div class="stat-label">Project</div><div class="stat-value" style="font-size:22px">{{ project_name }}</div><div class="stat-meta">Active workspace</div></div>
+  <div class="card stat"><div class="stat-label">AI Components</div><div class="stat-value">{{ component_count }}</div><div class="stat-meta">Registered in catalog</div></div>
+  <div class="card stat"><div class="stat-label">MCP Agents</div><div class="stat-value">{{ agent_count }}</div><div class="stat-meta">{{ skill_count }} skills available</div></div>
+  <div class="card stat"><div class="stat-label">Deployments</div><div class="stat-value">{{ deployment_count }}</div><div class="stat-meta">Local simulation records</div></div>
+</section>
+
+<section class="grid cols-2">
+  <div class="card">
+    <div class="card-head"><div><h2>Quick actions</h2><p>Common studio destinations.</p></div></div>
+    <div class="card-body">
+      <div class="cards-link-grid">
+        <a class="link-card" href="/"><strong>Open Studio</strong><span>Main editor, preview, chat, and AI Elements.</span></a>
+        <a class="link-card" href="/playground"><strong>Playground</strong><span>Test chat prompts over the live SSE endpoint.</span></a>
+        <a class="link-card" href="/ai-elements"><strong>AI Elements</strong><span>Browse all 30 component states and previews.</span></a>
+        <a class="link-card" href="/mcp"><strong>MCP</strong><span>Inspect FastMCP tools, resources, and prompts.</span></a>
+        <a class="link-card" href="/terminal"><strong>Terminal</strong><span>Run allowlisted workspace commands safely.</span></a>
+        <a class="link-card" href="/api-health"><strong>Health</strong><span>Live subsystem status and readiness checks.</span></a>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><div><h2>Runtime status</h2><p>Live local configuration and feature flags.</p></div><span class="badge ok" id="healthBadge">checking</span></div>
+    <div class="card-body">
+      <div class="kv">
+        <div class="k">AI SDK available</div><div class="v">{{ 'yes' if ai_gateway.available else 'no' }}</div>
+        <div class="k">AI SDK active</div><div class="v">{{ 'yes' if ai_gateway.active else 'no (enable with AI_SDK_ENABLED=true)' }}</div>
+        <div class="k">Default model</div><div class="v"><code>{{ ai_gateway.default_model }}</code></div>
+        <div class="k">Chat streaming</div><div class="v">{{ 'enabled' if feature_flags.chat_streaming else 'disabled' }}</div>
+        <div class="k">MCP</div><div class="v">{{ 'enabled' if feature_flags.mcp_server else 'disabled' }}</div>
+        <div class="k">Health</div><div class="v"><span data-json-src="/api/health" data-json-format="health">loading…</span></div>
+      </div>
+      <div class="toolbar" style="margin-top:14px">
+        <a class="btn sm" href="/api-health">View full health</a>
+        <a class="btn sm ghost" href="/api/health" target="_blank" rel="noreferrer">JSON</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="card">
+  <div class="card-head"><div><h2>Recent deployments</h2><p>Local simulated deployment records written by the studio.</p></div><a class="btn sm ghost" href="/deployments">View all</a></div>
+  <div class="card-body">
+    {% if deployments %}
+    <div class="table-wrap"><table>
+      <thead><tr><th>Time</th><th>File</th><th>Network</th><th>Tx</th><th>Artifact</th></tr></thead>
+      <tbody>
+      {% for d in deployments %}
+        <tr>
+          <td class="muted">{{ d.timestamp or '' }}</td>
+          <td><code>{{ d.file or '' }}</code></td>
+          <td>{{ d.network or '' }}</td>
+          <td><code>{{ (d.tx or '')[:18] }}…</code></td>
+          <td>{% if d.artifact %}<a class="btn sm ghost" href="/api/actions/export/{{ d.artifact.split('/')[-1] }}">Export</a>{% else %}<span class="muted">—</span>{% endif %}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table></div>
+    {% else %}
+    <div class="empty">No deployments recorded yet. Use <a href="/" style="color:var(--accent)">Studio Deploy</a> or the <a href="/deployments" style="color:var(--accent)">Deployments page</a>.</div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}
+<script>
+fetch('/api/health').then(r=>r.json()).then(d=>{const b=document.getElementById('healthBadge'); b.textContent=d.status||'ok'; b.className='badge ok';}).catch(()=>{const b=document.getElementById('healthBadge'); b.textContent='unavailable'; b.className='badge err';});
+</script>
+{% endblock %}

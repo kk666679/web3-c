@@ -1,0 +1,206 @@
+{% extends "layouts/base.html" %}
+{% block content %}
+
+<div class="health-summary" id="health-summary" data-status="{{ health.status }}">
+  <div class="health-summary-left">
+    <div class="health-dot health-dot-{{ health.status }}" id="health-dot"></div>
+    <div>
+      <div class="health-title" id="health-title">
+        {% if health.status == "ok" %}All systems operational{% else %}Systems degraded{% endif %}
+      </div>
+      <div class="health-sub" id="health-sub">
+        v{{ health.version }} · <span id="health-env">{{ "serverless" if health.serverless else "local" }}</span>
+        · last check <span id="health-timestamp">{{ health.timestamp[11:19] }} UTC</span>
+        · <span id="health-elapsed">{{ health.elapsed_ms }}ms</span>
+      </div>
+    </div>
+  </div>
+  <div class="health-summary-right">
+    <label class="auto-refresh">
+      <input type="checkbox" id="auto-refresh">
+      <span>Auto-refresh ({{ refresh_interval }}s)</span>
+    </label>
+    <button class="btn" id="refresh-btn" type="button">
+      <i data-lucide="refresh-cw"></i> Refresh
+    </button>
+    <a class="btn" href="/api/health" target="_blank" rel="noreferrer">
+      <i data-lucide="code"></i> Raw JSON
+    </a>
+  </div>
+</div>
+
+<section class="health-grid" id="health-grid">
+  {% for name, check in health.checks.items() %}
+    <article class="health-check health-check-{{ 'ok' if check.ok else 'fail' }}" data-check="{{ name }}">
+      <header class="health-check-head">
+        <div class="health-check-name">
+          <span class="health-check-dot"></span>
+          <strong>{{ name.replace("_", " ").title() }}</strong>
+        </div>
+        <span class="health-check-status">{{ "ok" if check.ok else "fail" }}</span>
+      </header>
+      <dl class="kv-list">
+        {% for key, val in check.items() if key != "ok" %}
+          {% if val is not none %}
+            <dt>{{ key.replace("_", " ") }}</dt>
+            <dd>
+              {% if val is string %}
+                <code>{{ val }}</code>
+              {% elif val is mapping %}
+                <code>{{ val | tojson }}</code>
+              {% elif val is iterable and val is not string %}
+                <code>{{ val | tojson }}</code>
+              {% else %}
+                <code>{{ val }}</code>
+              {% endif %}
+            </dd>
+          {% endif %}
+        {% endfor %}
+      </dl>
+    </article>
+  {% endfor %}
+</section>
+
+<section class="grid cols-2">
+  <div class="card">
+    <div class="card-head">
+      <div>
+        <h3>Critical checks</h3>
+        <p>Failing these marks overall status as <code>degraded</code>.</p>
+      </div>
+    </div>
+    <div class="card-body">
+      <ul class="check-doc-list">
+        <li><code>ai_elements</code> — component logic package imports cleanly.</li>
+        <li><code>workspace</code> — data directory exists and is writable.</li>
+        <li><code>projects</code> — project store reads without errors.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-head">
+      <div>
+        <h3>Optional checks</h3>
+        <p>These reflect configuration/runtime availability, not broken code.</p>
+      </div>
+    </div>
+    <div class="card-body">
+      <ul class="check-doc-list">
+        <li><code>terminal</code> — disabled on serverless runtimes.</li>
+        <li><code>llm</code> — no provider API key/config detected.</li>
+        <li><code>mcp</code> — MCP server mount status.</li>
+        <li><code>git</code> — <code>git</code> binary available on PATH.</li>
+        <li><code>activity_log</code> — activity log path writable/available.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<div class="notice">
+  Health is computed per-request (not cached). Use <a href="/api/health" target="_blank" rel="noreferrer">/api/health</a> for raw JSON.
+</div>
+
+{% endblock %}
+{% block scripts %}
+<script>
+(() => {
+  const summary  = document.getElementById('health-summary');
+  const dot      = document.getElementById('health-dot');
+  const title    = document.getElementById('health-title');
+  const env      = document.getElementById('health-env');
+  const ts       = document.getElementById('health-timestamp');
+  const elapsed  = document.getElementById('health-elapsed');
+  const grid     = document.getElementById('health-grid');
+  const refresh  = document.getElementById('refresh-btn');
+  const autoChk  = document.getElementById('auto-refresh');
+
+  let pollTimer = null;
+  let inflight  = null;
+
+  function esc(v) {
+    if (v === null || v === undefined) return '';
+    if (typeof v === 'object') return JSON.stringify(v);
+    return String(v);
+  }
+
+  function renderCheck(name, check) {
+    const cls = check.ok ? 'ok' : 'fail';
+    const details = Object.entries(check)
+      .filter(([k]) => k !== 'ok')
+      .filter(([, v]) => v !== null && v !== undefined)
+      .map(([k, v]) =>
+        `<dt>${esc(k).replaceAll('_', ' ')}</dt><dd><code>${esc(v)}</code></dd>`
+      ).join('');
+    const label = esc(name).replaceAll('_', ' ').replace(/\b\w/g, c => c.toUpperCase());
+    return `
+      <article class="health-check health-check-${cls}" data-check="${esc(name)}">
+        <header class="health-check-head">
+          <div class="health-check-name">
+            <span class="health-check-dot"></span>
+            <strong>${label}</strong>
+          </div>
+          <span class="health-check-status">${check.ok ? 'ok' : 'fail'}</span>
+        </header>
+        <dl class="kv-list">${details}</dl>
+      </article>`;
+  }
+
+  function render(data) {
+    summary.dataset.status = data.status;
+    dot.className = `health-dot health-dot-${data.status}`;
+    title.textContent = data.status === 'ok' ? 'All systems operational' : 'Systems degraded';
+    env.textContent = data.serverless ? 'serverless' : 'local';
+    ts.textContent = String(data.timestamp || '').slice(11, 19) + ' UTC';
+    elapsed.textContent = data.elapsed_ms + 'ms';
+    grid.innerHTML = Object.entries(data.checks || {}).map(([name, check]) => renderCheck(name, check)).join('');
+  }
+
+  async function doFetch() {
+    if (inflight) inflight.abort();
+    const ctrl = new AbortController();
+    inflight = ctrl;
+    refresh.disabled = true;
+    try {
+      const res = await fetch('/api/health', { signal: ctrl.signal });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      render(await res.json());
+    } catch (err) {
+      if (err.name === 'AbortError') return;
+      title.textContent = 'Health check failed';
+    } finally {
+      refresh.disabled = false;
+      if (inflight === ctrl) inflight = null;
+    }
+  }
+
+  refresh.addEventListener('click', doFetch);
+
+  autoChk.addEventListener('change', () => {
+    if (autoChk.checked) {
+      doFetch();
+      pollTimer = setInterval(doFetch, {{ refresh_interval * 1000 }});
+    } else {
+      clearInterval(pollTimer);
+      pollTimer = null;
+    }
+  });
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden && pollTimer) {
+      clearInterval(pollTimer);
+      pollTimer = null;
+      if (autoChk.checked) autoChk.dataset.resume = '1';
+    } else if (!document.hidden && autoChk.dataset.resume === '1') {
+      autoChk.dataset.resume = '';
+      doFetch();
+      pollTimer = setInterval(doFetch, {{ refresh_interval * 1000 }});
+    }
+  });
+
+  window.addEventListener('beforeunload', () => {
+    if (pollTimer) clearInterval(pollTimer);
+    if (inflight) inflight.abort();
+  });
+})();
+</script>
+{% endblock %}

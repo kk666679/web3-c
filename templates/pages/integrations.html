@@ -1,0 +1,46 @@
+{% extends "layouts/base.html" %}
+{% block content %}
+<section class="grid cols-2">
+  <div class="card">
+    <div class="card-head"><div><h2>Integrations</h2><p>Real runtime config/env probe (no fake connected states).</p></div><a class="btn ghost" href="/api/integrations/status" target="_blank" rel="noreferrer">API</a></div>
+    <div class="card-body">
+      <div class="stack">
+      {% for i in integrations %}
+        <div class="list-item" style="padding:12px 0">
+          <div>
+            <div class="item-title">{{ i.name }}</div>
+            <div class="item-sub" style="margin-top:4px">{{ i.detail }}</div>
+          </div>
+          <div class="toolbar">
+            <span class="badge {{ 'ok' if i.status in ['enabled','configured','config present','available'] else 'warn' }}">{{ i.status }}</span>
+            <a class="btn sm ghost" href="{{ i.href }}">Open</a>
+          </div>
+        </div>
+      {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><div><h2>Provider env probe</h2><p>Detected from environment variables/config.</p></div></div>
+    <div class="card-body">
+      <div class="kv" style="margin-bottom:14px">
+        <div class="k">LLM configured</div><div class="v">{{ 'yes' if llm.configured else 'no' }}</div>
+        <div class="k">Provider</div><div class="v"><code>{{ llm.provider or 'none' }}</code></div>
+        <div class="k">Model</div><div class="v"><code>{{ llm.model or '' }}</code></div>
+      </div>
+      <div class="list">
+      {% for p in probes %}
+        <div class="list-item">
+          <div>
+            <div class="item-title">{{ p.name }}</div>
+            <div class="item-sub"><code>{{ p.env_var }}</code>{% if p.hint %} · {{ p.hint }}{% endif %}</div>
+          </div>
+          <span class="badge {{ 'ok' if p.configured else 'warn' }}">{{ 'configured' if p.configured else 'missing' }}</span>
+        </div>
+      {% endfor %}
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

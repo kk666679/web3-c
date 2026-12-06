@@ -545,6 +545,24 @@ pre.code code{font:inherit;background:none;padding:0;border:0}
 .toast-item.warn svg.lucide{color:var(--amber)}
 @keyframes toastIn{from{opacity:0;transform:translateY(8px)}}
 
+/* ============ NAV DRAWER ============ */
+.nav-drawer{position:fixed;inset:0;z-index:120;display:none}
+.nav-drawer.open{display:block}
+.nav-drawer-backdrop{position:absolute;inset:0;background:rgba(0,0,0,.45);backdrop-filter:blur(2px)}
+.nav-drawer-panel{position:absolute;left:10px;top:10px;bottom:10px;width:min(320px,calc(100vw - 20px));background:linear-gradient(180deg,#171b22,#12161d);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);display:flex;flex-direction:column;overflow:hidden}
+.nav-drawer-head{display:flex;align-items:center;justify-content:space-between;padding:16px 16px;border-bottom:1px solid var(--line)}
+.nav-drawer-title{font-weight:700;font-size:15px}
+.nav-drawer-sub{font-size:12px;color:var(--muted);margin-top:2px}
+.nav-drawer-body{padding:12px;overflow:auto}
+.nav-group-label{padding:10px 10px 6px;color:var(--muted-2);font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+.nav-link{display:flex;align-items:center;gap:10px;padding:10px 10px;border-radius:10px;color:var(--text-soft);text-decoration:none;border:1px solid transparent}
+.nav-link:hover{background:var(--panel-3);color:var(--text);border-color:var(--line)}
+.nav-link i{width:16px;height:16px;color:var(--muted)}
+.nav-drawer-foot{padding:12px;border-top:1px solid var(--line)}
+.brand:hover .brand-name span{color:#ffca62}
+a.status-pill:hover{border-color:#4a566d}
+#navBtn{display:inline-flex}
+
 /* ============ RESPONSIVE ============ */
 @media (max-width:1180px){ .explorer{width:200px} }
 @media (max-width:900px){
@@ -564,32 +582,73 @@ pre.code code{font:inherit;background:none;padding:0;border:0}
 
   <!-- ================= TOPBAR ================= -->
   <header class="topbar">
-    <div class="brand">
+    <button class="btn ghost icon" id="navBtn" title="Open navigation" aria-label="Open navigation"><i data-lucide="menu"></i></button>
+    <a class="brand" href="/dashboard" title="Dashboard" style="text-decoration:none;color:inherit">
       <div class="logo">W3</div>
       <span class="brand-name">Web3<span>Coders</span></span>
       <span class="tag">Studio</span>
-      <span class="tag sm" id="mcpBadge" title="MCP endpoint">MCP /mcp</span>
-    </div>
+    </a>
+    <a class="tag sm" id="mcpBadge" href="/mcp" title="MCP endpoint" style="text-decoration:none">MCP /mcp</a>
 
     <div class="sep-v"></div>
 
-    <button class="btn ghost project" id="projectBtn">
+    <a class="btn ghost project" id="projectBtn" href="/projects" title="Projects">
       <i data-lucide="folder-git-2"></i>
       <span>murabaha-defi</span>
       <i data-lucide="chevron-down" class="muted-icon"></i>
-    </button>
+    </a>
 
-    <span class="status-pill" id="deployStatus"><span class="dot green"></span>Ready</span>
+    <a class="status-pill" id="deployStatus" href="/deployments" title="Deployments" style="text-decoration:none"><span class="dot green"></span>Ready</a>
 
     <div class="spacer"></div>
 
     <button class="btn ghost icon" id="topSearchBtn" title="Search files"><i data-lucide="search"></i></button>
-    <button class="btn ghost icon" id="repoBtn" title="Open repository"><i data-lucide="github"></i></button>
+    <a class="btn ghost icon" id="repoBtn" href="/repositories" title="Repositories"><i data-lucide="github"></i></a>
     <button class="btn" id="topPreviewBtn" title="Open preview panel"><i data-lucide="monitor-play"></i>Preview</button>
+    <a class="btn ghost" id="playgroundBtn" href="/playground" title="Playground"><i data-lucide="sparkles"></i>Playground</a>
     <button class="btn primary" id="deployBtn"><i data-lucide="rocket"></i>Deploy</button>
     <button class="btn ghost icon" id="settingsBtn" title="Settings"><i data-lucide="settings"></i></button>
-    <div class="avatar">WC</div>
+    <a class="avatar" href="/settings" title="Settings" style="text-decoration:none;color:inherit">WC</a>
   </header>
+
+  <div class="nav-drawer" id="navDrawer" aria-hidden="true">
+    <div class="nav-drawer-backdrop" id="navDrawerBackdrop"></div>
+    <nav class="nav-drawer-panel" aria-label="Main navigation">
+      <div class="nav-drawer-head">
+        <div>
+          <div class="nav-drawer-title">Web3Coders</div>
+          <div class="nav-drawer-sub">Platform navigation</div>
+        </div>
+        <button class="ibtn" id="navClose" title="Close"><i data-lucide="x"></i></button>
+      </div>
+      <div class="nav-drawer-body">
+        <div class="nav-group-label">Workspace</div>
+        <a class="nav-link" href="/dashboard"><i data-lucide="layout-dashboard"></i><span>Dashboard</span></a>
+        <a class="nav-link" href="/projects"><i data-lucide="folder-git-2"></i><span>Projects</span></a>
+        <a class="nav-link" href="/repositories"><i data-lucide="github"></i><span>Repositories</span></a>
+        <a class="nav-link" href="/files"><i data-lucide="files"></i><span>Files</span></a>
+        <a class="nav-link" href="/terminal"><i data-lucide="terminal-square"></i><span>Terminal</span></a>
+        <div class="nav-group-label">AI</div>
+        <a class="nav-link" href="/agents"><i data-lucide="bot"></i><span>Agents</span></a>
+        <a class="nav-link" href="/models"><i data-lucide="cpu"></i><span>Models</span></a>
+        <a class="nav-link" href="/ai-elements"><i data-lucide="layout-grid"></i><span>AI Elements</span></a>
+        <a class="nav-link" href="/playground"><i data-lucide="sparkles"></i><span>Playground</span></a>
+        <a class="nav-link" href="/workflows"><i data-lucide="workflow"></i><span>Workflows</span></a>
+        <div class="nav-group-label">Platform</div>
+        <a class="nav-link" href="/mcp"><i data-lucide="plug"></i><span>MCP</span></a>
+        <a class="nav-link" href="/tools"><i data-lucide="wrench"></i><span>Tools</span></a>
+        <a class="nav-link" href="/deployments"><i data-lucide="rocket"></i><span>Deployments</span></a>
+        <a class="nav-link" href="/activity"><i data-lucide="activity"></i><span>Activity</span></a>
+        <a class="nav-link" href="/api-health"><i data-lucide="heart-pulse"></i><span>Health</span></a>
+        <a class="nav-link" href="/integrations"><i data-lucide="blocks"></i><span>Integrations</span></a>
+        <a class="nav-link" href="/docs"><i data-lucide="book-open"></i><span>Documentation</span></a>
+        <a class="nav-link" href="/settings"><i data-lucide="settings"></i><span>Settings</span></a>
+      </div>
+      <div class="nav-drawer-foot">
+        <a class="btn ghost" href="/" id="navStudioHome"><i data-lucide="code-2"></i>Studio Home</a>
+      </div>
+    </nav>
+  </div>
 
   <!-- ================= WORKSPACE ================= -->
   <div class="workspace">
@@ -3282,21 +3341,22 @@ $('#deployBtn').onclick = async function(){
   }
 };
 
-$('#projectBtn').onclick = async () => {
-  try {
-    await navigator.clipboard.writeText('murabaha-defi');
-    toast('Project name copied: murabaha-defi');
-  } catch {
-    toast('murabaha-defi · main branch');
-  }
-};
+const navDrawer = $('#navDrawer');
+const openNav = () => { if (!navDrawer) return; navDrawer.classList.add('open'); navDrawer.setAttribute('aria-hidden','false'); };
+const closeNav = () => { if (!navDrawer) return; navDrawer.classList.remove('open'); navDrawer.setAttribute('aria-hidden','true'); };
+const navBtn = $('#navBtn');
+const navClose = $('#navClose');
+const navBackdrop = $('#navDrawerBackdrop');
+if (navBtn) navBtn.onclick = openNav;
+if (navClose) navClose.onclick = closeNav;
+if (navBackdrop) navBackdrop.onclick = closeNav;
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeNav(); });
 
 $('#topSearchBtn').onclick = () => {
-  setPanelCollapsed('explorer', false);
-  $('#fileSearch').focus();
-  $('#fileSearch').select();
+  const q = $('#fileSearch');
+  q.focus();
+  q.select();
 };
-$('#repoBtn').onclick = () => window.open('https://github.com/kk666679/web3-c', '_blank', 'noopener,noreferrer');
 $('#settingsBtn').onclick = () => openSettings();
 $('#newFileBtn').onclick = () => createNewFile();
 $('#refreshTreeBtn').onclick = () => { renderTree($('#fileSearch').value.trim()); toast('Explorer refreshed'); logLine('explorer refreshed', 'dim'); };

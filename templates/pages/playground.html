@@ -1,0 +1,42 @@
+{% extends "layouts/base.html" %}
+{% block content %}
+<section class="split">
+  <div class="card">
+    <div class="card-head">
+      <div><h2>Prompt playground</h2><p>Streams from <code>/api/chat</code> (existing SSE contract). Uses configured provider when available; otherwise backend falls back to local demo reply.</p></div>
+      {% if llm.configured %}
+      <span class="badge ok" id="pgStatus">Configured: {{ llm.provider }}</span>
+      {% else %}
+      <span class="badge warn" id="pgStatus">Not configured</span>
+      {% endif %}
+    </div>
+    <div class="card-body">
+      {% if not llm.configured %}
+      <div class="notice" style="margin-bottom:14px">
+        No real LLM provider configured. {{ llm.reason }}
+        You can still test the endpoint; the backend will return a local fallback demo response.
+        <div style="margin-top:8px"><a class="btn sm" href="/integrations">Configure integrations</a></div>
+      </div>
+      {% endif %}
+      <div class="field"><label>Prompt</label><textarea class="input" id="pgPrompt" rows="8" placeholder="Write a Solidity escrow contract with NatSpec and security checks...">Write a minimal Solidity escrow contract with events, errors, and NatSpec. Keep it Shariah-compliant (no interest/riba).</textarea></div>
+      <div class="toolbar">
+        <button class="btn primary" id="pgSend"><i data-lucide="send"></i>Stream response</button>
+        <button class="btn ghost" id="pgClear" type="button">Clear</button>
+        <a class="btn ghost" href="/models">Models</a>
+        <a class="btn ghost" href="/">Open in Studio</a>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-head"><div><h2>Response</h2><p>Live streamed output.</p></div><span class="badge" id="pgMode">{{ 'provider' if llm.configured else 'fallback' }}</span></div>
+    <div class="card-body">
+      <pre class="code" id="pgOut" style="min-height:320px;white-space:pre-wrap"></pre>
+    </div>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}
+<script>
+document.getElementById('pgClear')?.addEventListener('click', () => { document.getElementById('pgOut').textContent=''; });
+</script>
+{% endblock %}

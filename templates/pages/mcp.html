@@ -1,0 +1,40 @@
+{% extends "layouts/base.html" %}
+{% block content %}
+<section class="grid cols-3">
+  <div class="card stat"><div class="stat-label">MCP endpoint</div><div class="stat-value" style="font-size:20px"><code>{{ mcp_path }}</code></div><div class="stat-meta">Streamable HTTP</div></div>
+  <div class="card stat"><div class="stat-label">Tools</div><div class="stat-value" data-json-src="/api/mcp/status" data-json-format="tools">…</div><div class="stat-meta">Registered MCP tools</div></div>
+  <div class="card stat"><div class="stat-label">Agents / Skills</div><div class="stat-value">{{ agents|length }} / {{ skills|length }}</div><div class="stat-meta">Available to studio</div></div>
+</section>
+<section class="split">
+  <div class="card">
+    <div class="card-head"><div><h2>Connection</h2><p>Use this endpoint for MCP clients.</p></div><a class="btn ghost" href="/api/mcp/status" target="_blank" rel="noreferrer">Status JSON</a></div>
+    <div class="card-body">
+      <div class="kv">
+        <div class="k">Path</div><div class="v"><code>{{ mcp_path }}</code></div>
+        <div class="k">URL</div><div class="v"><code>{{ mcp_url }}</code></div>
+        <div class="k">Transport</div><div class="v">streamable-http</div>
+      </div>
+      <div class="notice" style="margin-top:16px">This page is browser-facing. MCP protocol clients should use the MCP endpoint (<code>{{ mcp_path }}</code>) with a compatible MCP client.</div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-head"><div><h2>Live MCP status</h2><p>Loaded from <code>/api/mcp/status</code>.</p></div></div>
+    <div class="card-body"><pre class="code" id="mcpStatusRaw" style="max-height:360px">Loading…</pre></div>
+  </div>
+</section>
+<section class="grid cols-2">
+  <div class="card">
+    <div class="card-head"><div><h2>Agents</h2><p>Registered MCP agents.</p></div><a class="btn sm ghost" href="/agents">Agents page</a></div>
+    <div class="card-body"><div class="list">{% for a in agents %}<div class="list-item"><div><div class="item-title">{{ a.name }}</div><div class="item-sub">{{ a.description }}</div></div></div>{% else %}<div class="muted">No agents.</div>{% endfor %}</div></div>
+  </div>
+  <div class="card">
+    <div class="card-head"><div><h2>Skills</h2><p>Registered MCP skills.</p></div></div>
+    <div class="card-body"><div class="list">{% for s in skills %}<div class="list-item"><div><div class="item-title">{{ s.name }}</div><div class="item-sub">{{ s.description }}</div></div></div>{% else %}<div class="muted">No skills.</div>{% endfor %}</div></div>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}
+<script>
+fetch('/api/mcp/status').then(r=>r.json()).then(d=>{document.getElementById('mcpStatusRaw').textContent=JSON.stringify(d,null,2)}).catch(e=>{document.getElementById('mcpStatusRaw').textContent=String(e)});
+</script>
+{% endblock %}

@@ -12,6 +12,7 @@ This document describes the current repository layout and ownership boundaries.
 ## Core Python packages
 
 - `ai_elements/` — pure, Flet-independent state/logic models for AI Elements components. Safe to import in serverless/web runtimes.
+- `ai_gateway/` — optional Vercel AI SDK / AI Gateway integration (provider detection, streaming adapter, structured-output/agent helpers). Import-safe when `ai` is not installed; enabled via env config.
 - `flet_app/` — optional Flet desktop renderers for AI Elements. Not required by `app.py`; keep imports isolated from web runtime paths. Renderer modules now cover agent, attachments, audio player, chain-of-thought, code block, commit, confirmation, context, environment variables, file tree, image, inline citation, JSX preview, message/branch, mic selector, model selector, open-in-chat, package info, persona, plan, queue, reasoning, schema display, shimmer, snippet, stack trace, terminal, tool, and web preview (plus `main.py` desktop demo).
 - `mcp_server/` — MCP server package (tools, resources, prompts, services, auth/rate-limit config).
 - `config.py`, `llm_service.py`, `prompts.py` — shared app configuration and LLM/prompt services.

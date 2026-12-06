@@ -8,7 +8,7 @@
       "config": {
         "maxLambdaSize": "50mb",
         "runtime": "python3.14",
-        "includeFiles": "{app.py,config.py,llm_service.py,prompts.py,index.html,index.js,style.css,favicon.ico,ai_elements/**,mcp_server/**,plugin/Web3-Dataset/**,data/dataset/manifest.json,data/dataset/summary.json,data/dataset/checksums.sha256,data/db/migrations/**,data/db/seeds/**,data/README.md}"
+        "includeFiles": "{app.py,app_pages.py,config.py,llm_service.py,prompts.py,index.html,index.js,style.css,favicon.ico,ai_elements/**,ai_gateway/**,mcp_server/**,templates/**,static/**,plugin/Web3-Dataset/**,data/dataset/manifest.json,data/dataset/summary.json,data/dataset/checksums.sha256,data/db/migrations/**,data/db/seeds/**,data/README.md}"
       }
     }
   ],

@@ -31,7 +31,78 @@ from typing import Any
 
 import httpx
 
+import os
 from config import settings
+
+try:
+    from ai_gateway.provider import ai_sdk_enabled, ai_sdk_model_id, stream_ai_chat
+except Exception:  # optional integration
+    def ai_sdk_enabled() -> bool:  # type: ignore[no-redef]
+        return False
+
+    def ai_sdk_model_id() -> str:  # type: ignore[no-redef]
+        return ""
+
+    async def stream_ai_chat(*args, **kwargs):  # type: ignore[no-redef]
+        raise RuntimeError("AI SDK integration unavailable")
+
+
+class LLMNotConfigured(RuntimeError):
+    pass
+
+
+class LLMUpstreamError(RuntimeError):
+    def __init__(self, status: int, body: str) -> None:
+        super().__init__(f"upstream {status}: {body}")
+        self.status = status
+        self.body = body
+
+
+def get_config() -> dict[str, Any] | None:
+    """Return active LLM config when a real provider is configured.
+
+    Includes the existing OpenAI-compatible config and optional AI SDK/Gateway config.
+    """
+    if settings.llm_configured:
+        return {
+            "provider": "openai_compatible",
+            "api_key": settings.llm_api_key,
+            "base_url": settings.llm_base_url,
+            "chat_url": settings.llm_chat_url,
+            "model": settings.llm_model,
+        }
+    # AI SDK may be enabled without the legacy LLM_API_KEY; treat as configured only
+    # when an API key is present (OIDC is runtime-specific and not probed here).
+    if settings.ai_sdk_enabled and (settings.ai_gateway_api_key or os.getenv("AI_GATEWAY_API_KEY")):
+        return {
+            "provider": "ai_gateway",
+            "api_key": settings.ai_gateway_api_key or os.getenv("AI_GATEWAY_API_KEY", ""),
+            "base_url": "ai-gateway",
+            "chat_url": "",
+            "model": ai_sdk_model_id() or settings.llm_model,
+        }
+    return None
+
+
+def is_configured() -> bool:
+    return get_config() is not None
+
+
+def describe() -> dict[str, Any]:
+    cfg = get_config()
+    if cfg is None:
+        return {
+            "configured": False,
+            "provider": None,
+            "model": settings.llm_model,
+            "reason": "No LLM provider configured. Set LLM_API_KEY + LLM_BASE_URL for OpenAI-compatible streaming, or set AI_SDK_ENABLED=true and AI_GATEWAY_API_KEY for AI Gateway.",
+        }
+    return {
+        "configured": True,
+        "provider": cfg["provider"],
+        "model": cfg["model"],
+        "base_url": cfg.get("base_url", ""),
+    }
 
 # --------------------------------------------------------------------------- #
 # System prompt
@@ -326,6 +397,26 @@ async def stream_chat(
         rendering as they arrive.
     """
     config = ChatConfig()
+
+    # Preferred: Vercel AI SDK / AI Gateway when explicitly enabled.
+    if ai_sdk_enabled():
+        try:
+            async for chunk in stream_ai_chat(
+                messages,
+                system_prompt=system_prompt,
+                model_id=ai_sdk_model_id() or config.model_id,
+            ):
+                if chunk:
+                    yield chunk
+            return
+        except Exception as exc:
+            # Fall back to existing OpenAI-compatible path if configured; otherwise local demo.
+            if config.token and config.url:
+                yield f"⚠️ **AI SDK/Gateway error; falling back to configured LLM provider.**\n\nDetails: {exc}\n\n"
+            else:
+                yield f"⚠️ **AI SDK/Gateway error.**\n\nDetails: {exc}\n\n"
+                yield _demo_reply(messages)
+                return
 
     if not config.token or not config.url:
         yield _MISSING_TOKEN_NOTICE

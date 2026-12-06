@@ -1,0 +1,48 @@
+{% extends "layouts/base.html" %}
+{% block content %}
+<section class="split">
+  <div class="card">
+    <div class="card-head"><div><h2>Prepare deployment record</h2><p>Creates a local deployment artifact/log via <code>/api/actions/deploy</code> (simulation; no on-chain broadcast).</p></div><span class="badge" id="deployActionStatus">Idle</span></div>
+    <div class="card-body">
+      <div class="field"><label>Network</label>
+        <select class="input" id="deployNetwork">
+          <option value="polygon-amoy">polygon-amoy</option>
+          <option value="sepolia">sepolia</option>
+          <option value="ethereum-mainnet">ethereum-mainnet</option>
+          <option value="local">local</option>
+        </select>
+      </div>
+      <div class="field"><label>Contract/file</label><input class="input" id="deployFile" value="contracts/Murabaha.sol"></div>
+      <div class="toolbar">
+        <button class="btn primary" id="runDeployAction"><i data-lucide="rocket"></i>Create deployment record</button>
+        <a class="btn ghost" id="deployArtifactLink" href="#" style="display:none"><i data-lucide="download"></i>Download artifact</a>
+      </div>
+      <pre class="code" id="deployOut" style="margin-top:14px;min-height:120px">{}</pre>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-head"><div><h2>Deployment history</h2><p>Local records from <code>data/exports/deployments.jsonl</code>.</p></div></div>
+    <div class="card-body">
+      {% if deployments %}
+      <div class="list">
+        {% for d in deployments %}
+        <div class="list-item">
+          <div>
+            <div class="item-title">{{ d.file or 'Unknown file' }} <span class="muted">· {{ d.network or '' }}</span></div>
+            <div class="item-sub">{{ d.timestamp or '' }}</div>
+            <div class="item-sub"><code>{{ d.tx or '' }}</code></div>
+          </div>
+          <div class="toolbar">
+            {% if d.artifact %}<a class="btn sm ghost" href="/api/actions/export/{{ d.artifact.split('/')[-1] }}">Artifact</a>{% endif %}
+            <span class="badge {{ 'ok' if d.ok else 'warn' }}">{{ 'recorded' if d.ok else 'warn' }}</span>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="empty">No deployment records yet.</div>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}

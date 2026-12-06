@@ -93,6 +93,12 @@ class Settings:
     llm_temperature: float = _float("LLM_TEMPERATURE", 0.2)
     llm_top_p: float = _float("LLM_TOP_P", 0.95)
 
+    # Vercel AI SDK / AI Gateway (optional)
+    ai_sdk_enabled: bool = _bool("AI_SDK_ENABLED", False)
+    ai_sdk_provider: str = (os.getenv("AI_SDK_PROVIDER") or "gateway").strip().lower()
+    ai_sdk_default_model: str = (os.getenv("AI_SDK_DEFAULT_MODEL") or os.getenv("AI_GATEWAY_MODEL") or "").strip()
+    ai_gateway_api_key: str = (os.getenv("AI_GATEWAY_API_KEY") or "").strip()
+
     # Runtime
     host: str = os.getenv("HOST", "0.0.0.0")
     port: int = _int("PORT", 7860)

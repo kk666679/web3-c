@@ -1,0 +1,29 @@
+{% extends "layouts/base.html" %}
+{% block content %}
+<section class="split">
+  <div class="card">
+    <div class="card-head"><div><h2>Run allowlisted command</h2><p>Executes via <code>/api/actions/run</code> with server-side allowlist.</p></div><span class="badge" id="terminalStatus">Idle</span></div>
+    <div class="card-body">
+      <div class="field">
+        <label>Command</label>
+        <select class="input" id="allowedCmd">
+          <option>python -m pytest -q</option>
+          <option>python -m compileall app.py</option>
+          <option>python -m compileall app.py api/index.py mcp_server ai_elements flet_app</option>
+          <option>pytest -q</option>
+        </select>
+      </div>
+      <div class="toolbar">
+        <button class="btn primary" id="runAllowedCmd"><i data-lucide="play"></i>Run</button>
+        <a class="btn ghost" href="/tools">Allowed tools</a>
+      </div>
+      <div class="notice" style="margin-top:14px">For safety, arbitrary shell commands are not accepted. The allowlist is enforced by the backend.</div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-head"><div><h2>Output</h2><p>Command stdout/stderr (truncated by API).</p></div></div>
+    <div class="card-body"><pre class="code" id="terminalOut" style="min-height:320px">$ ready
+</pre></div>
+  </div>
+</section>
+{% endblock %}

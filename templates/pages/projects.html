@@ -1,0 +1,62 @@
+{% extends "layouts/base.html" %}
+{% block content %}
+<section class="card">
+  <div class="card-head">
+    <div><h2>Projects</h2><p>Real local projects stored in <code>data/projects/index.json</code>.</p></div>
+    <div class="toolbar">
+      <button class="btn ghost" id="refreshProjects" type="button"><i data-lucide="refresh-cw"></i>Refresh</button>
+      <a class="btn primary" href="/projects/new"><i data-lucide="plus"></i>New project</a>
+    </div>
+  </div>
+  <div class="card-body">
+    {% if projects %}
+    <div class="table-wrap"><table>
+      <thead><tr><th>Name</th><th>Description</th><th>Path</th><th>Updated</th><th></th></tr></thead>
+      <tbody id="projectsBody">
+      {% for p in projects %}
+        <tr data-id="{{ p.id }}">
+          <td><strong>{{ p.name }}</strong><div class="item-sub"><code>{{ p.id }}</code></div></td>
+          <td class="muted">{{ p.description or '—' }}</td>
+          <td class="muted"><code>{{ p.path }}</code></td>
+          <td class="muted">{{ p.updated_at or p.created_at or '' }}</td>
+          <td>
+            <div class="toolbar">
+              <a class="btn sm" href="/projects/{{ p.id }}">Open</a>
+              <button class="btn sm ghost" data-delete-project="{{ p.id }}" type="button">Delete</button>
+            </div>
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table></div>
+    {% else %}
+    <div class="empty">
+      <div style="font-weight:600;margin-bottom:6px">No projects yet</div>
+      <div class="muted" style="margin-bottom:14px">Create a real project. It will be stored locally under <code>data/projects/</code>.</div>
+      <a class="btn primary" href="/projects/new"><i data-lucide="plus"></i>New project</a>
+    </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}
+<script>
+document.getElementById('refreshProjects')?.addEventListener('click', () => location.reload());
+document.querySelectorAll('[data-delete-project]').forEach(btn => {
+  btn.addEventListener('click', async () => {
+    const id = btn.getAttribute('data-delete-project');
+    if (!id || !confirm('Delete this project? This removes its local project directory.')) return;
+    btn.disabled = true;
+    try {
+      const res = await fetch('/api/projects/' + encodeURIComponent(id), { method: 'DELETE' });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.detail || 'Delete failed');
+      location.reload();
+    } catch (e) {
+      alert(String(e.message || e));
+      btn.disabled = false;
+    }
+  });
+});
+</script>
+{% endblock %}

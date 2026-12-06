@@ -23,7 +23,7 @@ jobs:
           python -m pip install -r plugin/Web3-Dataset/requirements.txt
 
       - name: Compile Python
-        run: python -m compileall app.py api/index.py llm_service.py prompts.py config.py mcp_server ai_elements flet_app scripts plugin/Web3-Dataset/dataset.py plugin/Web3-Dataset/scripts
+        run: python -m compileall app.py app_pages.py api/index.py llm_service.py prompts.py config.py ai_gateway mcp_server ai_elements flet_app scripts integrations_probe.py projects_store.py repositories_scanner.py plugin/Web3-Dataset/dataset.py plugin/Web3-Dataset/scripts
 
       - name: Seed/migrate data
         run: python scripts/seed_data.py

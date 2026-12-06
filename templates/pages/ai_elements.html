@@ -1,0 +1,32 @@
+{% extends "layouts/base.html" %}
+{% block content %}
+<section class="card">
+  <div class="card-head">
+    <div><h2>AI Elements catalog</h2><p>{{ count }} components registered by the backend (<code>/api/ui/components</code>).</p></div>
+    <div class="toolbar">
+      <a class="btn ghost" href="/api/ui/components" target="_blank" rel="noreferrer"><i data-lucide="json"></i>JSON</a>
+      <a class="btn primary" href="/#view-components"><i data-lucide="layout-grid"></i>Open in Studio</a>
+    </div>
+  </div>
+  <div class="card-body">
+    <div class="grid cols-3">
+      {% for c in components %}
+      <div class="card" style="box-shadow:none">
+        <div class="card-body">
+          <div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start">
+            <div class="item-title">{{ c.name }}</div>
+            <span class="badge ok">registered</span>
+          </div>
+          <div class="item-sub" style="margin-top:8px">Renderer: <code>{{ c.renderer or 'n/a' }}</code></div>
+          <div class="item-sub" style="margin-top:4px">State: <code>{{ c.state or 'n/a' }}</code></div>
+          <details style="margin-top:10px">
+            <summary class="muted" style="cursor:pointer;font-size:12px">Preview payload</summary>
+            <pre class="code" style="margin-top:8px">{{ c.preview | tojson(indent=2) }}</pre>
+          </details>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

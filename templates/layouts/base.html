@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ title }} · Web3Coders Studio</title>
+  <link rel="icon" href="/favicon.ico" type="image/x-icon">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+  <link rel="stylesheet" href="/static/pages/studio-pages.css">
+</head>
+<body>
+  <div class="page-app">
+    <aside class="page-sidebar">
+      <a class="brand" href="/" title="Open studio">
+        <div class="logo">W3</div>
+        <div class="brand-text">
+          <strong>Web3Coders</strong>
+          <span>Studio</span>
+        </div>
+      </a>
+
+      <div class="nav-group">
+        <div class="nav-label">Workspace</div>
+        <a class="nav-item {% if active == 'dashboard' %}active{% endif %}" href="/dashboard"><i data-lucide="layout-dashboard"></i><span>Dashboard</span></a>
+        <a class="nav-item {% if active == 'projects' %}active{% endif %}" href="/projects"><i data-lucide="folder-git-2"></i><span>Projects</span></a>
+        <a class="nav-item {% if active == 'repositories' %}active{% endif %}" href="/repositories"><i data-lucide="github"></i><span>Repositories</span></a>
+        <a class="nav-item {% if active == 'files' %}active{% endif %}" href="/files"><i data-lucide="files"></i><span>Files</span></a>
+        <a class="nav-item {% if active == 'terminal' %}active{% endif %}" href="/terminal"><i data-lucide="terminal-square"></i><span>Terminal</span></a>
+      </div>
+
+      <div class="nav-group">
+        <div class="nav-label">AI</div>
+        <a class="nav-item {% if active == 'agents' %}active{% endif %}" href="/agents"><i data-lucide="bot"></i><span>Agents</span></a>
+        <a class="nav-item {% if active == 'models' %}active{% endif %}" href="/models"><i data-lucide="cpu"></i><span>Models</span></a>
+        <a class="nav-item {% if active == 'ai-elements' %}active{% endif %}" href="/ai-elements"><i data-lucide="layout-grid"></i><span>AI Elements</span></a>
+        <a class="nav-item {% if active == 'playground' %}active{% endif %}" href="/playground"><i data-lucide="sparkles"></i><span>Playground</span></a>
+        <a class="nav-item {% if active == 'workflows' %}active{% endif %}" href="/workflows"><i data-lucide="workflow"></i><span>Workflows</span></a>
+      </div>
+
+      <div class="nav-group">
+        <div class="nav-label">Platform</div>
+        <a class="nav-item {% if active == 'mcp' %}active{% endif %}" href="/mcp"><i data-lucide="plug"></i><span>MCP</span></a>
+        <a class="nav-item {% if active == 'tools' %}active{% endif %}" href="/tools"><i data-lucide="wrench"></i><span>Tools</span></a>
+        <a class="nav-item {% if active == 'deployments' %}active{% endif %}" href="/deployments"><i data-lucide="rocket"></i><span>Deployments</span></a>
+        <a class="nav-item {% if active == 'activity' %}active{% endif %}" href="/activity"><i data-lucide="activity"></i><span>Activity</span></a>
+        <a class="nav-item {% if active == 'api-health' %}active{% endif %}" href="/api-health" {% if active == 'api-health' %}aria-current="page"{% endif %}><i data-lucide="heart-pulse"></i><span>Health</span></a>
+        <a class="nav-item {% if active == 'integrations' %}active{% endif %}" href="/integrations"><i data-lucide="blocks"></i><span>Integrations</span></a>
+        <a class="nav-item {% if active == 'documentation' %}active{% endif %}" href="/docs"><i data-lucide="book-open"></i><span>Documentation</span></a>
+        <a class="nav-item {% if active == 'settings' %}active{% endif %}" href="/settings"><i data-lucide="settings"></i><span>Settings</span></a>
+      </div>
+
+      <div class="sidebar-foot">
+        <a class="btn ghost block" href="/"><i data-lucide="arrow-left"></i><span>Back to Studio</span></a>
+      </div>
+    </aside>
+
+    <div class="page-main">
+      <header class="page-topbar">
+        <div>
+          <div class="breadcrumbs">
+            <a href="/">Studio</a>
+            {% for crumb in breadcrumbs or [] %}
+              <span>/</span>
+              {% if crumb.href %}<a href="{{ crumb.href }}">{{ crumb.label }}</a>{% else %}<span class="current">{{ crumb.label }}</span>{% endif %}
+            {% endfor %}
+          </div>
+          <h1>{{ title }}</h1>
+          <p class="page-desc">{{ description }}</p>
+        </div>
+        <div class="topbar-actions">
+          <a class="btn ghost" href="/api/health" target="_blank" rel="noreferrer"><i data-lucide="heart-pulse"></i>Health</a>
+          <a class="btn primary" href="/"><i data-lucide="code-2"></i>Open Studio</a>
+        </div>
+      </header>
+
+      <main class="page-content">
+        {% block content %}{% endblock %}
+      </main>
+    </div>
+  </div>
+  <script src="/static/pages/page-shell.js"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,51 @@
+{% extends "layouts/base.html" %}
+{% block content %}
+<section class="split">
+  <div class="card">
+    <div class="card-head"><div><h2>New project</h2><p>Creates a real local project record and directory.</p></div></div>
+    <div class="card-body">
+      <form id="newProjectForm">
+        <div class="field"><label>Name</label><input class="input" name="name" placeholder="murabaha-defi" required maxlength="120"></div>
+        <div class="field"><label>Description</label><textarea class="input" name="description" rows="5" placeholder="What should this project do?"></textarea></div>
+        <div class="toolbar">
+          <button class="btn primary" type="submit" id="createProjectBtn"><i data-lucide="plus"></i>Create project</button>
+          <a class="btn ghost" href="/projects">Cancel</a>
+        </div>
+        <div id="newProjectStatus" class="muted" style="margin-top:12px"></div>
+      </form>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-head"><div><h2>What gets created</h2><p>Real local files.</p></div></div>
+    <div class="card-body stack">
+      <div class="notice">This creates <code>data/projects/&lt;slug&gt;-&lt;id&gt;/</code> and a README.md, then registers it in <code>data/projects/index.json</code>. No remote repo/provider is provisioned.</div>
+      <a class="link-card" href="/projects"><strong>Projects</strong><span>View existing projects.</span></a>
+      <a class="link-card" href="/repositories"><strong>Repositories</strong><span>Inspect git repositories in this workspace.</span></a>
+      <a class="link-card" href="/playground"><strong>Playground</strong><span>Test the configured LLM provider.</span></a>
+    </div>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}
+<script>
+const form = document.getElementById('newProjectForm');
+const status = document.getElementById('newProjectStatus');
+const btn = document.getElementById('createProjectBtn');
+form?.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const fd = new FormData(form);
+  const payload = { name: (fd.get('name')||'').toString().trim(), description: (fd.get('description')||'').toString() };
+  status.textContent = 'Creating...';
+  btn.disabled = true;
+  try {
+    const res = await fetch('/api/projects', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(payload) });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.detail || 'Create failed');
+    location.href = '/projects/' + encodeURIComponent(data.project.id);
+  } catch (err) {
+    status.textContent = String(err.message || err);
+    btn.disabled = false;
+  }
+});
+</script>
+{% endblock %}

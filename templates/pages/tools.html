@@ -1,0 +1,24 @@
+{% extends "layouts/base.html" %}
+{% block content %}
+<section class="split">
+  <div class="card">
+    <div class="card-head"><div><h2>Approved local commands</h2><p>Only allowlisted commands can be executed by the API/UI.</p></div><a class="btn" href="/terminal"><i data-lucide="terminal-square"></i>Open terminal</a></div>
+    <div class="card-body">
+      <div class="list">
+        {% for cmd in allowed_commands %}
+        <div class="list-item"><div><div class="item-title"><code>{{ cmd }}</code></div><div class="item-sub">Allowlisted for <code>/api/actions/run</code>.</div></div><span class="badge ok">allowed</span></div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-head"><div><h2>Tool surfaces</h2><p>Real integrations available in this repo.</p></div></div>
+    <div class="card-body stack">
+      <a class="link-card" href="/mcp"><strong>MCP tools</strong><span>FastMCP endpoint exposes registered MCP tools/resources/prompts.</span></a>
+      <a class="link-card" href="/agents"><strong>Agents</strong><span>Agent roles mapped to MCP skills.</span></a>
+      <a class="link-card" href="/ai-elements"><strong>AI Elements</strong><span>UI component catalog and demo state endpoints.</span></a>
+      <a class="link-card" href="/deployments"><strong>Deploy action</strong><span>Local deployment simulation artifact writer (not a real chain broadcast).</span></a>
+    </div>
+  </div>
+</section>
+{% endblock %}

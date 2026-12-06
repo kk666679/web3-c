@@ -1,0 +1,76 @@
+{% extends "layouts/base.html" %}
+{% block content %}
+<section class="split">
+  <div class="card">
+    <div class="card-head">
+      <div><h2>{{ project.name }}</h2><p>Project details (stored locally).</p></div>
+      <div class="toolbar">
+        <a class="btn ghost" href="/projects">Back</a>
+        <button class="btn" id="deleteProjectBtn" type="button"><i data-lucide="trash-2"></i>Delete</button>
+      </div>
+    </div>
+    <div class="card-body">
+      <form id="projectEditForm">
+        <div class="field"><label>Name</label><input class="input" name="name" value="{{ project.name }}" required maxlength="120"></div>
+        <div class="field"><label>Description</label><textarea class="input" name="description" rows="5">{{ project.description or '' }}</textarea></div>
+        <div class="toolbar">
+          <button class="btn primary" type="submit" id="saveProjectBtn"><i data-lucide="save"></i>Save</button>
+          <a class="btn ghost" href="/files">Open Files</a>
+          <a class="btn ghost" href="/">Open Studio</a>
+        </div>
+        <div id="projectStatus" class="muted" style="margin-top:12px"></div>
+      </form>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-head"><div><h2>Metadata</h2><p>Real stored values.</p></div></div>
+    <div class="card-body">
+      <div class="kv">
+        <div class="k">ID</div><div class="v"><code>{{ project.id }}</code></div>
+        <div class="k">Path</div><div class="v"><code>{{ project.path }}</code></div>
+        <div class="k">Created</div><div class="v">{{ project.created_at }}</div>
+        <div class="k">Updated</div><div class="v" id="projectUpdated">{{ project.updated_at }}</div>
+      </div>
+      <h3 style="margin:16px 0 8px;font-size:13px">Files</h3>
+      {% if files %}
+      <div class="list">
+        {% for f in files %}
+        <div class="list-item"><div><div class="item-title"><code>{{ f.path }}</code></div><div class="item-sub">{{ f.size }} bytes</div></div></div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="empty">No files found in project directory.</div>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}
+<script>
+const projectId = {{ project.id|tojson }};
+const form = document.getElementById('projectEditForm');
+const status = document.getElementById('projectStatus');
+form?.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const fd = new FormData(form);
+  const payload = { name: (fd.get('name')||'').toString().trim(), description: (fd.get('description')||'').toString() };
+  status.textContent = 'Saving...';
+  try {
+    const res = await fetch('/api/projects/' + encodeURIComponent(projectId), { method:'PUT', headers:{'Content-Type':'application/json'}, body: JSON.stringify(payload) });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.detail || 'Save failed');
+    status.textContent = 'Saved.';
+    document.getElementById('projectUpdated').textContent = data.project.updated_at || '';
+  } catch (err) {
+    status.textContent = String(err.message || err);
+  }
+});
+document.getElementById('deleteProjectBtn')?.addEventListener('click', async () => {
+  if (!confirm('Delete this project? This removes its local project directory.')) return;
+  const res = await fetch('/api/projects/' + encodeURIComponent(projectId), { method:'DELETE' });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) { alert(data.detail || 'Delete failed'); return; }
+  location.href = '/projects';
+});
+</script>
+{% endblock %}

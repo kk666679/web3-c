@@ -10,6 +10,7 @@ import hashlib
 import json
 import os
 import subprocess
+import sys
 import time
 import warnings
 from datetime import datetime, timezone
@@ -103,7 +104,20 @@ from ai_elements.stack_trace import visible_frames
 from ai_elements.tool import STATUS_COLORS, STATUS_ICONS, STATUS_LABELS
 
 from config import settings
-from llm_service import MODEL_ID, WEB3_CODER_SYSTEM_PROMPT, stream_chat
+from llm_service import MODEL_ID, WEB3_CODER_SYSTEM_PROMPT, stream_chat, get_config as get_llm_config, is_configured as llm_is_configured, describe as llm_describe
+try:
+    from ai_gateway.provider import ai_sdk_available, ai_sdk_enabled, get_ai_gateway_status
+except Exception:
+    def ai_sdk_available() -> bool:
+        return False
+    def ai_sdk_enabled() -> bool:
+        return False
+    def get_ai_gateway_status() -> dict[str, Any]:
+        return {"available": False, "enabled": False, "active": False}
+
+import integrations_probe
+import repositories_scanner
+from projects_store import store as projects_store
 
 # Silence third-party deprecation emitted during FastMCP import chain.
 try:
@@ -121,6 +135,7 @@ from mcp_server.agents.registry import get_agent as get_mcp_agent
 from mcp_server.agents.registry import list_agents as list_mcp_agents
 from mcp_server.agents.registry import plan_agent_task
 from mcp_server.server import mcp, mcp_app
+from app_pages import router as pages_router, templates as page_templates
 from mcp_server.skills.registry import get_skill as get_mcp_skill
 from mcp_server.skills.registry import list_skills as list_mcp_skills
 
@@ -181,6 +196,8 @@ FEATURE_FLAGS = {
     "oauth_callback": True,
     "async_file_io": True,
     "async_s3": settings.blob_provider == "s3",
+    "ai_sdk": ai_sdk_available(),
+    "ai_gateway": ai_sdk_enabled(),
 }
 
 # SSE framing — must match what the browser client expects.
@@ -261,9 +278,9 @@ async def lifespan(_app: FastAPI):
 app = FastAPI(
     title="Web3Coders",
     version="1.1.0",
-    docs_url="/docs",
-    redoc_url="/redoc",
-    openapi_url="/openapi.json",
+    docs_url="/api/docs",
+    redoc_url="/api/redoc",
+    openapi_url="/api/openapi.json",
     lifespan=lifespan,
 )
 
@@ -285,6 +302,39 @@ app.add_middleware(
     max_bytes=MAX_REQUEST_BYTES,
     guarded_paths={"/api/chat", MCP_PATH, WEBHOOK_PATH},
 )
+
+ACTIVITY_FILE = BASE_DIR / "data" / "activity.jsonl"
+
+
+def _append_activity(event: dict[str, Any]) -> None:
+    try:
+        ACTIVITY_FILE.parent.mkdir(parents=True, exist_ok=True)
+        event = {**event, "ts": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")}
+        with ACTIVITY_FILE.open("a", encoding="utf-8") as f:
+            f.write(json.dumps(event, ensure_ascii=False) + "\n")
+    except Exception:
+        pass
+
+
+def _read_activity(limit: int = 200) -> list[dict[str, Any]]:
+    if not ACTIVITY_FILE.exists():
+        return []
+    rows: list[dict[str, Any]] = []
+    try:
+        for line in ACTIVITY_FILE.read_text(encoding="utf-8", errors="replace").splitlines():
+            line = line.strip()
+            if not line:
+                continue
+            try:
+                obj = json.loads(line)
+                if isinstance(obj, dict):
+                    rows.append(obj)
+            except Exception:
+                continue
+    except Exception:
+        return []
+    return rows[-limit:][::-1]
+
 
 METRICS: dict[str, Any] = {
     "chat_requests": 0,
@@ -326,6 +376,313 @@ async def _event_stream(messages: list[dict]) -> AsyncIterator[str]:
 # Routes
 # --------------------------------------------------------------------------- #
 
+app.include_router(pages_router)
+
+
+# --- LLM status -------------------------------------------------------------
+
+@app.get("/api/llm/status")
+async def llm_status() -> dict[str, Any]:
+    return llm_describe()
+
+
+# --- Projects CRUD ----------------------------------------------------------
+
+class ProjectCreateRequest(BaseModel):
+    name: Annotated[str, Field(min_length=1, max_length=120)]
+    description: str = ""
+
+
+class ProjectUpdateRequest(BaseModel):
+    name: str | None = None
+    description: str | None = None
+
+
+@app.get("/api/projects")
+async def api_projects_list() -> dict[str, Any]:
+    projects = [p.__dict__ for p in projects_store.list()]
+    return {"status": "ok", "count": len(projects), "projects": projects}
+
+
+@app.post("/api/projects")
+async def api_projects_create(req: ProjectCreateRequest) -> dict[str, Any]:
+    try:
+        project = projects_store.create(req.name, req.description)
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    _append_activity({"type": "project.created", "id": project.id, "name": project.name})
+    return {"status": "ok", "project": project.__dict__, **project.__dict__}
+
+
+@app.get("/api/projects/{project_id}")
+async def api_projects_get(project_id: str) -> dict[str, Any]:
+    project = projects_store.get(project_id)
+    if project is None:
+        raise HTTPException(status_code=404, detail="Project not found")
+    return {"status": "ok", "project": project.__dict__, "files": projects_store.list_files(project_id)}
+
+
+@app.put("/api/projects/{project_id}")
+async def api_projects_update(project_id: str, req: ProjectUpdateRequest) -> dict[str, Any]:
+    try:
+        project = projects_store.update(project_id, name=req.name, description=req.description)
+    except KeyError:
+        raise HTTPException(status_code=404, detail="Project not found")
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    _append_activity({"type": "project.updated", "id": project.id, "name": project.name})
+    return {"status": "ok", "project": project.__dict__}
+
+
+@app.delete("/api/projects/{project_id}")
+async def api_projects_delete(project_id: str) -> dict[str, Any]:
+    try:
+        projects_store.delete(project_id)
+    except KeyError:
+        raise HTTPException(status_code=404, detail="Project not found")
+    _append_activity({"type": "project.deleted", "id": project_id})
+    return {"status": "ok", "deleted": project_id}
+
+
+# --- Repositories / Integrations / Activity ---------------------------------
+
+@app.get("/api/repositories")
+async def api_repositories() -> dict[str, Any]:
+    repos = repositories_scanner.scan(BASE_DIR)
+    return {"status": "ok", "count": len(repos), "repositories": repos}
+
+
+@app.get("/api/integrations/status")
+async def api_integrations_status() -> dict[str, Any]:
+    return {"status": "ok", **integrations_probe.summary(), "llm": llm_describe()}
+
+
+@app.get("/api/activity")
+async def api_activity(limit: int = 100) -> dict[str, Any]:
+    limit = max(1, min(limit, 1000))
+    return {"status": "ok", "events": _read_activity(limit=limit)}
+
+
+# --- Files (scoped to workspace) --------------------------------------------
+
+def _safe_workspace_path(rel: str) -> Path:
+    raw = (rel or "").strip().lstrip("/")
+    target = (BASE_DIR / raw).resolve()
+    base = BASE_DIR.resolve()
+    if base != target and base not in target.parents:
+        raise HTTPException(status_code=400, detail="Path outside workspace")
+    # deny sensitive/internal dirs
+    denied = {".git", ".env", "__pycache__", "node_modules"}
+    parts = set(target.relative_to(base).parts)
+    if parts & denied:
+        raise HTTPException(status_code=400, detail="Path not allowed")
+    return target
+
+
+@app.get("/api/files/list")
+async def api_files_list(path: str = "") -> dict[str, Any]:
+    target = _safe_workspace_path(path)
+    if not target.exists():
+        raise HTTPException(status_code=404, detail="Path not found")
+    if not target.is_dir():
+        raise HTTPException(status_code=400, detail="Not a directory")
+    entries = []
+    for child in sorted(target.iterdir(), key=lambda p: (not p.is_dir(), p.name.lower())):
+        if child.name in {".git", "node_modules", "__pycache__", ".pytest_cache", ".next"}:
+            continue
+        entries.append({
+            "name": child.name,
+            "path": str(child.relative_to(BASE_DIR)),
+            "is_dir": child.is_dir(),
+            "size": child.stat().st_size if child.is_file() else 0,
+        })
+    return {"status": "ok", "path": path, "entries": entries}
+
+
+@app.get("/api/files/read")
+async def api_files_read(path: str) -> dict[str, Any]:
+    target = _safe_workspace_path(path)
+    if not target.exists() or not target.is_file():
+        raise HTTPException(status_code=404, detail="File not found")
+    if target.stat().st_size > 512 * 1024:
+        raise HTTPException(status_code=413, detail="File too large")
+    try:
+        content = target.read_text(encoding="utf-8")
+    except UnicodeDecodeError:
+        raise HTTPException(status_code=415, detail="Binary file")
+    return {"status": "ok", "path": path, "content": content}
+
+
+class FileWriteRequest(BaseModel):
+    path: Annotated[str, Field(min_length=1, max_length=500)]
+    content: str
+
+
+@app.post("/api/files/write")
+async def api_files_write(req: FileWriteRequest) -> dict[str, Any]:
+    target = _safe_workspace_path(req.path)
+    if target.exists() and target.is_dir():
+        raise HTTPException(status_code=400, detail="Path is a directory")
+    if not target.parent.exists():
+        raise HTTPException(status_code=400, detail="Parent directory does not exist")
+    if len(req.content.encode("utf-8")) > 512 * 1024:
+        raise HTTPException(status_code=413, detail="Content too large")
+    target.write_text(req.content, encoding="utf-8")
+    _append_activity({"type": "file.written", "path": req.path})
+    return {"status": "ok", "path": req.path, "size": target.stat().st_size}
+
+
+# --- Agent chat execution (real LLM or explicit 503) ------------------------
+
+class AgentChatRequest(BaseModel):
+    prompt: Annotated[str, Field(min_length=1, max_length=8000)]
+    model: str | None = None
+
+
+@app.post("/api/agents/chat/execute")
+async def api_agent_chat_execute(req: AgentChatRequest) -> dict[str, Any]:
+    config = get_llm_config()
+    if not config:
+        raise HTTPException(status_code=503, detail=llm_describe().get("reason") or "LLM not configured")
+    # Use existing streaming pipeline but collect into one response for simple agent execution.
+    messages = [{"role": "user", "content": req.prompt}]
+    chunks: list[str] = []
+    try:
+        async for delta in stream_chat(messages, WEB3_CODER_SYSTEM_PROMPT):
+            if delta:
+                chunks.append(delta)
+    except Exception as e:
+        raise HTTPException(status_code=502, detail=f"LLM request failed: {e}")
+    content = "".join(chunks).strip()
+    _append_activity({"type": "agent.chat", "model": req.model or config.get("model")})
+    return {"status": "ok", "agent": "chat", "model": req.model or config.get("model"), "provider": config.get("provider"), "content": content}
+
+
+# --- Terminal alias (backward compatible) -----------------------------------
+
+class TerminalRunRequest(BaseModel):
+    command: Annotated[str, Field(min_length=1, max_length=500)]
+
+
+@app.post("/api/terminal/run")
+async def api_terminal_run(req: TerminalRunRequest) -> dict[str, Any]:
+    result = _run_allowed_command(req.command)
+    status = 200 if result.get("ok") else 400
+    _append_activity({"type": "terminal.run", "command": req.command, "ok": bool(result.get("ok"))})
+    return JSONResponse(status_code=status, content={"status": status, **result})
+
+
+async def _render_mcp_page(request: Request):
+    from mcp_server.agents.registry import list_agents as list_mcp_agents
+    from mcp_server.skills.registry import list_skills as list_mcp_skills
+    return page_templates.TemplateResponse(request, "pages/mcp.html", {
+        "request": request,
+        "title": "MCP",
+        "description": "FastMCP server status, tools, resources, prompts, and connection details.",
+        "active": "mcp",
+        "breadcrumbs": [{"label": "MCP"}],
+        "settings": settings,
+        "mcp_path": settings.mcp_path,
+        "mcp_url": settings.mcp_url,
+        "agents": list_mcp_agents(),
+        "skills": list_mcp_skills(),
+    })
+
+
+@app.api_route(MCP_PATH, methods=["GET", "POST", "OPTIONS", "HEAD", "DELETE"], include_in_schema=False)
+async def mcp_page(request: Request):
+    """Browser-facing MCP page / JSON info; delegate MCP protocol to mounted app."""
+    accept = (request.headers.get("accept") or "").lower()
+    if request.method == "GET" and "text/html" in accept:
+        return await _render_mcp_page(request)
+    if request.method == "GET" and "application/json" in accept:
+        base = DOMAIN_URL.rstrip("/")
+        return JSONResponse({
+            "status": "ok",
+            "name": "web3coders-mcp",
+            "transport": "streamable-http",
+            "path": MCP_PATH,
+            "url": f"{base}{MCP_PATH}/",
+            "message": "Use an MCP-compatible client against the mounted endpoint.",
+        })
+    # Delegate protocol traffic (POST initialize etc.) to mounted FastMCP app.
+    body = await request.body()
+    sent = False
+    response_status = 200
+    response_headers: list[tuple[bytes, bytes]] = []
+    body_parts: list[bytes] = []
+
+    async def receive():
+        nonlocal sent
+        if not sent:
+            sent = True
+            return {"type": "http.request", "body": body, "more_body": False}
+        return {"type": "http.disconnect"}
+
+    async def send(message):
+        nonlocal response_status, response_headers
+        if message["type"] == "http.response.start":
+            response_status = message.get("status", 200)
+            response_headers = list(message.get("headers", []))
+        elif message["type"] == "http.response.body":
+            body_parts.append(message.get("body", b""))
+
+    scope = dict(request.scope)
+    scope["path"] = "/"
+    scope["raw_path"] = b"/"
+    await mcp_app(scope, receive, send)
+    headers = {}
+    for k, v in response_headers:
+        key = k.decode("latin-1") if isinstance(k, (bytes, bytearray)) else str(k)
+        val = v.decode("latin-1") if isinstance(v, (bytes, bytearray)) else str(v)
+        if key.lower() in {"content-length", "transfer-encoding", "connection"}:
+            continue
+        headers[key] = val
+    return Response(content=b"".join(body_parts), status_code=response_status, headers=headers)
+
+
+async def _call_asgi(asgi_app, scope, request: Request):
+    """Call an ASGI app and return a StreamingResponse/Response."""
+    from starlette.responses import StreamingResponse, Response as StarletteResponse
+
+    body = await request.body()
+    receive_messages = [{"type": "http.request", "body": body, "more_body": False}]
+    receive_index = 0
+
+    async def receive():
+        nonlocal receive_index
+        if receive_index < len(receive_messages):
+            msg = receive_messages[receive_index]
+            receive_index += 1
+            return msg
+        # client disconnect / no more body
+        return {"type": "http.disconnect"}
+
+    response_started = {}
+    body_parts: list[bytes] = []
+
+    async def send(message):
+        if message["type"] == "http.response.start":
+            response_started["status"] = message.get("status", 200)
+            response_started["headers"] = list(message.get("headers", []))
+        elif message["type"] == "http.response.body":
+            body_parts.append(message.get("body", b""))
+
+    await asgi_app(scope, receive, send)
+    status_code = response_started.get("status", 200)
+    raw_headers = response_started.get("headers", [])
+    # Decode headers, skip hop-by-hop/content-length duplicates
+    headers = {}
+    for k, v in raw_headers:
+        key = k.decode("latin-1") if isinstance(k, (bytes, bytearray)) else str(k)
+        val = v.decode("latin-1") if isinstance(v, (bytes, bytearray)) else str(v)
+        if key.lower() in {"content-length", "transfer-encoding", "connection"}:
+            continue
+        headers[key] = val
+    content = b"".join(body_parts)
+    return StarletteResponse(content=content, status_code=status_code, headers=headers)
+
+
 @app.post("/api/chat")
 @limiter.limit(CHAT_RATE_LIMIT)
 async def chat(request: Request, req: ChatRequest) -> StreamingResponse:
@@ -341,9 +698,79 @@ async def chat(request: Request, req: ChatRequest) -> StreamingResponse:
 
 @app.get("/api/health")
 async def health() -> dict[str, Any]:
-    """Liveness probe plus active model/config status."""
+    """Liveness/readiness probe with per-subsystem checks."""
+    started = time.perf_counter()
+    checks: dict[str, dict[str, Any]] = {}
+
+    def check(name: str, ok: bool, critical: bool = False, **detail: Any) -> None:
+        checks[name] = {"ok": bool(ok), "critical": bool(critical), **detail}
+
+    try:
+        from ai_elements import ReasoningState  # noqa: F401
+        check("ai_elements", True, critical=True, detail="import ok")
+    except Exception as e:
+        check("ai_elements", False, critical=True, error=str(e))
+
+    try:
+        settings.data_dir.mkdir(parents=True, exist_ok=True)
+        probe = settings.data_dir / ".health-write-probe"
+        probe.write_text("ok", encoding="utf-8")
+        probe.unlink(missing_ok=True)
+        check("workspace", True, critical=True, path=str(settings.data_dir), writable=True)
+    except Exception as e:
+        check("workspace", False, critical=True, path=str(settings.data_dir), error=str(e))
+
+    try:
+        projects = projects_store.list()
+        check("projects", True, critical=True, count=len(projects), store=str(projects_store.root))
+    except Exception as e:
+        check("projects", False, critical=True, error=str(e))
+
+    try:
+        ACTIVITY_FILE.parent.mkdir(parents=True, exist_ok=True)
+        check("activity_log", True, critical=False, path=str(ACTIVITY_FILE), exists=ACTIVITY_FILE.exists())
+    except Exception as e:
+        check("activity_log", False, critical=False, error=str(e))
+
+    serverless = bool(os.getenv("VERCEL"))
+    if serverless:
+        check("terminal", False, critical=False, status="disabled", reason="serverless runtime")
+    else:
+        check("terminal", True, critical=False, status="available", allowlisted=4)
+
+    llm = llm_describe()
+    check("llm", bool(llm.get("configured")), critical=False,
+          status="configured" if llm.get("configured") else "not_configured",
+          provider=llm.get("provider"), model=llm.get("model"), reason=llm.get("reason"))
+
+    check("mcp", True, critical=False, status="mounted", path=MCP_PATH, transport="streamable-http")
+
+    try:
+        git_version = subprocess.run(["git", "--version"], capture_output=True, text=True, timeout=2)
+        git_ok = git_version.returncode == 0
+        check("git", git_ok, critical=False, version=(git_version.stdout or git_version.stderr).strip())
+    except Exception as e:
+        check("git", False, critical=False, error=str(e))
+
+    try:
+        _ = settings.model_dump() if hasattr(settings, "model_dump") else settings.__dict__
+        check("settings", True, critical=False, source="config.py/.env")
+    except Exception as e:
+        check("settings", False, critical=False, error=str(e))
+
+    check("python", True, critical=False, version=sys.version.split()[0])
+
+    critical_failures = [name for name, c in checks.items() if c.get("critical") and not c.get("ok")]
+    overall = "ok" if not critical_failures else "degraded"
+    elapsed_ms = round((time.perf_counter() - started) * 1000, 2)
+
     return {
-        "status": "ok",
+        "status": overall,
+        "version": "0.1.0",
+        "timestamp": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
+        "elapsed_ms": elapsed_ms,
+        "serverless": serverless,
+        "checks": checks,
         "model": MODEL_ID,
         "uptime_s": round(time.time() - STARTED_AT, 2),
         "domain": DOMAIN_URL,
@@ -390,7 +817,8 @@ async def config() -> dict[str, Any]:
             "s3_endpoint_configured": bool(settings.s3_endpoint_url),
             "s3_prefix": settings.s3_prefix,
         },
-        "features": {**FEATURE_FLAGS, "ui_components": True},
+        "ai_gateway": get_ai_gateway_status(),
+        "features": {**FEATURE_FLAGS, "ui_components": True, "ai_sdk": ai_sdk_available(), "ai_gateway": ai_sdk_enabled()},
         "ui_components": {
             "catalog_url": f"{base}/api/ui/components",
             "preview_url": f"{base}/ui/components",
@@ -1486,5 +1914,23 @@ async def js() -> FileResponse:
     return FileResponse(BASE_DIR / "index.js", media_type="application/javascript")
 
 
-app.mount(MCP_PATH, mcp_app)
+# Serve page-specific assets and repository static assets.
+app.mount("/static/pages", StaticFiles(directory=str(BASE_DIR / "static" / "pages")), name="static_pages")
 app.mount("/static", StaticFiles(directory=BASE_DIR), name="static")
+# MCP Streamable HTTP app mounted after static mounts; /mcp route above delegates protocol traffic.
+app.mount(MCP_PATH, mcp_app)
+
+
+@app.exception_handler(404)
+async def not_found_handler(request: Request, exc: HTTPException):
+    accept = (request.headers.get("accept") or "").lower()
+    if "text/html" in accept and not request.url.path.startswith("/api/"):
+        return page_templates.TemplateResponse(request, "pages/not_found.html", {
+            "request": request,
+            "title": "Not Found",
+            "description": "The requested page does not exist.",
+            "active": "",
+            "breadcrumbs": [{"label": "404"}],
+            "path": request.url.path,
+        }, status_code=404)
+    return JSONResponse({"detail": "Not Found", "path": request.url.path}, status_code=404)

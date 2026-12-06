@@ -1,0 +1,24 @@
+{% extends "layouts/base.html" %}
+{% block content %}
+<section class="card">
+  <div class="card-head"><div><h2>Activity</h2><p>Recent local workspace actions and records.</p></div><a class="btn ghost" href="/dashboard">Dashboard</a></div>
+  <div class="card-body">
+    {% if events %}
+    <div class="list">
+      {% for e in events %}
+      <div class="list-item">
+        <div>
+          <div class="item-title">{{ e.title or e.type or 'event' }}</div>
+          <div class="item-sub">{{ e.detail or (e | tojson) }}</div>
+          <div class="item-sub">{{ e.ts or e.time or '' }}</div>
+        </div>
+        <span class="badge {{ 'ok' if e.status=='ok' or e.ok else ('err' if e.status=='err' else 'warn') }}">{{ e.type or 'event' }}</span>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty">No activity recorded yet. Actions like project create/delete, file writes, terminal runs, and deployments will appear here.</div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,23 @@
+{% extends "layouts/base.html" %}
+{% block content %}
+<section class="card">
+  <div class="card-head"><div><h2>Workspace files</h2><p>Indexed from <code>{{ root }}</code> (limited view; excludes common generated dirs).</p></div><a class="btn" href="/"><i data-lucide="code-2"></i>Open Studio</a></div>
+  <div class="card-body">
+    <div class="field"><label>Filter</label><input class="input" id="fileFilter" placeholder="Type to filter files..." oninput="filterFiles()"></div>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Path</th><th>Action</th></tr></thead>
+      <tbody id="filesBody">
+      {% for f in files %}
+        <tr data-path="{{ f|lower }}"><td><code>{{ f }}</code></td><td><button class="btn sm ghost" onclick="copyPath('{{ f }}')">Copy path</button></td></tr>
+      {% endfor %}
+      </tbody>
+    </table></div>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}
+<script>
+function filterFiles(){ const q=(document.getElementById('fileFilter').value||'').toLowerCase(); document.querySelectorAll('#filesBody tr').forEach(tr=>{ tr.style.display = !q || tr.dataset.path.includes(q) ? '' : 'none'; }); }
+async function copyPath(p){ try{ await navigator.clipboard.writeText(p); } catch(_){} }
+</script>
+{% endblock %}

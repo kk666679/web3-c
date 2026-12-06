@@ -1,0 +1,33 @@
+{% extends "layouts/base.html" %}
+{% block content %}
+<section class="grid cols-3">
+  <div class="card stat"><div class="stat-label">Active model</div><div class="stat-value" style="font-size:20px"><code>{{ model }}</code></div><div class="stat-meta">Configured LLM model</div></div>
+  <div class="card stat"><div class="stat-label">LLM provider</div><div class="stat-value" style="font-size:22px">{{ 'Configured' if llm_configured else 'Fallback' }}</div><div class="stat-meta">{{ 'API key/base URL set' if llm_configured else 'No LLM_API_KEY / local fallback' }}</div></div>
+  <div class="card stat"><div class="stat-label">AI SDK</div><div class="stat-value" style="font-size:22px">{{ 'Active' if ai_gateway.active else ('Available' if ai_gateway.available else 'Not installed') }}</div><div class="stat-meta">Provider: {{ ai_gateway.provider }}</div></div>
+</section>
+<section class="split">
+  <div class="card">
+    <div class="card-head"><div><h2>Model configuration</h2><p>Runtime values (secrets hidden).</p></div><a class="btn" href="/playground"><i data-lucide="sparkles"></i>Open playground</a></div>
+    <div class="card-body">
+      <div class="kv">
+        <div class="k">LLM model</div><div class="v"><code>{{ model }}</code></div>
+        <div class="k">LLM configured</div><div class="v">{{ llm_configured }}</div>
+        <div class="k">AI SDK enabled</div><div class="v">{{ ai_sdk_enabled }}</div>
+        <div class="k">AI SDK available</div><div class="v">{{ ai_gateway.available }}</div>
+        <div class="k">AI Gateway active</div><div class="v">{{ ai_gateway.active }}</div>
+        <div class="k">AI auth configured</div><div class="v">{{ ai_gateway.auth_configured }}</div>
+        <div class="k">Default AI SDK model</div><div class="v"><code>{{ ai_sdk_default_model }}</code></div>
+      </div>
+      <div class="notice" style="margin-top:16px">To enable Vercel AI SDK/Gateway: set <code>AI_SDK_ENABLED=true</code> and provide <code>AI_GATEWAY_API_KEY</code> (or Vercel OIDC in Vercel runtime). Existing OpenAI-compatible provider remains fallback.</div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-head"><div><h2>Provider routes</h2><p>Where model selection is used.</p></div></div>
+    <div class="card-body stack">
+      <a class="link-card" href="/playground"><strong>Playground</strong><span>Streams chat via <code>/api/chat</code> (existing SSE contract).</span></a>
+      <a class="link-card" href="/"><strong>Studio chat</strong><span>Main assistant uses the same backend chat service.</span></a>
+      <a class="link-card" href="/settings"><strong>Settings</strong><span>Local UI preferences; runtime env config is deployment-side.</span></a>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,43 @@
+{% extends "layouts/base.html" %}
+{% block content %}
+<section class="grid cols-2">
+  <div class="card">
+    <div class="card-head"><div><h2>Plan / Queue</h2><p>Current demo workflow state from <code>/api/ui/demo/state</code>.</p></div><a class="btn sm ghost" href="/api/ui/demo/state" target="_blank" rel="noreferrer">JSON</a></div>
+    <div class="card-body">
+      <div class="kv">
+        <div class="k">Plan open</div><div class="v">{{ state.plan.is_open }}</div>
+        <div class="k">Plan streaming</div><div class="v">{{ state.plan.is_streaming }}</div>
+        <div class="k">Queue count</div><div class="v">{{ state.queue.count }}</div>
+      </div>
+      <h3 style="margin:16px 0 8px;font-size:13px">Queue messages</h3>
+      {% if state.queue.messages %}
+        <div class="list">{% for m in state.queue.messages %}<div class="list-item"><div class="item-title">{{ m.text }}</div></div>{% endfor %}</div>
+      {% else %}<div class="muted">No queued messages.</div>{% endif %}
+      <h3 style="margin:16px 0 8px;font-size:13px">Todos</h3>
+      <div class="list">
+        {% for t in state.queue.todos %}
+        <div class="list-item"><div><div class="item-title">{{ t.title }}</div><div class="item-sub">{{ t.description }}</div></div><span class="badge {{ 'ok' if t.status=='completed' else ('warn' if t.status=='in_progress' else '') }}">{{ t.status }}</span></div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-head"><div><h2>Chain / Sandbox</h2><p>Execution signals surfaced in the studio.</p></div><a class="btn sm" href="/">Open Studio</a></div>
+    <div class="card-body">
+      <h3 style="margin:0 0 8px;font-size:13px">Chain of thought steps</h3>
+      <div class="list">
+        {% for s in state.chain %}
+        <div class="list-item"><div class="item-title">{{ s.label }}</div><span class="badge {{ 'ok' if s.status=='complete' else ('warn' if s.status=='active' else '') }}">{{ s.status }}</span></div>
+        {% endfor %}
+      </div>
+      <h3 style="margin:16px 0 8px;font-size:13px">Sandbox / tests</h3>
+      <div class="kv">
+        <div class="k">Sandbox</div><div class="v">{{ state.sandbox.status }}</div>
+        <div class="k">Last command</div><div class="v"><code>{{ state.sandbox.last_command or state.test_results.last_run }}</code></div>
+        <div class="k">Test status</div><div class="v"><span class="badge {{ 'ok' if state.test_results.status=='passed' else ('err' if state.test_results.status=='failed' else 'warn') }}">{{ state.test_results.status }}</span></div>
+        <div class="k">Result</div><div class="v">{{ state.test_results.passed }}/{{ state.test_results.total }} passed</div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -15,6 +15,7 @@ Web3Coders is a FastAPI-backed AI coding assistant tuned for Solidity, DeFi, and
 ## Features
 
 - OpenAI-compatible LLM streaming (optional `LLM_API_KEY`; local fallback when unset)
+- Optional Vercel AI SDK / AI Gateway provider (`AI_SDK_ENABLED=true`, `AI_GATEWAY_API_KEY` / Vercel OIDC when configured) with fallback to existing provider
 - SSE chat endpoint for token-by-token responses
 - Interactive studio UI (`/`) with collapsible/resizable panels and AI Elements demo controls (`/api/ui/components`, `/api/ui/demo/*`)
 - AI Elements Python state/logic package (`ai_elements/`) with optional Flet renderers (`flet_app/`)
